@@ -50,6 +50,14 @@ def build_dataloader(cfg, dataset_py="lerobot_datasets_oxe"): # TODO now here on
             lerobot_datasets.COT_PROMPT = cfg.datasets.vla_data.get("CoT_prompt", None)
         else:
             lerobot_datasets.COT_PROMPT = None
+        if "prev_event_prompt" in cfg.datasets.vla_data:
+            lerobot_datasets.PREV_EVENT_PROMPT = cfg.datasets.vla_data.get("prev_event_prompt", None)
+        else:
+            lerobot_datasets.PREV_EVENT_PROMPT = None
+        if "next_event_prompt" in cfg.datasets.vla_data:
+            lerobot_datasets.NEXT_EVENT_PROMPT = cfg.datasets.vla_data.get("next_event_prompt", None)
+        else:
+            lerobot_datasets.NEXT_EVENT_PROMPT = None
         
         if cfg.datasets.vla_data.process_data_before_model:
             vla_train_dataloader = DataLoader(

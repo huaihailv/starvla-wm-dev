@@ -182,6 +182,8 @@ class LeRobotSingleDataset(Dataset):
         # self._episodes = self._get_episode_info() # TODO why we need this func
         self.curr_traj_data = None
         self.curr_traj_id = None
+        self._atomic_anno_cfg = self._get_atomic_anno_cfg()
+        self._atomic_episode_index = None
 
         self._trajectory_ids, self._trajectory_lengths = self._get_trajectories()
         self._modality_keys = self._get_modality_keys()
@@ -258,6 +260,11 @@ class LeRobotSingleDataset(Dataset):
         return self._dataset_name
 
     @property
+    def atomic_anno_cfg(self) -> dict | None:
+        """Optional clip-level annotation configuration declared in meta/info.json."""
+        return self._atomic_anno_cfg
+
+    @property
     def lerobot_modality_meta(self) -> LeRobotModalityMetadata:
         """The metadata for the LeRobot dataset."""
         return self._lerobot_modality_meta
@@ -286,6 +293,243 @@ class LeRobotSingleDataset(Dataset):
     def tasks(self) -> pd.DataFrame:
         """The tasks for the dataset."""
         return self._tasks
+
+    def _get_atomic_anno_cfg(self) -> dict | None:
+        atomic_cfg = self.lerobot_info_meta.get("atomic_anno")
+        if not isinstance(atomic_cfg, dict) or not atomic_cfg:
+            return None
+
+        cfg = dict(atomic_cfg)
+        cfg.setdefault(
+            "source_records_path",
+            str(self.dataset_path / "meta" / "source_records.jsonl"),
+        )
+        cfg.setdefault("source_record_match_key", "relative_path")
+        cfg.setdefault("annotation_match_mode", "full_path")
+        cfg.setdefault("annotation_relative_path_anchor", None)
+        cfg.setdefault("video_path_key", "video_path")
+        cfg.setdefault("clips_key", "atomic_actions")
+        cfg.setdefault("clip_start_key", "start_time_sec")
+        cfg.setdefault("clip_end_key", "end_time_sec")
+        cfg.setdefault("clip_lang_key", "action")
+        return cfg
+
+    def _normalize_annotation_match_value(self, record: dict, cfg: dict) -> str | None:
+        video_path_key = cfg["video_path_key"]
+        raw_path = record.get(video_path_key)
+        if not raw_path:
+            return None
+
+        match_mode = cfg.get("annotation_match_mode", "full_path")
+        if match_mode == "relative_path_from_video_path":
+            anchor = cfg.get("annotation_relative_path_anchor")
+            path_obj = Path(raw_path)
+            if anchor:
+                parts = path_obj.parts
+                if anchor in parts:
+                    anchor_idx = parts.index(anchor)
+                    return Path(*parts[anchor_idx + 1:]).as_posix()
+            return path_obj.name
+
+        return Path(raw_path).as_posix()
+
+    def _maybe_init_atomic_anno_cache(self) -> None:
+        if self.atomic_anno_cfg is None or self._atomic_episode_index is not None:
+            return
+
+        cfg = self.atomic_anno_cfg
+        assert cfg is not None
+
+        annotation_path = Path(cfg["annotation_path"])
+        source_records_path = Path(cfg["source_records_path"])
+        if not annotation_path.exists() or not source_records_path.exists():
+            print(
+                f"Warning: atomic annotation files missing for {self.dataset_name}: "
+                f"{annotation_path} | {source_records_path}"
+            )
+            self._atomic_anno_cfg = None
+            return
+
+        source_record_match_key = cfg["source_record_match_key"]
+        episode_match_values: dict[int, str] = {}
+        with open(source_records_path, "r") as f:
+            for line in f:
+                record = json.loads(line)
+                episode_index = int(record["episode_index"])
+                match_value = record.get(source_record_match_key)
+                if match_value:
+                    episode_match_values[episode_index] = str(match_value)
+
+        annotation_by_match_value: dict[str, dict] = {}
+        with open(annotation_path, "r") as f:
+            for line in f:
+                record = json.loads(line)
+                match_value = self._normalize_annotation_match_value(record, cfg)
+                if match_value:
+                    annotation_by_match_value[match_value] = record
+
+        clips_key = cfg["clips_key"]
+        clip_start_key = cfg["clip_start_key"]
+        clip_end_key = cfg["clip_end_key"]
+        clip_lang_key = cfg["clip_lang_key"]
+
+        atomic_episode_index: dict[int, dict] = {}
+        matched_episodes = 0
+        for episode_index, match_value in episode_match_values.items():
+            annotation_record = annotation_by_match_value.get(match_value)
+            if annotation_record is None:
+                continue
+
+            clip_entries = []
+            raw_clips = annotation_record.get(clips_key, [])
+            for clip_idx, clip in enumerate(raw_clips):
+                if clip_start_key not in clip or clip_end_key not in clip:
+                    continue
+                clip_entries.append(
+                    {
+                        "clip_index": clip_idx,
+                        "start_time_sec": float(clip[clip_start_key]),
+                        "end_time_sec": float(clip[clip_end_key]),
+                        "lang": str(clip.get(clip_lang_key, "")).strip(),
+                    }
+                )
+
+            if clip_entries:
+                matched_episodes += 1
+                atomic_episode_index[episode_index] = {
+                    "match_value": match_value,
+                    "video_path": annotation_record.get(cfg["video_path_key"], ""),
+                    "clips": clip_entries,
+                }
+
+        self._atomic_episode_index = atomic_episode_index
+        print(
+            f"Initialized atomic annotations for {self.dataset_name}: "
+            f"{matched_episodes}/{len(episode_match_values)} episodes matched."
+        )
+
+    def _locate_clip_by_timestamp(self, clips: list[dict], current_timestamp: float) -> int | None:
+        if not clips:
+            return None
+
+        last_clip_index = len(clips) - 1
+        for idx, clip in enumerate(clips):
+            clip_start = clip["start_time_sec"]
+            clip_end = clip["end_time_sec"]
+            if idx == last_clip_index:
+                if clip_start <= current_timestamp <= clip_end:
+                    return idx
+            elif clip_start <= current_timestamp < clip_end:
+                return idx
+        return None
+
+    def _sample_lerobot_step_in_clip(
+        self,
+        traj_timestamps: np.ndarray,
+        clip: dict,
+        rng: np.random.Generator,
+        include_end: bool = False,
+    ) -> int | None:
+        start_time = clip["start_time_sec"]
+        end_time = clip["end_time_sec"]
+        if include_end:
+            candidate_indices = np.where(
+                (traj_timestamps >= start_time) & (traj_timestamps <= end_time)
+            )[0]
+        else:
+            candidate_indices = np.where(
+                (traj_timestamps >= start_time) & (traj_timestamps < end_time)
+            )[0]
+
+        if len(candidate_indices) == 0:
+            return None
+        return int(rng.choice(candidate_indices))
+
+    def get_temporal_neighbor_samples(
+        self,
+        trajectory_id: int,
+        base_index: int,
+        rng: np.random.Generator,
+    ) -> dict:
+        empty_sample = {
+            "rnd_prev": None,
+            "rnd_next": None,
+            "current_timestamp": None,
+            "current_clip_lang": "",
+            "current_clip_index": None,
+        }
+
+        if self.atomic_anno_cfg is None:
+            return empty_sample
+
+        self._maybe_init_atomic_anno_cache()
+        if self._atomic_episode_index is None:
+            return empty_sample
+
+        if self.curr_traj_data is None or self.curr_traj_id != trajectory_id:
+            self.curr_traj_data = self.get_trajectory_data(trajectory_id)
+            self.curr_traj_id = trajectory_id
+
+        episode_atomic = self._atomic_episode_index.get(int(trajectory_id))
+        if episode_atomic is None:
+            return empty_sample
+
+        if "timestamp" not in self.curr_traj_data.columns:
+            return empty_sample
+
+        traj_timestamps = self.curr_traj_data["timestamp"].to_numpy(dtype=np.float32)
+        if base_index < 0 or base_index >= len(traj_timestamps):
+            return empty_sample
+
+        current_timestamp = float(traj_timestamps[base_index])
+        clips = episode_atomic["clips"]
+        current_clip_index = self._locate_clip_by_timestamp(clips, current_timestamp)
+        if current_clip_index is None:
+            return empty_sample
+
+        def build_neighbor_sample(clip_index: int | None) -> dict | None:
+            if clip_index is None or clip_index < 0 or clip_index >= len(clips):
+                return None
+
+            clip = clips[clip_index]
+            sampled_step = self._sample_lerobot_step_in_clip(
+                traj_timestamps,
+                clip,
+                rng,
+                include_end=(clip_index == len(clips) - 1),
+            )
+            if sampled_step is None:
+                return None
+
+            frames_by_key = {}
+            for video_key in self.modality_keys["video"]:
+                frames_by_key[video_key] = self.get_data_by_modality(
+                    trajectory_id,
+                    "video",
+                    video_key,
+                    sampled_step,
+                )[:1]
+
+            return {
+                "frames_by_key": frames_by_key,
+                "lang": clip["lang"],
+                "step_index": sampled_step,
+                "timestamp": float(traj_timestamps[sampled_step]),
+                "clip_index": clip_index,
+                "clip_start_sec": clip["start_time_sec"],
+                "clip_end_sec": clip["end_time_sec"],
+            }
+
+        prev_sample = build_neighbor_sample(current_clip_index - 1)
+        next_sample = build_neighbor_sample(current_clip_index + 1)
+
+        return {
+            "rnd_prev": prev_sample,
+            "rnd_next": next_sample,
+            "current_timestamp": current_timestamp,
+            "current_clip_lang": clips[current_clip_index]["lang"],
+            "current_clip_index": current_clip_index,
+        }
 
     def _get_metadata(self, embodiment_tag: EmbodimentTag) -> DatasetMetadata:
         """Get the metadata for the dataset.
@@ -813,6 +1057,7 @@ class LeRobotSingleDataset(Dataset):
         data = {}
         # Get the data for all modalities # just for action base data
         self.curr_traj_data = self.get_trajectory_data(trajectory_id)
+        self.curr_traj_id = trajectory_id
         # TODO @JinhuiYE The logic below is poorly implemented. Data reading should be directly based on curr_traj_data.
         for modality in self.modality_keys:
             # Get the data corresponding to each key in the modality
@@ -1329,6 +1574,7 @@ class CachedLeRobotSingleDataset(LeRobotSingleDataset):
         """
         data = {}
         self.curr_traj_data = self.get_trajectory_data(trajectory_id)
+        self.curr_traj_id = trajectory_id
         # Get the data for all modalities
         for modality in self.modality_keys:
             # Get the data corresponding to each key in the modality
@@ -1665,7 +1911,18 @@ class LeRobotMixtureDataset(Dataset):
                         break
                     index = random.randint(0, len(self) - 1)
                     
-                raw_data = dataset.get_step_data(trajectory_id, step)    
+                raw_data = dataset.get_step_data(trajectory_id, step)
+                neighbor_rng_seed = (
+                    index
+                    if self.mode != "train"
+                    else safe_hash((self.epoch, index, self.seed, "temporal", attempt, int(trajectory_id), int(step)))
+                )
+                neighbor_rng = np.random.default_rng(neighbor_rng_seed)
+                temporal_neighbors = dataset.get_temporal_neighbor_samples(
+                    trajectory_id,
+                    step,
+                    neighbor_rng,
+                )
                 data = dataset.transforms(raw_data)
                 
                 # Process all video keys dynamically
@@ -1673,6 +1930,12 @@ class LeRobotMixtureDataset(Dataset):
                 wrist_views = []
                 prim_future_images = []
                 wrist_future_views = []
+                prim_prev_images = []
+                wrist_prev_views = []
+                prim_next_images = []
+                wrist_next_views = []
+                prev_neighbor = temporal_neighbors["rnd_prev"]
+                next_neighbor = temporal_neighbors["rnd_next"]
                 for video_key in dataset.modality_keys["video"]:
                     image = data[video_key][0]
                     
@@ -1685,6 +1948,16 @@ class LeRobotMixtureDataset(Dataset):
                             future_image = Image.fromarray(future_image).resize((224, 224))
                         else:
                             future_image = [Image.fromarray(img[0]).resize((224, 224)) for img in data[f"{video_key}_future"]]
+                    prev_image = None
+                    if prev_neighbor is not None:
+                        prev_frames = prev_neighbor["frames_by_key"].get(video_key)
+                        if prev_frames is not None:
+                            prev_image = Image.fromarray(prev_frames[0]).resize((224, 224))
+                    next_image = None
+                    if next_neighbor is not None:
+                        next_frames = next_neighbor["frames_by_key"].get(video_key)
+                        if next_frames is not None:
+                            next_image = Image.fromarray(next_frames[0]).resize((224, 224))
                     if "wrist" not in video_key:
                         prim_images.append(image)
                         if f"{video_key}_future" in data:
@@ -1692,6 +1965,10 @@ class LeRobotMixtureDataset(Dataset):
                                 prim_future_images.extend(future_image)
                             else:
                                 prim_future_images.append(future_image)
+                        if prev_image is not None:
+                            prim_prev_images.append(prev_image)
+                        if next_image is not None:
+                            prim_next_images.append(next_image)
                     else:
                         wrist_views.append(image)
                         if f"{video_key}_future" in data:
@@ -1699,11 +1976,21 @@ class LeRobotMixtureDataset(Dataset):
                                 wrist_future_views.extend(future_image)
                             else:
                                 wrist_future_views.append(future_image)
+                        if prev_image is not None:
+                            wrist_prev_views.append(prev_image)
+                        if next_image is not None:
+                            wrist_next_views.append(next_image)
                 all_images = prim_images + wrist_views
                 all_future_images = prim_future_images + wrist_future_views
+                rnd_prev_images = prim_prev_images + wrist_prev_views
+                rnd_next_images = prim_next_images + wrist_next_views
 
                 # Get language and action data
                 language = data[dataset.modality_keys["language"][0]][0]
+                rnd_prev_lang = prev_neighbor["lang"] if prev_neighbor is not None else ""
+                rnd_next_lang = next_neighbor["lang"] if next_neighbor is not None else ""
+                has_rnd_prev = prev_neighbor is not None and len(rnd_prev_images) > 0
+                has_rnd_next = next_neighbor is not None and len(rnd_next_images) > 0
                 action = []
                 for action_key in dataset.modality_keys["action"]:
                     action.append(data[action_key])
@@ -1723,8 +2010,31 @@ class LeRobotMixtureDataset(Dataset):
                         state.append(data[state_key])
                     state = np.concatenate(state, axis=1).astype(np.float16)
                     # prim_images
-                    return dict(action=action, image=all_images, all_future_images=all_future_images, lang=language, state=state)
-                return dict(action=action, image=all_images, all_future_images=all_future_images, lang=language)
+                    return dict(
+                        action=action,
+                        image=all_images,
+                        all_future_images=all_future_images,
+                        lang=language,
+                        state=state,
+                        rnd_prev_images=rnd_prev_images,
+                        rnd_next_images=rnd_next_images,
+                        rnd_prev_lang=rnd_prev_lang,
+                        rnd_next_lang=rnd_next_lang,
+                        has_rnd_prev=has_rnd_prev,
+                        has_rnd_next=has_rnd_next,
+                    )
+                return dict(
+                    action=action,
+                    image=all_images,
+                    all_future_images=all_future_images,
+                    lang=language,
+                    rnd_prev_images=rnd_prev_images,
+                    rnd_next_images=rnd_next_images,
+                    rnd_prev_lang=rnd_prev_lang,
+                    rnd_next_lang=rnd_next_lang,
+                    has_rnd_prev=has_rnd_prev,
+                    has_rnd_next=has_rnd_next,
+                )
                 
             except Exception as e:
                 last_exception = e
@@ -2214,5 +2524,3 @@ class LeRobotMixtureDataset(Dataset):
                 dataset.set_transforms_metadata(self.merged_metadata[dataset.tag])
         
         print(f"Applied cached statistics for {len(self.merged_metadata)} embodiment tags.")
-
-

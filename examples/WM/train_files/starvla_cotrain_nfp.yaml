@@ -21,6 +21,8 @@ framework:
     action_chunk_len: 8           #新增
     action_projector_dropout: 0.0    #新增
     action_condition_loss_weight: 1.0  #新增
+    prev_event_loss_weight: 1.0
+    next_event_loss_weight: 1.0
     debug_print_action_embeds: false  #新增
     debug_embed_max_batches: 1      #新增
     vlm_feature_layer: -1
@@ -79,6 +81,8 @@ datasets:
     data_mix: libero_all # libero_goal
     action_type: delta_qpos
     CoT_prompt: "Your task is {instruction}. To identify the key objects for your task. Locate their bounding boxes in [x1,y1,x2,y2] format."
+    prev_event_prompt: "The current task is {instruction}. Please predict the image latent distribution of the previous event."
+    next_event_prompt: "The current task is {instruction}. Please predict the image latent distribution of the next event."
     CoT_answer: bbox
     default_image_resolution: [3, 224, 224]
     per_device_batch_size: 16

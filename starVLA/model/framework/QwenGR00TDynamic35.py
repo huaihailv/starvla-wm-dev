@@ -111,6 +111,62 @@ class Qwen_GR00T(baseframework):
 
         return mse_loss, cosine_loss
 
+    def _zero_loss(self, device: torch.device) -> torch.Tensor:
+        return torch.tensor(0.0, device=device, requires_grad=True)
+
+    def _get_aux_nfp_head(self):
+        if isinstance(self.nfp_head, nn.ModuleList):
+            return self.nfp_head[0]
+        return self.nfp_head
+
+    def _compute_directional_nfp_loss(
+        self,
+        qwen_pred_inputs: Optional[dict],
+        qwen_target_inputs: Optional[dict],
+        sample_mask: Optional[List[bool]],
+        feature_layer_idx: int,
+        image_token_id: int,
+        device: torch.device,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        zero_loss = self._zero_loss(device)
+        if qwen_pred_inputs is None or qwen_target_inputs is None or sample_mask is None:
+            return zero_loss, zero_loss
+        if not any(bool(flag) for flag in sample_mask):
+            return zero_loss, zero_loss
+
+        pred_image_mask = qwen_pred_inputs["input_ids"] == image_token_id
+        target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
+        if target_embeddings is None:
+            return zero_loss, zero_loss
+
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            pred_outputs = self.qwen_vl_interface(
+                **qwen_pred_inputs,
+                output_attentions=False,
+                output_hidden_states=True,
+                return_dict=True,
+            )
+            pred_hidden = pred_outputs.hidden_states[1:][feature_layer_idx]
+
+        pred_tokens = pred_hidden[pred_image_mask]
+        aux_head = self._get_aux_nfp_head()
+        aux_dtype = next(aux_head.parameters()).dtype
+        if pred_tokens.dtype != aux_dtype:
+            pred_tokens = pred_tokens.to(dtype=aux_dtype)
+        if target_embeddings.dtype != aux_dtype:
+            target_embeddings = target_embeddings.to(dtype=aux_dtype)
+
+        pred_outputs = aux_head(pred_tokens)
+        batch_size = qwen_pred_inputs["input_ids"].shape[0]
+        hidden_dim = pred_outputs.shape[-1]
+        pred_outputs = pred_outputs.reshape(batch_size, -1, hidden_dim)
+        target_embeddings = target_embeddings.reshape(batch_size, -1, hidden_dim)
+
+        mask = torch.as_tensor(sample_mask, device=pred_outputs.device, dtype=torch.bool)
+        pred_outputs = pred_outputs[mask].reshape(-1, hidden_dim)
+        target_embeddings = target_embeddings[mask].reshape(-1, hidden_dim)
+        return self.nfp_loss(pred_outputs, target_embeddings)
+
     def forward(
         self,
         examples: List[dict] = None,
@@ -125,12 +181,34 @@ class Qwen_GR00T(baseframework):
 
             qwen_inputs_cpu = batch["qwen_inputs"]
             qwen_future_inputs_cpu = batch["qwen_future_inputs"]
+            qwen_prev_inputs_cpu = batch.get("qwen_prev_inputs", None)
+            qwen_next_inputs_cpu = batch.get("qwen_next_inputs", None)
+            qwen_prev_target_inputs_cpu = batch.get("qwen_prev_target_inputs", None)
+            qwen_next_target_inputs_cpu = batch.get("qwen_next_target_inputs", None)
             qwen_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_inputs_cpu.items()}
             qwen_future_image_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_future_inputs_cpu.items()}
+            qwen_prev_image_inputs = (
+                {k: v.to(device, non_blocking=True) for k, v in qwen_prev_inputs_cpu.items()}
+                if qwen_prev_inputs_cpu is not None else None
+            )
+            qwen_next_image_inputs = (
+                {k: v.to(device, non_blocking=True) for k, v in qwen_next_inputs_cpu.items()}
+                if qwen_next_inputs_cpu is not None else None
+            )
+            qwen_prev_target_inputs = (
+                {k: v.to(device, non_blocking=True) for k, v in qwen_prev_target_inputs_cpu.items()}
+                if qwen_prev_target_inputs_cpu is not None else None
+            )
+            qwen_next_target_inputs = (
+                {k: v.to(device, non_blocking=True) for k, v in qwen_next_target_inputs_cpu.items()}
+                if qwen_next_target_inputs_cpu is not None else None
+            )
 
             instructions = batch.get("instructions", None)
             actions = batch["actions"]
             state = batch.get("state", None)
+            has_rnd_prev = batch.get("has_rnd_prev", None)
+            has_rnd_next = batch.get("has_rnd_next", None)
 
         else:
             batch_images = [example["image"] for example in examples]
@@ -141,8 +219,15 @@ class Qwen_GR00T(baseframework):
 
             qwen_inputs = self.qwen_vl_interface.build_qwenvl_inputs(images=batch_images, instructions=instructions)
             qwen_future_image_inputs = self.qwen_vl_interface.build_qwenvl_inputs(images=batch_future_images, instructions=instructions)
-    
-        image_mask = qwen_inputs["input_ids"] == 248056
+            qwen_prev_image_inputs = None
+            qwen_next_image_inputs = None
+            qwen_prev_target_inputs = None
+            qwen_next_target_inputs = None
+            has_rnd_prev = None
+            has_rnd_next = None
+
+        image_token_id = 248056
+        image_mask = qwen_inputs["input_ids"] == image_token_id
         future_image_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_future_image_inputs)
 
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -161,6 +246,11 @@ class Qwen_GR00T(baseframework):
             last_hidden = qwenvl_outputs.hidden_states[1:][feature_layer_idx]   # [B, L, H]
 
         nfp_input = last_hidden[image_mask]
+        nfp_head_dtype = next(self.nfp_head.parameters()).dtype
+        if nfp_input.dtype != nfp_head_dtype:
+            nfp_input = nfp_input.to(dtype=nfp_head_dtype)
+        if future_image_embeddings.dtype != nfp_head_dtype:
+            future_image_embeddings = future_image_embeddings.to(dtype=nfp_head_dtype)
 
         if nfp_input.shape[0] == 0:
             device = last_hidden.device
@@ -194,6 +284,23 @@ class Qwen_GR00T(baseframework):
             nfp_mse_loss, nfp_cosine_loss = self.nfp_loss(nfp_outputs, future_image_embeddings)
             nfp_mse_loss, nfp_cosine_loss = [nfp_mse_loss], [nfp_cosine_loss]
             nfp_feature = nfp_outputs.reshape(last_hidden.shape[0], -1, nfp_outputs.shape[-1]).detach().clone()  # [B, num_future_image_tokens, H]
+
+        prev_nfp_mse_loss, prev_nfp_cosine_loss = self._compute_directional_nfp_loss(
+            qwen_prev_image_inputs,
+            qwen_prev_target_inputs,
+            has_rnd_prev,
+            feature_layer_idx,
+            image_token_id,
+            last_hidden.device,
+        )
+        next_nfp_mse_loss, next_nfp_cosine_loss = self._compute_directional_nfp_loss(
+            qwen_next_image_inputs,
+            qwen_next_target_inputs,
+            has_rnd_next,
+            feature_layer_idx,
+            image_token_id,
+            last_hidden.device,
+        )
 
         # Step 4: Action Expert Forward and Loss
         with torch.autocast("cuda", dtype=torch.float32):
@@ -231,6 +338,19 @@ class Qwen_GR00T(baseframework):
             loss += 0.1 * mse_loss + cosine_loss
             loss_dict[f"nfp_mse_loss_{i}"] = mse_loss
             loss_dict[f"nfp_cosine_loss_{i}"] = cosine_loss
+        next_frame_cfg = getattr(self.config.framework, "next_frame_predict_model", None)
+        prev_event_loss_weight = float(getattr(next_frame_cfg, "prev_event_loss_weight", 1.0))
+        next_event_loss_weight = float(getattr(next_frame_cfg, "next_event_loss_weight", 1.0))
+        prev_event_loss = 0.1 * prev_nfp_mse_loss + prev_nfp_cosine_loss
+        next_event_loss = 0.1 * next_nfp_mse_loss + next_nfp_cosine_loss
+        loss += prev_event_loss_weight * prev_event_loss
+        loss += next_event_loss_weight * next_event_loss
+        loss_dict["prev_nfp_mse_loss"] = prev_nfp_mse_loss
+        loss_dict["prev_nfp_cosine_loss"] = prev_nfp_cosine_loss
+        loss_dict["next_nfp_mse_loss"] = next_nfp_mse_loss
+        loss_dict["next_nfp_cosine_loss"] = next_nfp_cosine_loss
+        loss_dict["prev_event_loss"] = prev_event_loss
+        loss_dict["next_event_loss"] = next_event_loss
         loss_dict["action_loss"] = loss
         return loss_dict
 

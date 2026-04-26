@@ -17,6 +17,8 @@ from starVLA.dataloader.gr00t_lerobot.data_config import ROBOT_TYPE_CONFIG_MAP
 from starVLA.dataloader.gr00t_lerobot.embodiment_tags import ROBOT_TYPE_TO_EMBODIMENT_TAG, EmbodimentTag
 PROCESSOR = None
 COT_PROMPT = None
+PREV_EVENT_PROMPT = None
+NEXT_EVENT_PROMPT = None
 MODEL_ID = None
 
 def worker_init_fn(worker_id):
@@ -35,25 +37,39 @@ def identify_collate_fn(examples):
     return examples
 
 def collate_fn(examples, text_first: bool = False):
-    global PROCESSOR, COT_PROMPT
+    global PROCESSOR, COT_PROMPT, PREV_EVENT_PROMPT, NEXT_EVENT_PROMPT
 
     batch_images = [e["image"] for e in examples]
     batch_future_images = [e["all_future_images"] for e in examples]
     instructions = [e["lang"] for e in examples]
     actions = [e["action"] for e in examples]
     state = [e["state"] for e in examples] if "state" in examples[0] else None
+    rnd_prev_images = [e.get("rnd_prev_images", []) for e in examples]
+    rnd_next_images = [e.get("rnd_next_images", []) for e in examples]
+    rnd_prev_lang = [e.get("rnd_prev_lang", "") for e in examples]
+    rnd_next_lang = [e.get("rnd_next_lang", "") for e in examples]
+    has_rnd_prev = [e.get("has_rnd_prev", False) for e in examples]
+    has_rnd_next = [e.get("has_rnd_next", False) for e in examples]
 
-    def build_inputs(images, instructions):
+    def render_prompt(instruction, prompt_template=None):
+        if prompt_template:
+            return (
+                prompt_template
+                .replace("{instruction}", str(instruction))
+                .replace("{inst}", str(instruction))
+            )
+        if COT_PROMPT:
+            return COT_PROMPT.replace("{instruction}", str(instruction))
+        return str(instruction)
+
+    def build_inputs(images, instructions, prompt_template=None):
         messages = []
         for imgs, instruction in zip(images, instructions):
             if not isinstance(instruction, str):
                 print(f"Warning: Instruction is not a string: {instruction}")
                 instruction = "do the tsak"
 
-            if COT_PROMPT:
-                prompt = COT_PROMPT.replace("{instruction}", str(instruction))
-            else:
-                prompt = instruction
+            prompt = render_prompt(instruction, prompt_template=prompt_template)
 
             image_content = [{"type": "image", "image": img} for img in imgs]
             text_content = {"type": "text", "text": prompt}
@@ -84,13 +100,35 @@ def collate_fn(examples, text_first: bool = False):
 
     qwen_inputs = build_inputs(batch_images, instructions)
     qwen_future_inputs = build_inputs(batch_future_images, instructions)
+    prev_target_images = [
+        e["rnd_prev_images"] if e.get("has_rnd_prev", False) and len(e.get("rnd_prev_images", [])) > 0 else e["image"]
+        for e in examples
+    ]
+    next_target_images = [
+        e["rnd_next_images"] if e.get("has_rnd_next", False) and len(e.get("rnd_next_images", [])) > 0 else e["image"]
+        for e in examples
+    ]
+    qwen_prev_inputs = build_inputs(batch_images, instructions, prompt_template=PREV_EVENT_PROMPT)
+    qwen_next_inputs = build_inputs(batch_images, instructions, prompt_template=NEXT_EVENT_PROMPT)
+    qwen_prev_target_inputs = build_inputs(prev_target_images, instructions)
+    qwen_next_target_inputs = build_inputs(next_target_images, instructions)
 
     return {
         "qwen_inputs": qwen_inputs,
         "qwen_future_inputs": qwen_future_inputs,
+        "qwen_prev_inputs": qwen_prev_inputs,
+        "qwen_next_inputs": qwen_next_inputs,
+        "qwen_prev_target_inputs": qwen_prev_target_inputs,
+        "qwen_next_target_inputs": qwen_next_target_inputs,
         "actions": actions,
         "state": state,
         "instructions": instructions,
+        "rnd_prev_images": rnd_prev_images,
+        "rnd_next_images": rnd_next_images,
+        "rnd_prev_lang": rnd_prev_lang,
+        "rnd_next_lang": rnd_next_lang,
+        "has_rnd_prev": has_rnd_prev,
+        "has_rnd_next": has_rnd_next,
     }
 
 def make_LeRobotSingleDataset(
