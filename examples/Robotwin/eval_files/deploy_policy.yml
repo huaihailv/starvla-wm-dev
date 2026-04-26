@@ -1,0 +1,12 @@
+policy_name: starVLA
+task_name: null
+task_config: null
+ckpt_setting: null
+seed: null
+instruction_type: unseen
+
+# StarVLA Client Parameters
+host: "127.0.0.1"
+port: 5694
+policy_ckpt_path: "/share/project/wangyihao/starVLA/results/Checkpoints/0309_robotwin_adjust_bottle_qwen25_3B_GR00T_Original/checkpoints/steps_10000_pytorch_model.pt"
+unnorm_key: "robotwin"

@@ -1,0 +1,163 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from enum import Enum
+
+
+class EmbodimentTag(Enum):
+    GR1 = "gr1"
+    """
+    The GR1 dataset.
+    """
+
+    OXE_DROID = "oxe_droid"
+    """
+    The OxE Droid dataset.
+    """
+
+    OXE_BRIDGE = "oxe_bridge"
+    """
+    The OxE Bridge dataset.
+    """
+
+    OXE_RT1 = "oxe_rt1"
+    """
+    The OxE RT-1 dataset.
+    """
+
+    AGIBOT_GENIE1 = "agibot_genie1"
+    """
+    The AgiBot Genie-1 with gripper dataset.
+    """
+
+    NEW_EMBODIMENT = "new_embodiment"
+    """
+    Any new embodiment for finetuning.
+    """
+
+    FRANKA = 'franka'
+    """
+    The Franka Emika Panda robot.
+    """
+
+    EGO_EGOEXO = "ego_egoexo"
+    """
+    EgoExoLearn-style LeRobot ego mixture slot (distinct tag so mixture merge sees one video layout per group).
+    """
+
+    EGO_GEN = "ego_gen"
+    """
+    GenEgoData-style LeRobot ego mixture slot.
+    """
+
+    EGO_EGODEX = "ego_egodex"
+    """
+    egodex_1fps-style LeRobot ego mixture slot.
+    """
+
+    EGO_EGOEXO_1FPS = "ego_egoexo_1fps"
+    EGO_GEN_0_30_S_NEXTQA = "ego_gen_0_30_s_nextqa"
+    EGO_GEN_0_30_S_NEXTQA_ALT = "ego_gen_0_30_s_NextQA"
+    EGO_GEN_0_30_S_ACADEMIC_V0_1 = "ego_gen_0_30_s_academic_v0_1"
+    EGO_GEN_0_30_S_ACTIVITYNETQA = "ego_gen_0_30_s_activitynetqa"
+    EGO_GEN_0_30_S_YOUTUBE_V0_1 = "ego_gen_0_30_s_youtube_v0_1"
+    EGO_GEN_1_2_M_ACADEMIC_V0_1 = "ego_gen_1_2_m_academic_v0_1"
+    EGO_GEN_1_2_M_ACTIVITYNETQA = "ego_gen_1_2_m_activitynetqa"
+    EGO_GEN_1_2_M_NEXTQA = "ego_gen_1_2_m_nextqa"
+    EGO_GEN_1_2_M_YOUTUBE_V0_1 = "ego_gen_1_2_m_youtube_v0_1"
+    EGO_GEN_2_3_M_ACADEMIC_V0_1 = "ego_gen_2_3_m_academic_v0_1"
+    EGO_GEN_2_3_M_ACTIVITYNETQA = "ego_gen_2_3_m_activitynetqa"
+    EGO_GEN_2_3_M_NEXTQA = "ego_gen_2_3_m_nextqa"
+    EGO_GEN_2_3_M_YOUTUBE_V0_1 = "ego_gen_2_3_m_youtube_v0_1"
+    EGO_GEN_30_60_S_ACADEMIC_V0_1 = "ego_gen_30_60_s_academic_v0_1"
+    EGO_GEN_30_60_S_ACTIVITYNETQA = "ego_gen_30_60_s_activitynetqa"
+    EGO_GEN_30_60_S_NEXTQA = "ego_gen_30_60_s_nextqa"
+    EGO_GEN_30_60_S_YOUTUBE_V0_1 = "ego_gen_30_60_s_youtube_v0_1"
+    EGO_EGODEX_1FPS_BAD = "ego_egodex_1fps_bad"
+    EGO_EGODEX_1FPS_REFRESHED = "ego_egodex_1fps_refreshed"
+    EGO_ROBOBRAIN_DEX = "ego_robobrain_dex"
+    EGO_ROBOBRAIN_DEX_ALT = "ego_robobrain_dex_alt"
+
+# Embodiment tag string: to projector index in the Action Expert Module
+EMBODIMENT_TAG_MAPPING = {
+    EmbodimentTag.NEW_EMBODIMENT.value: 31,
+    EmbodimentTag.OXE_DROID.value: 17,
+    EmbodimentTag.OXE_BRIDGE.value: 18,
+    EmbodimentTag.OXE_RT1.value: 19,
+    EmbodimentTag.AGIBOT_GENIE1.value: 26,
+    EmbodimentTag.GR1.value: 24,
+    EmbodimentTag.FRANKA.value: 25,
+    EmbodimentTag.EGO_EGOEXO.value: 27,
+    EmbodimentTag.EGO_GEN.value: 28,
+    EmbodimentTag.EGO_EGODEX.value: 29,
+    EmbodimentTag.EGO_EGOEXO_1FPS.value: 27,
+    EmbodimentTag.EGO_GEN_0_30_S_NEXTQA.value: 28,
+    EmbodimentTag.EGO_GEN_0_30_S_NEXTQA_ALT.value: 28,
+    EmbodimentTag.EGO_GEN_0_30_S_ACADEMIC_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_0_30_S_ACTIVITYNETQA.value: 28,
+    EmbodimentTag.EGO_GEN_0_30_S_YOUTUBE_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_1_2_M_ACADEMIC_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_1_2_M_ACTIVITYNETQA.value: 28,
+    EmbodimentTag.EGO_GEN_1_2_M_NEXTQA.value: 28,
+    EmbodimentTag.EGO_GEN_1_2_M_YOUTUBE_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_2_3_M_ACADEMIC_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_2_3_M_ACTIVITYNETQA.value: 28,
+    EmbodimentTag.EGO_GEN_2_3_M_NEXTQA.value: 28,
+    EmbodimentTag.EGO_GEN_2_3_M_YOUTUBE_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_30_60_S_ACADEMIC_V0_1.value: 28,
+    EmbodimentTag.EGO_GEN_30_60_S_ACTIVITYNETQA.value: 28,
+    EmbodimentTag.EGO_GEN_30_60_S_NEXTQA.value: 28,
+    EmbodimentTag.EGO_GEN_30_60_S_YOUTUBE_V0_1.value: 28,
+    EmbodimentTag.EGO_EGODEX_1FPS_BAD.value: 29,
+    EmbodimentTag.EGO_EGODEX_1FPS_REFRESHED.value: 29,
+    EmbodimentTag.EGO_ROBOBRAIN_DEX.value: 29,
+    EmbodimentTag.EGO_ROBOBRAIN_DEX_ALT.value: 29,
+}
+
+# Robot type to embodiment tag mapping
+ROBOT_TYPE_TO_EMBODIMENT_TAG = {
+    "libero_franka": EmbodimentTag.FRANKA,
+    "oxe_droid": EmbodimentTag.OXE_DROID,
+    "oxe_bridge": EmbodimentTag.OXE_BRIDGE,
+    "oxe_rt1": EmbodimentTag.OXE_RT1,
+    "demo_sim_franka_delta_joints": EmbodimentTag.FRANKA,
+    "custom_robot_config": EmbodimentTag.NEW_EMBODIMENT,
+    "fourier_gr1_arms_waist": EmbodimentTag.GR1,
+    "ego_data_egoexo": EmbodimentTag.EGO_EGOEXO,
+    "ego_data_egoexo_1fps": EmbodimentTag.EGO_EGOEXO_1FPS,
+    "ego_data_gen": EmbodimentTag.EGO_GEN,
+    "ego_data_0_30_s_nextqa": EmbodimentTag.EGO_GEN_0_30_S_NEXTQA,
+    "ego_data_0_30_s_NextQA": EmbodimentTag.EGO_GEN_0_30_S_NEXTQA_ALT,
+    "ego_data_0_30_s_academic_v0_1": EmbodimentTag.EGO_GEN_0_30_S_ACADEMIC_V0_1,
+    "ego_data_0_30_s_activitynetqa": EmbodimentTag.EGO_GEN_0_30_S_ACTIVITYNETQA,
+    "ego_data_0_30_s_youtube_v0_1": EmbodimentTag.EGO_GEN_0_30_S_YOUTUBE_V0_1,
+    "ego_data_1_2_m_academic_v0_1": EmbodimentTag.EGO_GEN_1_2_M_ACADEMIC_V0_1,
+    "ego_data_1_2_m_activitynetqa": EmbodimentTag.EGO_GEN_1_2_M_ACTIVITYNETQA,
+    "ego_data_1_2_m_nextqa": EmbodimentTag.EGO_GEN_1_2_M_NEXTQA,
+    "ego_data_1_2_m_youtube_v0_1": EmbodimentTag.EGO_GEN_1_2_M_YOUTUBE_V0_1,
+    "ego_data_2_3_m_academic_v0_1": EmbodimentTag.EGO_GEN_2_3_M_ACADEMIC_V0_1,
+    "ego_data_2_3_m_activitynetqa": EmbodimentTag.EGO_GEN_2_3_M_ACTIVITYNETQA,
+    "ego_data_2_3_m_nextqa": EmbodimentTag.EGO_GEN_2_3_M_NEXTQA,
+    "ego_data_2_3_m_youtube_v0_1": EmbodimentTag.EGO_GEN_2_3_M_YOUTUBE_V0_1,
+    "ego_data_30_60_s_academic_v0_1": EmbodimentTag.EGO_GEN_30_60_S_ACADEMIC_V0_1,
+    "ego_data_30_60_s_activitynetqa": EmbodimentTag.EGO_GEN_30_60_S_ACTIVITYNETQA,
+    "ego_data_30_60_s_nextqa": EmbodimentTag.EGO_GEN_30_60_S_NEXTQA,
+    "ego_data_30_60_s_youtube_v0_1": EmbodimentTag.EGO_GEN_30_60_S_YOUTUBE_V0_1,
+    "ego_data_egodex": EmbodimentTag.EGO_EGODEX,
+    "ego_data_egodex_1fps_bad": EmbodimentTag.EGO_EGODEX_1FPS_BAD,
+    "egodex_1fps_refreshed": EmbodimentTag.EGO_EGODEX_1FPS_REFRESHED,
+    "ego_data_robobrain_dex": EmbodimentTag.EGO_ROBOBRAIN_DEX,
+    "robobrain-dex": EmbodimentTag.EGO_ROBOBRAIN_DEX_ALT,
+}
