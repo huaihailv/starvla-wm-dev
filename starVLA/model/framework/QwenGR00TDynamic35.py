@@ -149,6 +149,26 @@ class Qwen_GR00T(baseframework):
         targets = targets[mask].reshape(-1, targets.shape[-1])
         return self.nfp_loss(predictions, targets)
 
+    def _pool_event_hidden(
+        self,
+        hidden_states: torch.Tensor,
+        attention_mask: Optional[torch.Tensor],
+    ) -> torch.Tensor:
+        if attention_mask is None:
+            return hidden_states.mean(dim=1)
+
+        if attention_mask.ndim != 2:
+            raise ValueError(f"Expected 2D attention_mask for event pooling, got {attention_mask.shape}.")
+        if attention_mask.shape[1] != hidden_states.shape[1]:
+            raise ValueError(
+                f"attention_mask length {attention_mask.shape[1]} does not match "
+                f"hidden state length {hidden_states.shape[1]}."
+            )
+
+        mask = attention_mask.to(device=hidden_states.device, dtype=hidden_states.dtype).unsqueeze(-1)
+        denom = mask.sum(dim=1).clamp_min(1.0)
+        return (hidden_states * mask).sum(dim=1) / denom
+
     def _run_qwen_hidden(
         self,
         qwen_inputs: dict,
@@ -310,8 +330,10 @@ class Qwen_GR00T(baseframework):
                 return zero_loss, zero_loss
 
             event_hidden = self._run_qwen_hidden(qwen_event_inputs, feature_layer_idx, qwen_event_positions)
-            instruction_end = int(qwen_event_positions["instruction_end"])
-            instruction_hidden = event_hidden[:, instruction_end, :].to(dtype=head_dtype)
+            event_context = self._pool_event_hidden(
+                event_hidden,
+                qwen_event_inputs.get("attention_mask", None),
+            ).to(dtype=head_dtype)
 
             target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
             if target_embeddings is None:
@@ -319,7 +341,7 @@ class Qwen_GR00T(baseframework):
             event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), event_hidden.shape[0])
             event_targets = event_targets.mean(dim=1)
 
-            event_outputs = self.long_event_head(instruction_hidden)
+            event_outputs = self.long_event_head(event_context)
             return self._masked_nfp_loss(event_outputs, event_targets, sample_mask)
 
         prev_nfp_mse_loss, prev_nfp_cosine_loss = compute_event_loss(
