@@ -51,7 +51,7 @@ pkill -f mihomo
 sleep 1
 
 # 环境初始化
-cd /share/project/mycao/starVLA
+cd /share/project/lhh/starVLA
 source /share/project/lyx/miniconda3/bin/activate starVLA 
 ulimit -n 1048576
 

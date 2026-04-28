@@ -21,8 +21,10 @@ framework:
     action_chunk_len: 8           #新增
     action_projector_dropout: 0.0    #新增
     action_condition_loss_weight: 1.0  #新增
-    prev_event_loss_weight: 1.0
-    next_event_loss_weight: 1.0
+    short_future_loss_weight: 1.0
+    prev_event_loss_weight: 0.3
+    next_event_loss_weight: 0.3
+    long_event_num_queries: 32
     debug_print_action_embeds: false  #新增
     debug_embed_max_batches: 1      #新增
     vlm_feature_layer: -1
@@ -92,6 +94,12 @@ datasets:
     future_offset: 8
     process_data_before_model: true
     text_first: False
+    fixed_layout:
+      enabled: true
+      num_query_tokens: 32
+      learnable_query_tokens: true
+      image_block_max_tokens: null
+      instruction_max_tokens: 192
 
 
 trainer:

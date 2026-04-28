@@ -58,6 +58,7 @@ def build_dataloader(cfg, dataset_py="lerobot_datasets_oxe"): # TODO now here on
             lerobot_datasets.NEXT_EVENT_PROMPT = cfg.datasets.vla_data.get("next_event_prompt", None)
         else:
             lerobot_datasets.NEXT_EVENT_PROMPT = None
+        lerobot_datasets.FIXED_LAYOUT_CONFIG = cfg.datasets.vla_data.get("fixed_layout", {})
         
         if cfg.datasets.vla_data.process_data_before_model:
             vla_train_dataloader = DataLoader(

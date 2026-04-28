@@ -10,6 +10,7 @@ from omegaconf import OmegaConf
 from transformers import AutoProcessor
 from qwen_vl_utils import process_vision_info
 import os
+import torch
 
 from starVLA.dataloader.gr00t_lerobot.datasets import LeRobotSingleDataset, LeRobotMixtureDataset
 from starVLA.dataloader.gr00t_lerobot.mixtures import DATASET_NAMED_MIXTURES
@@ -19,7 +20,30 @@ PROCESSOR = None
 COT_PROMPT = None
 PREV_EVENT_PROMPT = None
 NEXT_EVENT_PROMPT = None
+FIXED_LAYOUT_CONFIG = None
 MODEL_ID = None
+
+VISION_START_TOKEN_ID = 248053
+VISION_END_TOKEN_ID = 248054
+
+def _get_fixed_layout_cfg():
+    cfg = dict(FIXED_LAYOUT_CONFIG or {})
+    cfg.setdefault("enabled", True)
+    cfg.setdefault("num_query_tokens", 32)
+    cfg.setdefault("learnable_query_tokens", True)
+    return cfg
+
+def _query_token_strings(num_query_tokens):
+    return [f"<|vla_query_{idx}|>" for idx in range(num_query_tokens)]
+
+def _ensure_query_tokens():
+    if PROCESSOR is None:
+        return
+    cfg = _get_fixed_layout_cfg()
+    if not cfg.get("enabled", True) or not cfg.get("learnable_query_tokens", True):
+        return
+    query_tokens = _query_token_strings(int(cfg["num_query_tokens"]))
+    PROCESSOR.tokenizer.add_special_tokens({"additional_special_tokens": query_tokens})
 
 def worker_init_fn(worker_id):
     """
@@ -32,12 +56,13 @@ def worker_init_fn(worker_id):
     if PROCESSOR is None:
         PROCESSOR = AutoProcessor.from_pretrained(MODEL_ID)
         PROCESSOR.tokenizer.padding_side = "left"
+        _ensure_query_tokens()
 
 def identify_collate_fn(examples):
     return examples
 
 def collate_fn(examples, text_first: bool = False):
-    global PROCESSOR, COT_PROMPT, PREV_EVENT_PROMPT, NEXT_EVENT_PROMPT
+    global PROCESSOR, COT_PROMPT, PREV_EVENT_PROMPT, NEXT_EVENT_PROMPT, FIXED_LAYOUT_CONFIG
 
     batch_images = [e["image"] for e in examples]
     batch_future_images = [e["all_future_images"] for e in examples]
@@ -51,6 +76,12 @@ def collate_fn(examples, text_first: bool = False):
     has_rnd_prev = [e.get("has_rnd_prev", False) for e in examples]
     has_rnd_next = [e.get("has_rnd_next", False) for e in examples]
 
+    def get_fixed_layout_cfg():
+        cfg = _get_fixed_layout_cfg()
+        cfg.setdefault("image_block_max_tokens", None)
+        cfg.setdefault("instruction_max_tokens", 192)
+        return cfg
+
     def render_prompt(instruction, prompt_template=None):
         if prompt_template:
             return (
@@ -62,7 +93,7 @@ def collate_fn(examples, text_first: bool = False):
             return COT_PROMPT.replace("{instruction}", str(instruction))
         return str(instruction)
 
-    def build_inputs(images, instructions, prompt_template=None):
+    def build_messages(images, instructions, prompt_template=None):
         messages = []
         for imgs, instruction in zip(images, instructions):
             if not isinstance(instruction, str):
@@ -80,7 +111,10 @@ def collate_fn(examples, text_first: bool = False):
                 content = image_content + [text_content]
                 
             messages.append([{"role": "user", "content": content}])
+        return messages
 
+    def build_inputs(images, instructions, prompt_template=None):
+        messages = build_messages(images, instructions, prompt_template=prompt_template)
         texts = [
             PROCESSOR.apply_chat_template(m, tokenize=False, add_generation_prompt=True,enable_thinking=False)
             for m in messages
@@ -98,7 +132,144 @@ def collate_fn(examples, text_first: bool = False):
 
         return batch_input
 
-    qwen_inputs = build_inputs(batch_images, instructions)
+    def build_single_inputs(imgs, instruction, prompt_template=None):
+        messages = build_messages([imgs], [instruction], prompt_template=prompt_template)
+        text = PROCESSOR.apply_chat_template(
+            messages[0],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+        image_inputs, video_inputs = process_vision_info(messages)
+        return PROCESSOR(
+            text=[text],
+            images=image_inputs,
+            videos=video_inputs,
+            padding=False,
+            return_tensors="pt",
+        )
+
+    def extract_fixed_layout_parts(single_inputs):
+        ids = single_inputs["input_ids"][0]
+        attention_mask = single_inputs["attention_mask"][0]
+        mm_token_type_ids = single_inputs.get("mm_token_type_ids", torch.zeros_like(ids))[0]
+
+        valid = attention_mask.to(torch.bool)
+        ids = ids[valid]
+        mm_token_type_ids = mm_token_type_ids[valid]
+
+        vision_starts = torch.nonzero(ids == VISION_START_TOKEN_ID, as_tuple=False).flatten()
+        vision_ends = torch.nonzero(ids == VISION_END_TOKEN_ID, as_tuple=False).flatten()
+        if vision_starts.numel() == 0 or vision_ends.numel() == 0:
+            raise ValueError("Fixed layout requires at least one image block in each VLA sample.")
+
+        image_start = int(vision_starts[0].item())
+        image_end = int(vision_ends[-1].item())
+        image_ids = ids[image_start:image_end + 1]
+        image_mm = mm_token_type_ids[image_start:image_end + 1]
+        instruction_ids = ids[image_end + 1:]
+        instruction_mm = mm_token_type_ids[image_end + 1:]
+        return image_ids, image_mm, instruction_ids, instruction_mm
+
+    def build_fixed_layout_inputs(images, instructions, prompt_template=None):
+        cfg = get_fixed_layout_cfg()
+        if not cfg.get("enabled", True):
+            raise ValueError("QwenGR00TDynamic35 requires datasets.vla_data.fixed_layout.enabled=true.")
+
+        num_query_tokens = int(cfg["num_query_tokens"])
+        instruction_max_tokens = int(cfg["instruction_max_tokens"])
+        pad_token_id = PROCESSOR.tokenizer.pad_token_id
+        if pad_token_id is None:
+            pad_token_id = PROCESSOR.tokenizer.eos_token_id
+
+        if cfg.get("learnable_query_tokens", True):
+            _ensure_query_tokens()
+            query_tokens = _query_token_strings(num_query_tokens)
+            query_token_ids = PROCESSOR.tokenizer.convert_tokens_to_ids(query_tokens)
+            if any(token_id is None or token_id < 0 for token_id in query_token_ids):
+                raise ValueError("Learnable query tokens are not registered in the tokenizer.")
+        else:
+            query_token_ids = [pad_token_id] * num_query_tokens
+
+        per_sample = []
+        image_block_lengths = []
+        for imgs, instruction in zip(images, instructions):
+            single_inputs = build_single_inputs(imgs, instruction, prompt_template=prompt_template)
+            image_ids, image_mm, instruction_ids, instruction_mm = extract_fixed_layout_parts(single_inputs)
+            per_sample.append((single_inputs, image_ids, image_mm, instruction_ids, instruction_mm))
+            image_block_lengths.append(int(image_ids.numel()))
+
+        configured_image_max = cfg.get("image_block_max_tokens", None)
+        image_block_max_tokens = (
+            int(configured_image_max)
+            if configured_image_max not in [None, "null"]
+            else max(image_block_lengths)
+        )
+
+        input_ids, attention_masks, mm_token_type_ids = [], [], []
+        all_pixel_values, all_image_grid_thw = [], []
+        for single_inputs, image_ids, image_mm, instruction_ids, instruction_mm in per_sample:
+            if image_ids.numel() > image_block_max_tokens:
+                raise ValueError(
+                    f"Image block has {image_ids.numel()} tokens, larger than image_block_max_tokens={image_block_max_tokens}."
+                )
+            if instruction_ids.numel() > instruction_max_tokens:
+                instruction_ids = instruction_ids[-instruction_max_tokens:]
+                instruction_mm = instruction_mm[-instruction_max_tokens:]
+
+            image_pad_len = image_block_max_tokens - image_ids.numel()
+            instruction_pad_len = instruction_max_tokens - instruction_ids.numel()
+
+            image_pad_ids = torch.full((image_pad_len,), pad_token_id, dtype=torch.long)
+            image_pad_mm = torch.zeros((image_pad_len,), dtype=torch.long)
+            image_pad_attention = torch.zeros((image_pad_len,), dtype=torch.long)
+
+            query_ids = torch.tensor(query_token_ids, dtype=torch.long)
+            query_mm = torch.zeros((num_query_tokens,), dtype=torch.long)
+            query_attention = torch.ones((num_query_tokens,), dtype=torch.long)
+
+            instruction_pad_ids = torch.full((instruction_pad_len,), pad_token_id, dtype=torch.long)
+            instruction_pad_mm = torch.zeros((instruction_pad_len,), dtype=torch.long)
+            instruction_pad_attention = torch.zeros((instruction_pad_len,), dtype=torch.long)
+
+            sample_input_ids = torch.cat([image_pad_ids, image_ids, query_ids, instruction_pad_ids, instruction_ids])
+            sample_mm = torch.cat([image_pad_mm, image_mm, query_mm, instruction_pad_mm, instruction_mm])
+            sample_attention = torch.cat([
+                image_pad_attention,
+                torch.ones_like(image_ids, dtype=torch.long),
+                query_attention,
+                instruction_pad_attention,
+                torch.ones_like(instruction_ids, dtype=torch.long),
+            ])
+
+            input_ids.append(sample_input_ids)
+            attention_masks.append(sample_attention)
+            mm_token_type_ids.append(sample_mm)
+
+            if "pixel_values" in single_inputs:
+                all_pixel_values.append(single_inputs["pixel_values"])
+            if "image_grid_thw" in single_inputs:
+                all_image_grid_thw.append(single_inputs["image_grid_thw"])
+
+        fixed_positions = {
+            "image_end": image_block_max_tokens - 1,
+            "query_start": image_block_max_tokens,
+            "query_end": image_block_max_tokens + num_query_tokens - 1,
+            "instruction_end": image_block_max_tokens + num_query_tokens + instruction_max_tokens - 1,
+        }
+
+        batch_input = {
+            "input_ids": torch.stack(input_ids, dim=0),
+            "attention_mask": torch.stack(attention_masks, dim=0),
+            "mm_token_type_ids": torch.stack(mm_token_type_ids, dim=0),
+        }
+        if all_pixel_values:
+            batch_input["pixel_values"] = torch.cat(all_pixel_values, dim=0)
+        if all_image_grid_thw:
+            batch_input["image_grid_thw"] = torch.cat(all_image_grid_thw, dim=0)
+        return batch_input, fixed_positions
+
+    qwen_inputs, qwen_fixed_positions = build_fixed_layout_inputs(batch_images, instructions)
     qwen_future_inputs = build_inputs(batch_future_images, instructions)
     prev_target_images = [
         e["rnd_prev_images"] if e.get("has_rnd_prev", False) and len(e.get("rnd_prev_images", [])) > 0 else e["image"]
@@ -108,16 +279,27 @@ def collate_fn(examples, text_first: bool = False):
         e["rnd_next_images"] if e.get("has_rnd_next", False) and len(e.get("rnd_next_images", [])) > 0 else e["image"]
         for e in examples
     ]
-    qwen_prev_inputs = build_inputs(batch_images, instructions, prompt_template=PREV_EVENT_PROMPT)
-    qwen_next_inputs = build_inputs(batch_images, instructions, prompt_template=NEXT_EVENT_PROMPT)
+    qwen_prev_inputs, qwen_prev_fixed_positions = build_fixed_layout_inputs(
+        batch_images,
+        instructions,
+        prompt_template=PREV_EVENT_PROMPT,
+    )
+    qwen_next_inputs, qwen_next_fixed_positions = build_fixed_layout_inputs(
+        batch_images,
+        instructions,
+        prompt_template=NEXT_EVENT_PROMPT,
+    )
     qwen_prev_target_inputs = build_inputs(prev_target_images, instructions)
     qwen_next_target_inputs = build_inputs(next_target_images, instructions)
 
     return {
         "qwen_inputs": qwen_inputs,
+        "qwen_fixed_positions": qwen_fixed_positions,
         "qwen_future_inputs": qwen_future_inputs,
         "qwen_prev_inputs": qwen_prev_inputs,
+        "qwen_prev_fixed_positions": qwen_prev_fixed_positions,
         "qwen_next_inputs": qwen_next_inputs,
+        "qwen_next_fixed_positions": qwen_next_fixed_positions,
         "qwen_prev_target_inputs": qwen_prev_target_inputs,
         "qwen_next_target_inputs": qwen_next_target_inputs,
         "actions": actions,

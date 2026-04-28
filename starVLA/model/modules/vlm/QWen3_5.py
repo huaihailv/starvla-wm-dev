@@ -31,6 +31,9 @@ DEFAULT_VIDEO_TOKEN = "<video>"
 _ACTION_TOKEN_MIN = 248077 # how can we know this range? check how you add fast tokens into VLM
 _ACTION_TOKEN_MAX = 248077 + 2047 # here only for fast_tokenizer, see starVLA/model/modules/vlm/tools/add_qwen_special_tokens/README.md
 
+def _query_token_strings(num_query_tokens: int) -> List[str]:
+    return [f"<|vla_query_{idx}|>" for idx in range(num_query_tokens)]
+
 
 import torch.nn as nn
 
@@ -66,6 +69,12 @@ class _QWen3_5_VL_Interface(nn.Module):
         )
         processor = AutoProcessor.from_pretrained(model_id)
         processor.tokenizer.padding_side = "left"
+
+        fixed_layout_cfg = config.datasets.vla_data.get("fixed_layout", {})
+        if fixed_layout_cfg.get("enabled", False) and fixed_layout_cfg.get("learnable_query_tokens", True):
+            query_tokens = _query_token_strings(int(fixed_layout_cfg.get("num_query_tokens", 32)))
+            processor.tokenizer.add_special_tokens({"additional_special_tokens": query_tokens})
+            model.resize_token_embeddings(len(processor.tokenizer))
 
         self.model = model
         self.processor = processor

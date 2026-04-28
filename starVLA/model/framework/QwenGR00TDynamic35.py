@@ -75,22 +75,24 @@ class Qwen_GR00T(baseframework):
         self.config.framework.action_model.diffusion_model_cfg.cross_attention_dim = self.qwen_vl_interface.model.config.hidden_size
         print(config)
 
-        if isinstance(config.datasets.vla_data.future_offset, int):
-            self.nfp_head_num = 1
-            self.nfp_head = GatedMLP(config.framework.qwenvl.vl_hidden_dim)
-            total_params = sum(p.numel() for p in self.nfp_head.parameters())
-            print(f"Initialized GatedMLP for NFP head (1 step) | Params: {total_params/1e6:.2f}M")
-        else:
-            self.nfp_head_num = len(config.datasets.vla_data.future_offset)
-            self.nfp_head = nn.ModuleList([
-                GatedMLP(config.framework.qwenvl.vl_hidden_dim)
-                for _ in range(self.nfp_head_num)
-            ])
-            # self.nfp_head = MultiStepGatedMLP(config.framework.qwenvl.vl_hidden_dim, self.nfp_head_num)
-            if self.config.framework.next_frame_predict_model.action_condition_mode == "gate":
-                self.nfp_head_gating = PerLayerHeadGating(self.config.framework.action_model.diffusion_model_cfg.num_layers // 4, self.nfp_head_num)
-            total_params = sum(p.numel() for p in self.nfp_head.parameters())
-            print(f"Initialized MultiStepGatedMLP for NFP head with {self.nfp_head_num} future steps. | Total Params: {total_params/1e6:.2f}M")
+        if not isinstance(config.datasets.vla_data.future_offset, int):
+            raise NotImplementedError("QwenGR00TDynamic35 fixed layout currently supports one future_offset.")
+
+        hidden_dim = config.framework.qwenvl.vl_hidden_dim
+        next_frame_cfg = getattr(config.framework, "next_frame_predict_model", None)
+        fixed_layout_cfg = config.datasets.vla_data.get("fixed_layout", {})
+        num_query_tokens = int(fixed_layout_cfg.get("num_query_tokens", 32))
+        long_event_num_queries = int(getattr(next_frame_cfg, "long_event_num_queries", num_query_tokens))
+
+        self.short_future_head = GatedMLP(hidden_dim)
+        self.long_event_head = GatedMLP(hidden_dim)
+        self.long_event_queries = nn.Parameter(torch.zeros(long_event_num_queries, hidden_dim))
+        nn.init.normal_(self.long_event_queries, mean=0.0, std=0.02)
+
+        short_params = sum(p.numel() for p in self.short_future_head.parameters())
+        long_params = sum(p.numel() for p in self.long_event_head.parameters()) + self.long_event_queries.numel()
+        print(f"Initialized short future head | Params: {short_params/1e6:.2f}M")
+        print(f"Initialized shared long event head | Params: {long_params/1e6:.2f}M")
         self.action_model: FlowmatchingActionHead = get_action_model(config=self.config)  # 修复后续引用
 
         self.future_action_window_size = config.framework.action_model.future_action_window_size
@@ -114,58 +116,49 @@ class Qwen_GR00T(baseframework):
     def _zero_loss(self, device: torch.device) -> torch.Tensor:
         return torch.tensor(0.0, device=device, requires_grad=True)
 
-    def _get_aux_nfp_head(self):
-        if isinstance(self.nfp_head, nn.ModuleList):
-            return self.nfp_head[0]
-        return self.nfp_head
+    def _reshape_image_embeddings(self, image_embeddings: torch.Tensor, batch_size: int) -> torch.Tensor:
+        hidden_dim = image_embeddings.shape[-1]
+        return image_embeddings.reshape(batch_size, -1, hidden_dim)
 
-    def _compute_directional_nfp_loss(
+    def _match_token_count(
         self,
-        qwen_pred_inputs: Optional[dict],
-        qwen_target_inputs: Optional[dict],
-        sample_mask: Optional[List[bool]],
-        feature_layer_idx: int,
-        image_token_id: int,
-        device: torch.device,
+        predictions: torch.Tensor,
+        targets: torch.Tensor,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        zero_loss = self._zero_loss(device)
-        if qwen_pred_inputs is None or qwen_target_inputs is None or sample_mask is None:
-            return zero_loss, zero_loss
+        token_count = min(predictions.shape[1], targets.shape[1])
+        return predictions[:, :token_count], targets[:, :token_count]
+
+    def _masked_nfp_loss(
+        self,
+        predictions: torch.Tensor,
+        targets: torch.Tensor,
+        sample_mask: Optional[List[bool]],
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        if sample_mask is None:
+            return self.nfp_loss(
+                predictions.reshape(-1, predictions.shape[-1]),
+                targets.reshape(-1, targets.shape[-1]),
+            )
         if not any(bool(flag) for flag in sample_mask):
-            return zero_loss, zero_loss
+            return self._zero_loss(predictions.device), self._zero_loss(predictions.device)
+        mask = torch.as_tensor(sample_mask, device=predictions.device, dtype=torch.bool)
+        predictions = predictions[mask].reshape(-1, predictions.shape[-1])
+        targets = targets[mask].reshape(-1, targets.shape[-1])
+        return self.nfp_loss(predictions, targets)
 
-        pred_image_mask = qwen_pred_inputs["input_ids"] == image_token_id
-        target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
-        if target_embeddings is None:
-            return zero_loss, zero_loss
-
+    def _run_qwen_hidden(
+        self,
+        qwen_inputs: dict,
+        feature_layer_idx: int,
+    ) -> torch.Tensor:
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            pred_outputs = self.qwen_vl_interface(
-                **qwen_pred_inputs,
+            outputs = self.qwen_vl_interface(
+                **qwen_inputs,
                 output_attentions=False,
                 output_hidden_states=True,
                 return_dict=True,
             )
-            pred_hidden = pred_outputs.hidden_states[1:][feature_layer_idx]
-
-        pred_tokens = pred_hidden[pred_image_mask]
-        aux_head = self._get_aux_nfp_head()
-        aux_dtype = next(aux_head.parameters()).dtype
-        if pred_tokens.dtype != aux_dtype:
-            pred_tokens = pred_tokens.to(dtype=aux_dtype)
-        if target_embeddings.dtype != aux_dtype:
-            target_embeddings = target_embeddings.to(dtype=aux_dtype)
-
-        pred_outputs = aux_head(pred_tokens)
-        batch_size = qwen_pred_inputs["input_ids"].shape[0]
-        hidden_dim = pred_outputs.shape[-1]
-        pred_outputs = pred_outputs.reshape(batch_size, -1, hidden_dim)
-        target_embeddings = target_embeddings.reshape(batch_size, -1, hidden_dim)
-
-        mask = torch.as_tensor(sample_mask, device=pred_outputs.device, dtype=torch.bool)
-        pred_outputs = pred_outputs[mask].reshape(-1, hidden_dim)
-        target_embeddings = target_embeddings[mask].reshape(-1, hidden_dim)
-        return self.nfp_loss(pred_outputs, target_embeddings)
+            return outputs.hidden_states[1:][feature_layer_idx]
 
     def forward(
         self,
@@ -185,6 +178,9 @@ class Qwen_GR00T(baseframework):
             qwen_next_inputs_cpu = batch.get("qwen_next_inputs", None)
             qwen_prev_target_inputs_cpu = batch.get("qwen_prev_target_inputs", None)
             qwen_next_target_inputs_cpu = batch.get("qwen_next_target_inputs", None)
+            qwen_fixed_positions = batch.get("qwen_fixed_positions", None)
+            qwen_prev_fixed_positions = batch.get("qwen_prev_fixed_positions", None)
+            qwen_next_fixed_positions = batch.get("qwen_next_fixed_positions", None)
             qwen_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_inputs_cpu.items()}
             qwen_future_image_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_future_inputs_cpu.items()}
             qwen_prev_image_inputs = (
@@ -223,83 +219,77 @@ class Qwen_GR00T(baseframework):
             qwen_next_image_inputs = None
             qwen_prev_target_inputs = None
             qwen_next_target_inputs = None
+            qwen_fixed_positions = None
+            qwen_prev_fixed_positions = None
+            qwen_next_fixed_positions = None
             has_rnd_prev = None
             has_rnd_next = None
 
-        image_token_id = 248056
-        image_mask = qwen_inputs["input_ids"] == image_token_id
+        if qwen_fixed_positions is None:
+            raise ValueError("QwenGR00TDynamic35 requires fixed-layout qwen_fixed_positions from the dataloader.")
+
         future_image_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_future_image_inputs)
+        if future_image_embeddings is None:
+            raise ValueError("Future image embeddings are required for short future prediction.")
 
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            qwenvl_outputs = self.qwen_vl_interface(
-                **qwen_inputs,
-                output_attentions=False,
-                output_hidden_states=True,
-                return_dict=True,
-            )
-            # last_hidden_state: [B, seq_len, H]
-            feature_layer_idx = getattr(
-                getattr(self.config.framework, "next_frame_predict_model", None),
-                "vlm_feature_layer",
-                -1
-            )
-            last_hidden = qwenvl_outputs.hidden_states[1:][feature_layer_idx]   # [B, L, H]
+        feature_layer_idx = getattr(
+            getattr(self.config.framework, "next_frame_predict_model", None),
+            "vlm_feature_layer",
+            -1
+        )
+        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx)
 
-        nfp_input = last_hidden[image_mask]
-        nfp_head_dtype = next(self.nfp_head.parameters()).dtype
-        if nfp_input.dtype != nfp_head_dtype:
-            nfp_input = nfp_input.to(dtype=nfp_head_dtype)
-        if future_image_embeddings.dtype != nfp_head_dtype:
-            future_image_embeddings = future_image_embeddings.to(dtype=nfp_head_dtype)
+        query_start = int(qwen_fixed_positions["query_start"])
+        query_end = int(qwen_fixed_positions["query_end"])
+        short_features = last_hidden[:, query_start:query_end + 1, :]
 
-        if nfp_input.shape[0] == 0:
-            device = last_hidden.device
-            zero_loss = torch.tensor(0.0, device=device, requires_grad=True)
-            nfp_mse_loss = [zero_loss] * (self.nfp_head_num if self.nfp_head_num > 1 else 1)
-            nfp_cosine_loss = [zero_loss] * (self.nfp_head_num if self.nfp_head_num > 1 else 1)
-            B = last_hidden.shape[0]
-            D = last_hidden.shape[-1]
-            nfp_feature = torch.zeros(B, 1, D, device=device, dtype=last_hidden.dtype)
-        
-        elif self.nfp_head_num > 1:
-            nfp_feature, nfp_mse_loss, nfp_cosine_loss = [], [], []
-            B, T, V, P, D = last_hidden.shape[0], self.nfp_head_num, qwen_inputs['image_grid_thw'].shape[0] // last_hidden.shape[0], qwen_inputs['image_grid_thw'][0].prod().item() // 4, last_hidden.shape[-1]
+        head_dtype = next(self.short_future_head.parameters()).dtype
+        short_features = short_features.to(dtype=head_dtype)
+        future_targets = self._reshape_image_embeddings(future_image_embeddings.to(dtype=head_dtype), last_hidden.shape[0])
 
-            future_image_embeddings = future_image_embeddings.view(B, V, T, P, D)
+        short_outputs = self.short_future_head(short_features.reshape(-1, short_features.shape[-1]))
+        short_outputs = short_outputs.reshape(short_features.shape[0], short_features.shape[1], -1)
+        short_outputs, future_targets = self._match_token_count(short_outputs, future_targets)
+        nfp_mse_loss, nfp_cosine_loss = self.nfp_loss(
+            short_outputs.reshape(-1, short_outputs.shape[-1]),
+            future_targets.reshape(-1, future_targets.shape[-1]),
+        )
+        nfp_mse_loss, nfp_cosine_loss = [nfp_mse_loss], [nfp_cosine_loss]
+        nfp_feature = short_outputs.detach().clone()
 
-            for i, head in enumerate(self.nfp_head):
-                nfp_outputs = head(nfp_input)
-                mse_loss, cosine_loss = self.nfp_loss(nfp_outputs, future_image_embeddings[:, :, i].reshape(-1, D))
-                nfp_mse_loss.append(mse_loss)
-                nfp_cosine_loss.append(cosine_loss)
-                nfp_feature.append(nfp_outputs.reshape(B, -1, nfp_outputs.shape[-1]).detach().clone())
+        def compute_event_loss(qwen_event_inputs, qwen_event_positions, qwen_target_inputs, sample_mask):
+            zero_loss = self._zero_loss(last_hidden.device)
+            if qwen_event_inputs is None or qwen_event_positions is None or qwen_target_inputs is None:
+                return zero_loss, zero_loss
+            if sample_mask is not None and not any(bool(flag) for flag in sample_mask):
+                return zero_loss, zero_loss
 
-            if self.config.framework.next_frame_predict_model.action_condition_mode == "gate":
-                nfp_feature = self.nfp_head_gating(nfp_feature)
-            else:
-                nfp_feature = torch.cat(nfp_feature, dim=1)
+            event_hidden = self._run_qwen_hidden(qwen_event_inputs, feature_layer_idx)
+            instruction_end = int(qwen_event_positions["instruction_end"])
+            instruction_hidden = event_hidden[:, instruction_end, :].to(dtype=head_dtype)
+            event_features = instruction_hidden.unsqueeze(1) + self.long_event_queries.unsqueeze(0).to(dtype=head_dtype)
 
-        else:
-            nfp_outputs = self.nfp_head(nfp_input)
-            nfp_mse_loss, nfp_cosine_loss = self.nfp_loss(nfp_outputs, future_image_embeddings)
-            nfp_mse_loss, nfp_cosine_loss = [nfp_mse_loss], [nfp_cosine_loss]
-            nfp_feature = nfp_outputs.reshape(last_hidden.shape[0], -1, nfp_outputs.shape[-1]).detach().clone()  # [B, num_future_image_tokens, H]
+            target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
+            if target_embeddings is None:
+                return zero_loss, zero_loss
+            event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), event_hidden.shape[0])
 
-        prev_nfp_mse_loss, prev_nfp_cosine_loss = self._compute_directional_nfp_loss(
+            event_outputs = self.long_event_head(event_features.reshape(-1, event_features.shape[-1]))
+            event_outputs = event_outputs.reshape(event_features.shape[0], event_features.shape[1], -1)
+            event_outputs, event_targets = self._match_token_count(event_outputs, event_targets)
+            return self._masked_nfp_loss(event_outputs, event_targets, sample_mask)
+
+        prev_nfp_mse_loss, prev_nfp_cosine_loss = compute_event_loss(
             qwen_prev_image_inputs,
+            qwen_prev_fixed_positions,
             qwen_prev_target_inputs,
             has_rnd_prev,
-            feature_layer_idx,
-            image_token_id,
-            last_hidden.device,
         )
-        next_nfp_mse_loss, next_nfp_cosine_loss = self._compute_directional_nfp_loss(
+        next_nfp_mse_loss, next_nfp_cosine_loss = compute_event_loss(
             qwen_next_image_inputs,
+            qwen_next_fixed_positions,
             qwen_next_target_inputs,
             has_rnd_next,
-            feature_layer_idx,
-            image_token_id,
-            last_hidden.device,
         )
 
         # Step 4: Action Expert Forward and Loss
@@ -334,11 +324,14 @@ class Qwen_GR00T(baseframework):
         else:
             loss = 0.0
 
+        next_frame_cfg = getattr(self.config.framework, "next_frame_predict_model", None)
+        short_future_loss_weight = float(getattr(next_frame_cfg, "short_future_loss_weight", 1.0))
         for i, (mse_loss, cosine_loss) in enumerate(zip(nfp_mse_loss, nfp_cosine_loss)):
-            loss += 0.1 * mse_loss + cosine_loss
+            short_future_loss = 0.1 * mse_loss + cosine_loss
+            loss += short_future_loss_weight * short_future_loss
             loss_dict[f"nfp_mse_loss_{i}"] = mse_loss
             loss_dict[f"nfp_cosine_loss_{i}"] = cosine_loss
-        next_frame_cfg = getattr(self.config.framework, "next_frame_predict_model", None)
+            loss_dict[f"short_future_loss_{i}"] = short_future_loss
         prev_event_loss_weight = float(getattr(next_frame_cfg, "prev_event_loss_weight", 1.0))
         next_event_loss_weight = float(getattr(next_frame_cfg, "next_event_loss_weight", 1.0))
         prev_event_loss = 0.1 * prev_nfp_mse_loss + prev_nfp_cosine_loss
@@ -377,55 +370,26 @@ class Qwen_GR00T(baseframework):
             device = next(self.parameters()).device
             state = batch.get("state", None)
             qwen_inputs_cpu = batch["qwen_inputs"]
+            qwen_fixed_positions = batch.get("qwen_fixed_positions", None)
             qwen_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_inputs_cpu.items()}
         else:
-            batch_images = [to_pil_preserve(example["image"]) for example in examples]  #  [B，[PLT]]
-            instructions = [example["lang"] for example in examples]  # [B, str]
+            raise ValueError("QwenGR00TDynamic35.predict_action requires fixed-layout preprocessed batch inputs.")
+        if qwen_fixed_positions is None:
+            raise ValueError("QwenGR00TDynamic35.predict_action requires qwen_fixed_positions.")
         
-            state = [example["state"] for example in examples] if "state" in examples[0] else None  # [B, 1, state_dim]
-            
-            train_obs_image_size = getattr(self.config.datasets.vla_data, "image_size", None)
-            if train_obs_image_size:
-                print(f"Resizing input images to training resolution: {train_obs_image_size}")
-                batch_images = resize_images(batch_images, target_size=train_obs_image_size)
-        
-            # Step 1: QWenVL input format
-            qwen_inputs = self.qwen_vl_interface.build_qwenvl_inputs(images=batch_images, instructions=instructions, text_first=getattr(self.config.datasets.vla_data, "text_first", False))
-
-        image_mask = qwen_inputs["input_ids"] == 248056
-        
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            qwenvl_outputs = self.qwen_vl_interface(
-                **qwen_inputs,
-                output_attentions=False,
-                output_hidden_states=True,
-                return_dict=True,
-            )
-
-            # last_hidden_state: [B, seq_len, H]
-            feature_layer_idx = getattr(
-                getattr(self.config.framework, "next_frame_predict_model", None),
-                "vlm_feature_layer",
-                -1
-            )
-            last_hidden = qwenvl_outputs.hidden_states[1:][feature_layer_idx]   # [B, L, H]
-
-        nfp_input = last_hidden[image_mask]
-            
-        if self.nfp_head_num > 1:
-            nfp_feature = []
-            for i, head in enumerate(self.nfp_head):
-                nfp_outputs = head(nfp_input)
-                nfp_feature.append(nfp_outputs.reshape(last_hidden.shape[0], -1, nfp_outputs.shape[-1]))
-
-            if self.config.framework.next_frame_predict_model.action_condition_mode == "gate":
-                nfp_feature = self.nfp_head_gating(nfp_feature)
-            else:
-                nfp_feature = torch.cat(nfp_feature, dim=1)
-
-        else:
-            nfp_outputs = self.nfp_head(nfp_input)
-            nfp_feature = nfp_outputs.reshape(last_hidden.shape[0], -1, nfp_outputs.shape[-1])
+        feature_layer_idx = getattr(
+            getattr(self.config.framework, "next_frame_predict_model", None),
+            "vlm_feature_layer",
+            -1
+        )
+        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx)
+        query_start = int(qwen_fixed_positions["query_start"])
+        query_end = int(qwen_fixed_positions["query_end"])
+        short_features = last_hidden[:, query_start:query_end + 1, :]
+        head_dtype = next(self.short_future_head.parameters()).dtype
+        short_features = short_features.to(dtype=head_dtype)
+        nfp_outputs = self.short_future_head(short_features.reshape(-1, short_features.shape[-1]))
+        nfp_feature = nfp_outputs.reshape(short_features.shape[0], short_features.shape[1], -1)
 
         state = torch.from_numpy(np.array(state)).to(last_hidden.device, dtype=last_hidden.dtype) if state is not None else None
         
