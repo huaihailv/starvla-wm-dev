@@ -33,18 +33,6 @@ def _get_fixed_layout_cfg():
     cfg.setdefault("learnable_query_tokens", True)
     return cfg
 
-def _query_token_strings(num_query_tokens):
-    return [f"<|vla_query_{idx}|>" for idx in range(num_query_tokens)]
-
-def _ensure_query_tokens():
-    if PROCESSOR is None:
-        return
-    cfg = _get_fixed_layout_cfg()
-    if not cfg.get("enabled", True) or not cfg.get("learnable_query_tokens", True):
-        return
-    query_tokens = _query_token_strings(int(cfg["num_query_tokens"]))
-    PROCESSOR.tokenizer.add_special_tokens({"additional_special_tokens": query_tokens})
-
 def worker_init_fn(worker_id):
     """
     每个 worker 进程只初始化一次 processor
@@ -56,7 +44,6 @@ def worker_init_fn(worker_id):
     if PROCESSOR is None:
         PROCESSOR = AutoProcessor.from_pretrained(MODEL_ID)
         PROCESSOR.tokenizer.padding_side = "left"
-        _ensure_query_tokens()
 
 def identify_collate_fn(examples):
     return examples
@@ -182,14 +169,9 @@ def collate_fn(examples, text_first: bool = False):
         if pad_token_id is None:
             pad_token_id = PROCESSOR.tokenizer.eos_token_id
 
-        if cfg.get("learnable_query_tokens", True):
-            _ensure_query_tokens()
-            query_tokens = _query_token_strings(num_query_tokens)
-            query_token_ids = PROCESSOR.tokenizer.convert_tokens_to_ids(query_tokens)
-            if any(token_id is None or token_id < 0 for token_id in query_token_ids):
-                raise ValueError("Learnable query tokens are not registered in the tokenizer.")
-        else:
-            query_token_ids = [pad_token_id] * num_query_tokens
+        # Query slots are represented by pad ids in input_ids. The framework
+        # replaces their input embeddings with learnable query embeddings.
+        query_token_ids = [pad_token_id] * num_query_tokens
 
         per_sample = []
         image_block_lengths = []

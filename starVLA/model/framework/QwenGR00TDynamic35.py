@@ -79,20 +79,23 @@ class Qwen_GR00T(baseframework):
             raise NotImplementedError("QwenGR00TDynamic35 fixed layout currently supports one future_offset.")
 
         hidden_dim = config.framework.qwenvl.vl_hidden_dim
-        next_frame_cfg = getattr(config.framework, "next_frame_predict_model", None)
         fixed_layout_cfg = config.datasets.vla_data.get("fixed_layout", {})
-        num_query_tokens = int(fixed_layout_cfg.get("num_query_tokens", 32))
-        long_event_num_queries = int(getattr(next_frame_cfg, "long_event_num_queries", num_query_tokens))
-
+        self.use_input_query_tokens = bool(fixed_layout_cfg.get("learnable_query_tokens", True))
+        self.num_input_query_tokens = int(fixed_layout_cfg.get("num_query_tokens", 32))
         self.short_future_head = GatedMLP(hidden_dim)
         self.long_event_head = GatedMLP(hidden_dim)
-        self.long_event_queries = nn.Parameter(torch.zeros(long_event_num_queries, hidden_dim))
-        nn.init.normal_(self.long_event_queries, mean=0.0, std=0.02)
+        if self.use_input_query_tokens:
+            self.input_query_embeddings = nn.Parameter(torch.empty(self.num_input_query_tokens, hidden_dim))
+            nn.init.normal_(self.input_query_embeddings, mean=0.0, std=0.02)
+        else:
+            self.input_query_embeddings = None
 
         short_params = sum(p.numel() for p in self.short_future_head.parameters())
-        long_params = sum(p.numel() for p in self.long_event_head.parameters()) + self.long_event_queries.numel()
+        long_params = sum(p.numel() for p in self.long_event_head.parameters())
+        query_params = self.input_query_embeddings.numel() if self.input_query_embeddings is not None else 0
         print(f"Initialized short future head | Params: {short_params/1e6:.2f}M")
         print(f"Initialized shared long event head | Params: {long_params/1e6:.2f}M")
+        print(f"Initialized input-level query embeddings | Params: {query_params/1e6:.4f}M")
         self.action_model: FlowmatchingActionHead = get_action_model(config=self.config)  # 修复后续引用
 
         self.future_action_window_size = config.framework.action_model.future_action_window_size
@@ -150,7 +153,10 @@ class Qwen_GR00T(baseframework):
         self,
         qwen_inputs: dict,
         feature_layer_idx: int,
+        fixed_positions: Optional[dict] = None,
     ) -> torch.Tensor:
+        if fixed_positions is not None:
+            qwen_inputs = self._prepare_qwen_inputs_with_query_embeddings(qwen_inputs, fixed_positions)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             outputs = self.qwen_vl_interface(
                 **qwen_inputs,
@@ -159,6 +165,45 @@ class Qwen_GR00T(baseframework):
                 return_dict=True,
             )
             return outputs.hidden_states[1:][feature_layer_idx]
+
+    def _prepare_qwen_inputs_with_query_embeddings(
+        self,
+        qwen_inputs: dict,
+        fixed_positions: dict,
+    ) -> dict:
+        if not self.use_input_query_tokens:
+            return qwen_inputs
+        if self.input_query_embeddings is None:
+            return qwen_inputs
+
+        input_ids = qwen_inputs["input_ids"]
+        query_start = int(fixed_positions["query_start"])
+        query_end = int(fixed_positions["query_end"])
+        query_len = query_end - query_start + 1
+        if query_len != self.input_query_embeddings.shape[0]:
+            raise ValueError(
+                f"Fixed-layout query length {query_len} does not match "
+                f"num_query_tokens={self.input_query_embeddings.shape[0]}."
+            )
+
+        input_embedding = self.qwen_vl_interface.model.get_input_embeddings()
+        inputs_embeds = input_embedding(input_ids).clone()
+        query_embeds = self.input_query_embeddings.to(
+            device=inputs_embeds.device,
+            dtype=inputs_embeds.dtype,
+        ).unsqueeze(0).expand(inputs_embeds.shape[0], -1, -1)
+        inputs_embeds[:, query_start:query_end + 1, :] = query_embeds
+
+        prepared_inputs = {k: v for k, v in qwen_inputs.items() if k != "input_ids"}
+        prepared_inputs["inputs_embeds"] = inputs_embeds
+        prepared_inputs["position_ids"] = self.qwen_vl_interface.prepare_multimodal_position_ids(
+            input_ids=input_ids,
+            attention_mask_2d=qwen_inputs["attention_mask"],
+            image_grid_thw=qwen_inputs.get("image_grid_thw", None),
+            video_grid_thw=qwen_inputs.get("video_grid_thw", None),
+            mm_token_type_ids=qwen_inputs.get("mm_token_type_ids", None),
+        )
+        return prepared_inputs
 
     def forward(
         self,
@@ -237,7 +282,7 @@ class Qwen_GR00T(baseframework):
             "vlm_feature_layer",
             -1
         )
-        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx)
+        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx, qwen_fixed_positions)
 
         query_start = int(qwen_fixed_positions["query_start"])
         query_end = int(qwen_fixed_positions["query_end"])
@@ -264,19 +309,17 @@ class Qwen_GR00T(baseframework):
             if sample_mask is not None and not any(bool(flag) for flag in sample_mask):
                 return zero_loss, zero_loss
 
-            event_hidden = self._run_qwen_hidden(qwen_event_inputs, feature_layer_idx)
+            event_hidden = self._run_qwen_hidden(qwen_event_inputs, feature_layer_idx, qwen_event_positions)
             instruction_end = int(qwen_event_positions["instruction_end"])
             instruction_hidden = event_hidden[:, instruction_end, :].to(dtype=head_dtype)
-            event_features = instruction_hidden.unsqueeze(1) + self.long_event_queries.unsqueeze(0).to(dtype=head_dtype)
 
             target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
             if target_embeddings is None:
                 return zero_loss, zero_loss
             event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), event_hidden.shape[0])
+            event_targets = event_targets.mean(dim=1)
 
-            event_outputs = self.long_event_head(event_features.reshape(-1, event_features.shape[-1]))
-            event_outputs = event_outputs.reshape(event_features.shape[0], event_features.shape[1], -1)
-            event_outputs, event_targets = self._match_token_count(event_outputs, event_targets)
+            event_outputs = self.long_event_head(instruction_hidden)
             return self._masked_nfp_loss(event_outputs, event_targets, sample_mask)
 
         prev_nfp_mse_loss, prev_nfp_cosine_loss = compute_event_loss(
@@ -382,7 +425,7 @@ class Qwen_GR00T(baseframework):
             "vlm_feature_layer",
             -1
         )
-        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx)
+        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx, qwen_fixed_positions)
         query_start = int(qwen_fixed_positions["query_start"])
         query_end = int(qwen_fixed_positions["query_end"])
         short_features = last_hidden[:, query_start:query_end + 1, :]

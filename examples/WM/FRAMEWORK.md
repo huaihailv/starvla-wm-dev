@@ -31,9 +31,9 @@ qwen_fixed_positions = {
 
 These positions are fixed globally when `image_block_max_tokens` is configured. If it is `null`, the collator uses the maximum image block length in the current batch, which is useful for debugging but does not guarantee identical positions across batches.
 
-## 2. Query Tokens
+## 2. Input-level Query Embeddings
 
-The fixed query block can use learnable tokenizer special tokens:
+The fixed query block reserves positions in `input_ids`, but the learnable query content is inserted at the `inputs_embeds` level inside `QwenGR00TDynamic35`.
 
 ```yaml
 datasets:
@@ -46,15 +46,16 @@ datasets:
       instruction_max_tokens: 192
 ```
 
-When enabled, the following tokens are registered in both the dataloader tokenizer and the Qwen3.5 model tokenizer:
+The dataloader fills the query slots with pad-token ids only. It does not register tokenizer special tokens for the query block and does not resize the Qwen3.5 tokenizer or embedding table.
 
 ```text
-<|vla_query_0|> ... <|vla_query_31|>
+input_ids:
+<pad_img> ... <image_1> ... <image_n> <pad_query> ... <pad_query> <pad_inst> ... <instruction>
 ```
 
-`QWen3_5.py` resizes the model token embeddings after adding these tokens.
+When `learnable_query_tokens: true`, the framework builds normal Qwen token embeddings, replaces the fixed query slice with `self.input_query_embeddings`, computes multimodal RoPE `position_ids` from the original `input_ids`, and forwards Qwen with `inputs_embeds`.
 
-If `learnable_query_tokens: false`, the collator keeps the query block interface but fills it with pad-token ids. That mode is useful for ablations, but the query block is not learnable in that case.
+If `learnable_query_tokens: false`, the collator keeps the query slot interface but the framework does not replace the pad-token embeddings. That mode is useful for ablations.
 
 ## 3. Prediction Heads
 
@@ -113,10 +114,10 @@ framework:
 
 ## 6. Long-range Event Branch
 
-Long-range event prediction uses the instruction end hidden state plus learnable long-event query offsets:
+Long-range event prediction uses the instruction end hidden state directly:
 
 ```text
-instruction_end_hidden + long_event_queries -> long_event_head -> event image latent
+instruction_end_hidden -> long_event_head -> event frame embedding
 ```
 
 The same `long_event_head` is used for both:
@@ -128,6 +129,8 @@ The targets are the frozen visual embeddings of:
 
 - `rnd_prev_images`
 - `rnd_next_images`
+
+The target visual tokens for the specified frame are mean-pooled into one frame embedding before computing the event loss. This branch does not predict `N` event latent tokens.
 
 The loss keys are:
 
@@ -152,7 +155,6 @@ framework:
   next_frame_predict_model:
     prev_event_loss_weight: 0.3
     next_event_loss_weight: 0.3
-    long_event_num_queries: 32
 ```
 
 ## 7. Modified Files
@@ -175,7 +177,7 @@ Related earlier temporal annotation document:
 The current implementation has been tested with:
 
 - fixed-layout dataloader construction
-- query token registration
+- input-level query embedding insertion
 - fixed `image_end`, `query_end`, and `instruction_end` positions
 - Qwen3.5 forward pass through the fixed layout
 - short future loss
@@ -223,10 +225,10 @@ The attention mask at `image_end`, `query_end`, and `instruction_end` was verifi
 [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]]
 ```
 
-The first learnable query token ids were verified as:
+Before embedding replacement, the query slots are pad-token ids in `input_ids`. The learnable content is not represented by tokenizer ids.
 
 ```text
-[248077, 248078, 248079, 248080, 248081]
+query_slot_input_ids: [248044, 248044, 248044, 248044, 248044]
 ```
 
 GenEgoData atomic annotation integration was also checked after updating the dataset metadata:
@@ -395,10 +397,10 @@ FIXED_SHAPE (4, 488)
 PREV_POS {'image_end': 263, 'query_start': 264, 'query_end': 295, 'instruction_end': 487}
 NEXT_POS {'image_end': 263, 'query_start': 264, 'query_end': 295, 'instruction_end': 487}
 ATTN_AT_FIXED_POS [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]]
-QUERY_IDS_HEAD [248077, 248078, 248079, 248080, 248081]
+QUERY_SLOT_INPUT_IDS_HEAD [248044, 248044, 248044, 248044, 248044]
 ```
 
-### 9.4 Framework forward smoke test
+### 9.4 Framework event branch smoke test
 
 Input batch:
 
@@ -412,10 +414,33 @@ has_rnd_prev: true
 has_rnd_next: true
 ```
 
-Output:
+Expected event branch shape after deleting event queries:
 
 ```text
-heads True True False
+instruction_hidden: [B, H]
+long_event_head(instruction_hidden): [B, H]
+target_visual_tokens: [B, T, H]
+target_frame_embedding = mean(target_visual_tokens, dim=1): [B, H]
+```
+
+Shape check output:
+
+```text
+EVENT_EMBED_SHAPES (2, 4) (2, 4) (1, 4) (1, 4)
+```
+
+The four shapes correspond to:
+
+```text
+event_outputs: [B, H]
+event_targets: [B, H]
+masked_event_outputs: [valid_B, H]
+masked_event_targets: [valid_B, H]
+```
+
+The framework output keys remain:
+
+```text
 forward_keys [
   'action_loss',
   'next_event_loss',
@@ -429,20 +454,15 @@ forward_keys [
   'raw_action_loss',
   'short_future_loss_0'
 ]
-nfp_mse_loss_0 0.3724408745765686
-nfp_cosine_loss_0 1.0048285722732544
-short_future_loss_0 1.0420726537704468
-prev_event_loss 1.0412348508834839
-next_event_loss 1.0394294261932373
-action_loss 1.6662719249725342
 ```
 
-`heads True True False` means:
+Head check after deleting event queries:
 
 ```text
 short_future_head exists: true
 long_event_head exists: true
 old nfp_head exists: false
+extra event-query parameters exist: false
 ```
 
 Mask behavior was checked with the same forward path:
@@ -472,16 +492,14 @@ framework:
     short_future_loss_weight: 1.0
     prev_event_loss_weight: 0.3
     next_event_loss_weight: 0.3
-    long_event_num_queries: 32
 ```
 
 Use these fields as follows:
 
 - `num_query_tokens`: number of fixed learnable query tokens used for short future prediction.
-- `learnable_query_tokens`: if true, register `<|vla_query_i|>` tokens and resize the Qwen3.5 embedding table; if false, keep the query block interface but fill it with pad-token ids.
+- `learnable_query_tokens`: if true, replace the fixed query slot embeddings with `self.input_query_embeddings`; if false, keep the query slot interface but leave pad-token embeddings in place.
 - `image_block_max_tokens`: globally fixed image block length. This should be at least `66 * max_input_images` for current 224x224 Qwen3.5 image inputs.
 - `instruction_max_tokens`: globally fixed instruction block length. Longer prompts are left-truncated to this budget.
-- `long_event_num_queries`: number of latent prediction tokens produced for previous-event and next-event prediction.
 - `short_future_loss_weight`, `prev_event_loss_weight`, `next_event_loss_weight`: loss weights for short future, previous event, and next event supervision.
 
 The current WM config supports up to 4 input images:
@@ -533,6 +551,6 @@ The user-provided planning screenshot mentions `atomic_events_Gen-EgoData.jsonl`
 
 ## 12. Notes and Next Steps
 
-The current long event branch uses `instruction_end_hidden + long_event_queries`. This keeps previous-event and next-event prediction conditioned on the full instruction while still producing a multi-token latent prediction.
+The current long event branch uses `instruction_end_hidden -> long_event_head` to predict one embedding for the specified previous or next event frame. The target frame's visual tokens are mean-pooled before loss computation.
 
 The external `atomic_anno` metadata still controls whether real previous and next event samples are available. If the annotation file or `source_records.jsonl` is unavailable, the dataloader falls back to missing-neighbor masks.
