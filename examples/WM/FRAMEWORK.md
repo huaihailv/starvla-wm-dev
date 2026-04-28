@@ -251,7 +251,209 @@ decoded_neighbor_frame_shape: (1, 1300, 1600, 3)
 
 The sampled examples included current clip language plus previous-event and next-event language, confirming that `rnd_prev_images`, `rnd_next_images`, `rnd_prev_lang`, and `rnd_next_lang` are populated when neighboring clips exist.
 
-## 9. Config Knobs
+## 9. Test Input / Output Snapshots
+
+This section keeps the concrete test inputs and representative outputs used to validate the current implementation.
+
+### 9.1 Atomic metadata matching
+
+Input metadata:
+
+```text
+info_json: /share/project/hotel/lerobot_video_data_1fps/GenEgoData/meta/info.json
+annotation_path: /share/project/lyy/wm_data/atomic_labeling/outputs/atomic_actions_Gen-EgoData-back-1037.jsonl
+source_records_path: /share/project/hotel/lerobot_video_data_1fps/GenEgoData/meta/source_records.jsonl
+source_record_match_key: relative_path
+annotation_match_mode: relative_path_from_video_path
+annotation_relative_path_anchor: Domestic_Services_mp4_all
+clips_key: atomic_actions
+clip_lang_key: action
+```
+
+Test operation:
+
+```text
+Load all source_records entries.
+Normalize each annotation video_path relative to Domestic_Services_mp4_all.
+Match source_records[episode_index].relative_path against normalized annotation paths.
+Count matched episodes and valid clip lists.
+```
+
+Output:
+
+```text
+SOURCE_RECORDS 500
+ANNOTATION_RECORDS 1037
+MATCHED_EPISODES 500
+VALID_CLIP_EPISODES 500
+UNMATCHED_FIRST3 []
+CLIP_COUNT_MIN_MAX 1 18
+MATCHED_FIRST3 [
+  (0, "Living_Room/Organization/organize_tabletop/104a1f28a8044f60a45673abfe188658/video.mp4"),
+  (1, "Living_Room/Organization/organize_tabletop/1489d79350bc4d0480ca6fdcb1157e1b/video.mp4"),
+  (2, "Living_Room/Organization/organize_tabletop/1499550fae2642cc811ac66e66db8b87/video.mp4")
+]
+```
+
+### 9.2 GenEgoData temporal-neighbor sampling
+
+Input dataset:
+
+```text
+data_root_dir: /share/project/hotel/lerobot_video_data_1fps
+dataset_name: GenEgoData
+robot_type: ego_data_gen
+video_backend: torchcodec
+future_offset: 8
+sampled_steps: 24 evenly spaced global LeRobot steps
+```
+
+Output summary:
+
+```text
+Initialized dataset GenEgoData with EmbodimentTag.EGO_GEN
+Initialized atomic annotations for GenEgoData: 500/500 episodes matched.
+DATASET_LEN 14819
+TRAJ 500
+ATOMIC_INDEX 500
+SAMPLED_STEPS 24
+prev: 17
+next: 20
+both: 13
+none: 0
+```
+
+Representative output examples:
+
+```text
+EXAMPLE traj=0 step=0 t=0.0 clip=0
+current_lang: rest hands on the desk
+prev: None
+next:
+  step: 6
+  t: 6.0
+  lang: pick up a white pen and place it in the cup
+  frames:
+    video.primary_image: (1, 1300, 1600, 3)
+
+EXAMPLE traj=22 step=11 t=11.0 clip=1
+current_lang: pick up the grey clothes
+prev:
+  step: 7
+  t: 7.0
+  lang: lie on the bed
+  frames:
+    video.primary_image: (1, 1300, 1600, 3)
+next:
+  step: 18
+  t: 18.0
+  lang: spread the clothes on the bed
+  frames:
+    video.primary_image: (1, 1300, 1600, 3)
+
+EXAMPLE traj=44 step=17 t=17.0 clip=2
+current_lang: tie the initial knot
+prev:
+  step: 11
+  t: 11.0
+  lang: pull the shoelaces apart
+next:
+  step: 27
+  t: 27.0
+  lang: tie the bow knot
+```
+
+### 9.3 Fixed-layout multi-image collation
+
+Input examples:
+
+```text
+processor: /share/project/wangyihao/starVLA/playground/Model/Qwen3.5-4B
+image_size: 224x224
+batch image counts: [1, 2, 3, 4]
+instruction: fold the clothes on the bed
+num_query_tokens: 32
+learnable_query_tokens: true
+image_block_max_tokens: 264
+instruction_max_tokens: 192
+```
+
+Measured image-block lengths before fixing the max:
+
+```text
+(1 image, 66 tokens, input_ids shape (1, 290), positions image_end=65 query_start=66 query_end=97 instruction_end=289)
+(2 images, 132 tokens, input_ids shape (1, 356), positions image_end=131 query_start=132 query_end=163 instruction_end=355)
+(3 images, 198 tokens, input_ids shape (1, 422), positions image_end=197 query_start=198 query_end=229 instruction_end=421)
+(4 images, 264 tokens, input_ids shape (1, 488), positions image_end=263 query_start=264 query_end=295 instruction_end=487)
+```
+
+Output with `image_block_max_tokens: 264`:
+
+```text
+FIXED_POS {'image_end': 263, 'query_start': 264, 'query_end': 295, 'instruction_end': 487}
+FIXED_SHAPE (4, 488)
+PREV_POS {'image_end': 263, 'query_start': 264, 'query_end': 295, 'instruction_end': 487}
+NEXT_POS {'image_end': 263, 'query_start': 264, 'query_end': 295, 'instruction_end': 487}
+ATTN_AT_FIXED_POS [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]]
+QUERY_IDS_HEAD [248077, 248078, 248079, 248080, 248081]
+```
+
+### 9.4 Framework forward smoke test
+
+Input batch:
+
+```text
+qwen_inputs: fixed-layout prediction input
+qwen_fixed_positions: {'image_end': 65, 'query_start': 66, 'query_end': 97, 'instruction_end': 289}
+qwen_future_inputs: target future image processor input
+qwen_prev_inputs / qwen_next_inputs: fixed-layout event prediction inputs
+qwen_prev_target_inputs / qwen_next_target_inputs: target event image processor inputs
+has_rnd_prev: true
+has_rnd_next: true
+```
+
+Output:
+
+```text
+heads True True False
+forward_keys [
+  'action_loss',
+  'next_event_loss',
+  'next_nfp_cosine_loss',
+  'next_nfp_mse_loss',
+  'nfp_cosine_loss_0',
+  'nfp_mse_loss_0',
+  'prev_event_loss',
+  'prev_nfp_cosine_loss',
+  'prev_nfp_mse_loss',
+  'raw_action_loss',
+  'short_future_loss_0'
+]
+nfp_mse_loss_0 0.3724408745765686
+nfp_cosine_loss_0 1.0048285722732544
+short_future_loss_0 1.0420726537704468
+prev_event_loss 1.0412348508834839
+next_event_loss 1.0394294261932373
+action_loss 1.6662719249725342
+```
+
+`heads True True False` means:
+
+```text
+short_future_head exists: true
+long_event_head exists: true
+old nfp_head exists: false
+```
+
+Mask behavior was checked with the same forward path:
+
+```text
+both    prev_event_loss=1.020719289779663  next_event_loss=1.022053837776184
+no_prev prev_event_loss=0.0                next_event_loss=1.022053837776184
+no_next prev_event_loss=1.020719289779663  next_event_loss=0.0
+```
+
+## 10. Config Knobs
 
 The main knobs live in `examples/WM/train_files/starvla_cotrain_nfp.yaml`:
 
@@ -293,7 +495,7 @@ The current WM config supports up to 4 input images:
 
 If the maximum number of input images changes, update `datasets.vla_data.fixed_layout.image_block_max_tokens` in `examples/WM/train_files/starvla_cotrain_nfp.yaml`. For example, use `198` for 3 images or `396` for 6 images.
 
-## 10. GenEgoData Atomic Metadata
+## 11. GenEgoData Atomic Metadata
 
 Previous-event and next-event sampling is controlled by each LeRobot dataset's `meta/info.json` `atomic_anno` block. For the current GenEgoData test, the active metadata is:
 
@@ -329,7 +531,7 @@ The expected annotation structure is one JSONL record per source video. Each rec
 
 The user-provided planning screenshot mentions `atomic_events_Gen-EgoData.jsonl`. That exact file was not present in the accessible searched locations during the latest test, so the metadata currently points to the available qwen3.5-plus GenEgoData annotation file above. If the final `atomic_events_Gen-EgoData.jsonl` becomes available, update only `annotation_path` and, if needed, `clips_key` / `clip_lang_key` to match its schema.
 
-## 11. Notes and Next Steps
+## 12. Notes and Next Steps
 
 The current long event branch uses `instruction_end_hidden + long_event_queries`. This keeps previous-event and next-event prediction conditioned on the full instruction while still producing a multi-token latent prediction.
 
