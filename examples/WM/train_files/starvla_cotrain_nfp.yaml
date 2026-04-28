@@ -98,7 +98,7 @@ datasets:
       enabled: true
       num_query_tokens: 32
       learnable_query_tokens: true
-      image_block_max_tokens: null
+      image_block_max_tokens: 264
       instruction_max_tokens: 192
 
 
