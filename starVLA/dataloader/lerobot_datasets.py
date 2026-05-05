@@ -25,6 +25,7 @@ MODEL_ID = None
 
 VISION_START_TOKEN_ID = 248053
 VISION_END_TOKEN_ID = 248054
+IMAGE_TOKEN_ID = 248056
 
 def _get_fixed_layout_cfg():
     cfg = dict(FIXED_LAYOUT_CONFIG or {})
@@ -169,9 +170,48 @@ def collate_fn(examples, text_first: bool = False):
         if pad_token_id is None:
             pad_token_id = PROCESSOR.tokenizer.eos_token_id
 
-        # Query slots are represented by pad ids in input_ids. The framework
-        # replaces their input embeddings with learnable query embeddings.
+        # Query patch slots are represented by pad ids in input_ids. The framework
+        # replaces only these patch-slot embeddings with learnable query embeddings.
+        # Vision start/end wrapper tokens are kept in the sequence and retain their
+        # original token embeddings.
         query_token_ids = [pad_token_id] * num_query_tokens
+
+        def build_query_wrapped_like_image(image_ids, image_mm):
+            starts = torch.nonzero(image_ids == VISION_START_TOKEN_ID, as_tuple=False).flatten()
+            ends = torch.nonzero(image_ids == VISION_END_TOKEN_ID, as_tuple=False).flatten()
+            if starts.numel() != ends.numel() or starts.numel() == 0:
+                raise ValueError("Cannot mirror query wrappers because image start/end tokens are malformed.")
+
+            first_start = int(starts[0].item())
+            first_end = int(ends[0].item())
+            per_image_query_tokens = first_end - first_start - 1
+            if per_image_query_tokens <= 0:
+                raise ValueError("Cannot infer per-image query token count from image wrapper.")
+            if num_query_tokens % per_image_query_tokens != 0:
+                raise ValueError(
+                    f"num_query_tokens={num_query_tokens} must be divisible by per_image_query_tokens={per_image_query_tokens}."
+                )
+            query_image_count = num_query_tokens // per_image_query_tokens
+
+            start_token = image_ids[first_start:first_start + 1]
+            start_mm = image_mm[first_start:first_start + 1]
+            end_token = image_ids[first_end:first_end + 1]
+            end_mm = image_mm[first_end:first_end + 1]
+            wrapped_ids, wrapped_mm, patch_mask = [], [], []
+            for image_idx in range(query_image_count):
+                patch_ids = torch.tensor(
+                    query_token_ids[image_idx * per_image_query_tokens:(image_idx + 1) * per_image_query_tokens],
+                    dtype=torch.long,
+                )
+                patch_mm = torch.zeros((per_image_query_tokens,), dtype=torch.long)
+                wrapped_ids.extend([start_token, patch_ids, end_token])
+                wrapped_mm.extend([start_mm, patch_mm, end_mm])
+                patch_mask.extend([
+                    torch.zeros((1,), dtype=torch.bool),
+                    torch.ones((per_image_query_tokens,), dtype=torch.bool),
+                    torch.zeros((1,), dtype=torch.bool),
+                ])
+            return torch.cat(wrapped_ids), torch.cat(wrapped_mm), torch.cat(patch_mask)
 
         per_sample = []
         image_block_lengths = []
@@ -206,22 +246,38 @@ def collate_fn(examples, text_first: bool = False):
             image_pad_mm = torch.zeros((image_pad_len,), dtype=torch.long)
             image_pad_attention = torch.zeros((image_pad_len,), dtype=torch.long)
 
-            query_ids = torch.tensor(query_token_ids, dtype=torch.long)
-            query_mm = torch.zeros((num_query_tokens,), dtype=torch.long)
-            query_attention = torch.ones((num_query_tokens,), dtype=torch.long)
+            short_query_ids, short_query_mm, short_query_patch_mask = build_query_wrapped_like_image(image_ids, image_mm)
+            short_query_attention = torch.ones_like(short_query_ids, dtype=torch.long)
+            long_query_ids, long_query_mm, long_query_patch_mask = build_query_wrapped_like_image(image_ids, image_mm)
+            long_query_attention = torch.ones_like(long_query_ids, dtype=torch.long)
 
             instruction_pad_ids = torch.full((instruction_pad_len,), pad_token_id, dtype=torch.long)
             instruction_pad_mm = torch.zeros((instruction_pad_len,), dtype=torch.long)
             instruction_pad_attention = torch.zeros((instruction_pad_len,), dtype=torch.long)
 
-            sample_input_ids = torch.cat([image_pad_ids, image_ids, query_ids, instruction_pad_ids, instruction_ids])
-            sample_mm = torch.cat([image_pad_mm, image_mm, query_mm, instruction_pad_mm, instruction_mm])
+            sample_input_ids = torch.cat([
+                image_pad_ids,
+                image_ids,
+                short_query_ids,
+                instruction_pad_ids,
+                instruction_ids,
+                long_query_ids,
+            ])
+            sample_mm = torch.cat([
+                image_pad_mm,
+                image_mm,
+                short_query_mm,
+                instruction_pad_mm,
+                instruction_mm,
+                long_query_mm,
+            ])
             sample_attention = torch.cat([
                 image_pad_attention,
                 torch.ones_like(image_ids, dtype=torch.long),
-                query_attention,
+                short_query_attention,
                 instruction_pad_attention,
                 torch.ones_like(instruction_ids, dtype=torch.long),
+                long_query_attention,
             ])
 
             input_ids.append(sample_input_ids)
@@ -233,11 +289,25 @@ def collate_fn(examples, text_first: bool = False):
             if "image_grid_thw" in single_inputs:
                 all_image_grid_thw.append(single_inputs["image_grid_thw"])
 
+        query_block_max_tokens = image_block_max_tokens
+        short_query_start = image_block_max_tokens
+        short_query_end = short_query_start + query_block_max_tokens - 1
+        instruction_start = short_query_end + 1
+        instruction_end = instruction_start + instruction_max_tokens - 1
+        long_query_start = instruction_end + 1
+        long_query_end = long_query_start + query_block_max_tokens - 1
         fixed_positions = {
             "image_end": image_block_max_tokens - 1,
-            "query_start": image_block_max_tokens,
-            "query_end": image_block_max_tokens + num_query_tokens - 1,
-            "instruction_end": image_block_max_tokens + num_query_tokens + instruction_max_tokens - 1,
+            "query_start": short_query_start,
+            "query_end": short_query_end,
+            "short_query_start": short_query_start,
+            "short_query_end": short_query_end,
+            "instruction_start": instruction_start,
+            "instruction_end": instruction_end,
+            "long_query_start": long_query_start,
+            "long_query_end": long_query_end,
+            "query_patch_tokens": num_query_tokens,
+            "query_block_tokens": query_block_max_tokens,
         }
 
         batch_input = {

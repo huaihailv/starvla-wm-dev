@@ -1,113 +1,79 @@
 # WM Fixed-layout Temporal Prediction
 
-This note summarizes the current QwenGR00TDynamic35 WM training path.
+This document records the current QwenGR00TDynamic35 world-model training path in `starVLA`.
 
-## Goal
+## Training Objective
 
-The framework trains three image-latent prediction objectives together with the action policy:
+The model trains one short-range frame prediction target and two long-range event targets:
 
 ```text
-observed frames + learnable query slots + instruction -> short future frame latent
-observed frames + event prompt/instruction             -> previous event frame latent
-observed frames + event prompt/instruction             -> next event frame latent
+observed frames + short learnable query block + instruction + long learnable query block
+
+short query hidden states -> short_future_head -> future frame visual embeddings
+long query hidden states  -> long_event_head   -> previous/next event frame visual embeddings
 ```
 
-The short future branch predicts the intra-event future image. The previous/next event branches predict one sampled frame embedding from the neighboring event clip.
+The short branch predicts `all_future_images`. The long branch predicts `rnd_prev_images` and/or `rnd_next_images` sampled from neighboring atomic event clips. Previous and next event prediction share `long_event_head`.
 
 ## Fixed Input Layout
 
-The dataloader builds fixed-length Qwen3.5 inputs:
+The VLA dataloader builds fixed-position Qwen3.5 sequences:
 
 ```text
-<left image padding> <image_1> ... <image_n>
-<query slot_1> ... <query slot_k>
-<left instruction padding> <instruction tokens>
+[left-padded observed image tokens]
+[short query block: vision_start + learnable patch queries + vision_end]
+[left-padded instruction tokens]
+[long query block: vision_start + learnable patch queries + vision_end]
 ```
 
-The collator returns fixed positions:
+The collator returns stable positions in `qwen_fixed_positions`:
 
 ```python
-qwen_fixed_positions = {
-    "image_end": ...,
-    "query_start": ...,
-    "query_end": ...,
-    "instruction_end": ...,
+{
+    "image_end": int,
+    "short_query_start": int,
+    "short_query_end": int,
+    "instruction_end": int,
+    "long_query_start": int,
+    "long_query_end": int,
 }
 ```
 
-`image_block_max_tokens` makes image/query/instruction end positions stable across samples with different input-frame counts. If it is unset, positions are only fixed inside the current batch.
+`image_block_max_tokens` and `instruction_max_tokens` keep the image end and instruction end positions fixed across samples with different input-frame counts.
 
 ## Learnable Query Tokens
 
-Query tokens are not tokenizer special tokens.
+Query tokens are inserted at the `inputs_embeds` level, not added to the tokenizer. The query block mirrors Qwen vision-wrapper structure:
 
-The dataloader fills query slots with pad-token ids. Inside `QwenGR00TDynamic35`, the framework builds normal Qwen input embeddings and replaces the fixed query slice with `self.input_query_embeddings` before calling Qwen with `inputs_embeds`.
+```text
+vision_start + patch-query tokens + vision_end
+```
 
-This keeps Qwen's tokenizer and embedding table unchanged. Multimodal RoPE `position_ids` are still computed from the original `input_ids`, image/video grids, attention mask, and multimodal token type ids.
+For four observed images at the current resolution:
+
+```text
+4 images * (1 vision_start + 64 patch tokens + 1 vision_end) = 264 sequence slots
+4 images * 64 patch-query tokens = 256 learnable query tokens
+```
+
+Only patch-query slots are replaced by `self.short_query_embeddings` or `self.long_query_embeddings`; `vision_start` and `vision_end` keep normal Qwen embeddings. Multimodal RoPE is still computed from the original `input_ids`, image grids, attention mask, and multimodal token type ids.
+
+By default, unsupervised query-prefix positions are detached from the learnable query parameters. Set `allow_unsupervised_query_grad: true` if query-prefix tokens should also receive gradients through later supervised query tokens.
 
 ## Prediction Heads
 
-The framework uses two MLP heads:
+The framework now uses:
 
 ```python
-self.short_future_head  # query hidden states -> future frame visual tokens
-self.long_event_head    # pooled full hidden states -> one event frame embedding
+self.short_future_head  # short query hidden states -> future frame latent tokens
+self.long_event_head    # long query hidden states  -> prev/next event latent tokens
 ```
 
-There is no `self.nfp_head`, no tokenizer-level query-token extension, and no extra event-query parameters.
+There is no `self.nfp_head`, no tokenizer-level query-token extension, and no separate event-query parameter set.
 
-## Feature Flow
+Loss alignment is token-wise. The heads predict over query hidden states, and the loss uses the supervised patch-token span that matches the frozen target visual embeddings. There is no `_match_token_count` hard-code path.
 
-Short future prediction:
-
-```text
-query block hidden states -> short_future_head -> future image latent tokens
-```
-
-The target is the frozen visual embedding of `all_future_images`. Predicted and target token counts are matched before loss.
-
-Previous/next event prediction:
-
-```text
-all event-input hidden states + attention_mask
-    -> masked mean pooling
-    -> long_event_head
-    -> one event frame embedding
-```
-
-The target event image visual tokens are mean-pooled into one `[B, H]` frame embedding. Previous and next event branches share `long_event_head`; missing neighbors are masked by `has_rnd_prev` and `has_rnd_next`.
-
-## Main Config Knobs
-
-Edit `examples/WM/train_files/starvla_cotrain_nfp.yaml`:
-
-```yaml
-datasets:
-  vla_data:
-    fixed_layout:
-      enabled: true
-      num_query_tokens: 32
-      learnable_query_tokens: true
-      image_block_max_tokens: 264
-      instruction_max_tokens: 192
-
-framework:
-  next_frame_predict_model:
-    short_future_loss_weight: 1.0
-    prev_event_loss_weight: 0.3
-    next_event_loss_weight: 0.3
-```
-
-Current measured Qwen3.5 image-token budget at 224x224:
-
-```text
-1 input image  -> 66 tokens
-2 input images -> 132 tokens
-3 input images -> 198 tokens
-4 input images -> 264 tokens
-```
-
-Increase `image_block_max_tokens` when increasing the maximum number of observed input frames.
+A zero-connected auxiliary loss keeps conditional heads/queries visible to ZeRO/DDP even when a rank has no prev/next event supervision in a batch.
 
 ## Atomic Annotation Contract
 
@@ -145,28 +111,71 @@ Expected annotation record:
 }
 ```
 
-For the current GenEgoData test, `annotation_path` points to:
+The dataloader samples `rnd_prev_images` and `rnd_next_images` from previous/next clips after mapping the clip time to the LeRobot-aligned FPS timeline. It also returns `rnd_prev_language`, `rnd_next_language`, `has_rnd_prev`, and `has_rnd_next`.
 
-```text
-/share/project/lyy/wm_data/atomic_labeling/outputs/atomic_actions_Gen-EgoData-back-1037.jsonl
+## Main Config Knobs
+
+Edit `examples/WM/train_files/starvla_cotrain_nfp.yaml`:
+
+```yaml
+datasets:
+  vla_data:
+    fixed_layout:
+      enabled: true
+      num_query_tokens: 256
+      learnable_query_tokens: true
+      allow_unsupervised_query_grad: false
+      image_block_max_tokens: 264
+      instruction_max_tokens: 192
+
+framework:
+  next_frame_predict_model:
+    short_future_loss_weight: 1.0
+    prev_event_loss_weight: 0.3
+    next_event_loss_weight: 0.3
 ```
 
-The screenshot-mentioned `atomic_events_Gen-EgoData.jsonl` was not found in accessible searched paths. When that final file is available, update `annotation_path` and schema keys if needed.
+Runtime script knobs:
 
-## Verified Outputs
-
-Atomic metadata matching:
-
-```text
-SOURCE_RECORDS 500
-ANNOTATION_RECORDS 1037
-MATCHED_EPISODES 500
-VALID_CLIP_EPISODES 500
-UNMATCHED_FIRST3 []
-CLIP_COUNT_MIN_MAX 1 18
+```bash
+BASE_PREFIX=<job-prefix>          # job id prefix
+EXCLUDE_WORKERS=7                 # comma-separated worker ids to skip
+NCCL_IB_DISABLE=0                 # enable IB
+VLM_DATASET_USE=all               # valid all-dataset VLM entry
+VLM_EVAL_DATASET=all              # defaults to VLM_DATASET_USE
 ```
 
-GenEgoData temporal-neighbor sampling over 24 steps:
+`sharegpt4v_coco` is not a valid key in the current `qwen_data_config.py`; use `all` or another key listed in `data_dict`.
+
+## Distributed Launch
+
+The current production launch path is:
+
+```bash
+cd /share/project/lhh/starVLA
+BASE_PREFIX=job-61da5b64-f633-4546-ab08-b1cf4d43dd5b \
+EXCLUDE_WORKERS=7 \
+NCCL_IB_DISABLE=0 \
+MASTER_PORT=23456 \
+VLM_DATASET_USE=all \
+JOB_DIST_RUN_ID=<run_id> \
+bash examples/WM/train_files/run_wm_train_node16_two_query_job_dist.sh start
+```
+
+The script launches master plus workers `0-6` and `8-14`, for 15 nodes and 120 GPUs.
+
+## Verified Results
+
+Static and dataloader checks previously passed:
+
+```text
+INPUT_EMBED_QUERY_STATIC_CHECKS_OK
+NO_TOKENIZER_QUERY_OR_EVENT_QUERY_LOGIC
+QUERY_WRAPPER_STATIC_CHECK_OK
+PYCOMPILE_EXIT:0
+```
+
+GenEgoData temporal sampling check:
 
 ```text
 DATASET_LEN 14819
@@ -178,38 +187,52 @@ both: 13
 none: 0
 ```
 
-Fixed multi-image collation with `image_block_max_tokens: 264`:
+Fixed-position collation check with `image_block_max_tokens: 264`:
 
 ```text
-FIXED_POS {'image_end': 263, 'query_start': 264, 'query_end': 295, 'instruction_end': 487}
-FIXED_SHAPE (4, 488)
-ATTN_AT_FIXED_POS [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]]
-QUERY_SLOT_INPUT_IDS_HEAD [248044, 248044, 248044, 248044, 248044]
+FIXED_POS {
+  image_end: 263,
+  short_query_start: 264,
+  short_query_end: 527,
+  instruction_end: 719,
+  long_query_start: 720,
+  long_query_end: 983
+}
+FIXED_SHAPE (4, 984)
 ```
 
-Latest static checks:
+Real distributed training check on 2026-05-05:
 
 ```text
-INPUT_EMBED_QUERY_STATIC_CHECKS_OK
-NO_TOKENIZER_QUERY_OR_EVENT_QUERY_LOGIC
-EVENT_POOLING_STATIC_CHECK_OK
-PYCOMPILE_EXIT:0
+run_id: job_dist_qwen35_two_query_short_long_20260505_192604
+nodes: master + worker-0..6 + worker-8..14
+worker-7: excluded
+GPUs: 120
+NCCL_IB_DISABLE: 0
+VLM_DATASET_USE: all
+errors: 0
+progress: observed at least 468 / 148756 steps
+model_times: about 1.3-2.4s/step
+data_times: about 0.011-0.023s
+GenEgoData atomic annotations: 500/500 episodes matched
+status: training is running normally
 ```
 
 ## Modified Files
 
-Core files for this path:
+Core implementation:
 
 ```text
 starVLA/dataloader/lerobot_datasets.py
-starVLA/model/modules/vlm/QWen3_5.py
 starVLA/model/framework/QwenGR00TDynamic35.py
+starVLA/training/train_starvla_cotrain.py
+starVLA/training/trainer_utils/trainer_tools.py
 examples/WM/train_files/starvla_cotrain_nfp.yaml
-examples/WM/FRAMEWORK.md
 ```
 
-Related detailed note:
+Distributed launch scripts:
 
 ```text
-examples/WM/TEMPORAL_EVENT_TRAINING_NOTES.md
+examples/WM/train_files/run_wm_train_node16_two_query_job_dist.sh
+examples/WM/train_files/run_wm_train_qwen35_two_query_job_dist.sh
 ```

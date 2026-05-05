@@ -33,6 +33,9 @@ logger = initialize_overwatch(__name__)
 
 # HuggingFace Default / LLaMa-2 IGNORE_INDEX (for labels)
 IGNORE_INDEX = -100
+VISION_START_TOKEN_ID = 248053
+VISION_END_TOKEN_ID = 248054
+IMAGE_TOKEN_INDEX = 248056
 
 from starVLA.model.framework.base_framework import baseframework
 from starVLA.model.modules.vlm import get_vlm_model
@@ -82,20 +85,30 @@ class Qwen_GR00T(baseframework):
         fixed_layout_cfg = config.datasets.vla_data.get("fixed_layout", {})
         self.use_input_query_tokens = bool(fixed_layout_cfg.get("learnable_query_tokens", True))
         self.num_input_query_tokens = int(fixed_layout_cfg.get("num_query_tokens", 32))
+        self.allow_unsupervised_query_grad = bool(
+            fixed_layout_cfg.get("allow_unsupervised_query_grad", False)
+        )
         self.short_future_head = GatedMLP(hidden_dim)
         self.long_event_head = GatedMLP(hidden_dim)
         if self.use_input_query_tokens:
-            self.input_query_embeddings = nn.Parameter(torch.empty(self.num_input_query_tokens, hidden_dim))
-            nn.init.normal_(self.input_query_embeddings, mean=0.0, std=0.02)
+            self.short_query_embeddings = nn.Parameter(torch.empty(self.num_input_query_tokens, hidden_dim))
+            self.long_query_embeddings = nn.Parameter(torch.empty(self.num_input_query_tokens, hidden_dim))
+            nn.init.normal_(self.short_query_embeddings, mean=0.0, std=0.02)
+            nn.init.normal_(self.long_query_embeddings, mean=0.0, std=0.02)
         else:
-            self.input_query_embeddings = None
+            self.short_query_embeddings = None
+            self.long_query_embeddings = None
 
         short_params = sum(p.numel() for p in self.short_future_head.parameters())
         long_params = sum(p.numel() for p in self.long_event_head.parameters())
-        query_params = self.input_query_embeddings.numel() if self.input_query_embeddings is not None else 0
+        query_params = (
+            self.short_query_embeddings.numel() + self.long_query_embeddings.numel()
+            if self.short_query_embeddings is not None and self.long_query_embeddings is not None
+            else 0
+        )
         print(f"Initialized short future head | Params: {short_params/1e6:.2f}M")
         print(f"Initialized shared long event head | Params: {long_params/1e6:.2f}M")
-        print(f"Initialized input-level query embeddings | Params: {query_params/1e6:.4f}M")
+        print(f"Initialized two input-level query groups | Params: {query_params/1e6:.4f}M")
         self.action_model: FlowmatchingActionHead = get_action_model(config=self.config)  # 修复后续引用
 
         self.future_action_window_size = config.framework.action_model.future_action_window_size
@@ -119,17 +132,85 @@ class Qwen_GR00T(baseframework):
     def _zero_loss(self, device: torch.device) -> torch.Tensor:
         return torch.tensor(0.0, device=device, requires_grad=True)
 
+    def _auxiliary_zero_connected_loss(self, device: torch.device) -> torch.Tensor:
+        """Keep conditional two-query heads visible to distributed backward on every rank."""
+        zero = torch.zeros((), device=device)
+        modules = (self.short_future_head, self.long_event_head)
+        for module in modules:
+            for param in module.parameters():
+                if param.requires_grad and param.numel() > 0:
+                    zero = zero + param.reshape(-1)[0] * 0.0
+        for param in (self.short_query_embeddings, self.long_query_embeddings):
+            if param is not None and param.requires_grad and param.numel() > 0:
+                zero = zero + param.reshape(-1)[0] * 0.0
+        return zero
+
+
     def _reshape_image_embeddings(self, image_embeddings: torch.Tensor, batch_size: int) -> torch.Tensor:
         hidden_dim = image_embeddings.shape[-1]
         return image_embeddings.reshape(batch_size, -1, hidden_dim)
 
-    def _match_token_count(
+    def _make_partially_detached_query_embeddings(
+        self,
+        query_embeddings: torch.Tensor,
+        supervised_token_count: int,
+        dtype: torch.dtype,
+        device: torch.device,
+    ) -> torch.Tensor:
+        query_embeddings = query_embeddings.to(device=device, dtype=dtype)
+        if self.allow_unsupervised_query_grad:
+            return query_embeddings
+        supervised_token_count = max(0, min(int(supervised_token_count), query_embeddings.shape[0]))
+        unsupervised_count = query_embeddings.shape[0] - supervised_token_count
+        if unsupervised_count <= 0:
+            return query_embeddings
+        if supervised_token_count == 0:
+            return query_embeddings.detach()
+        return torch.cat([
+            query_embeddings[:unsupervised_count].detach(),
+            query_embeddings[unsupervised_count:],
+        ], dim=0)
+
+    def _slice_query_hidden(
+        self,
+        hidden_states: torch.Tensor,
+        qwen_inputs: dict,
+        fixed_positions: dict,
+        start_key: str,
+        end_key: str,
+    ) -> torch.Tensor:
+        query_start = int(fixed_positions[start_key])
+        query_end = int(fixed_positions[end_key])
+        query_hidden = hidden_states[:, query_start:query_end + 1, :]
+        query_ids = qwen_inputs["input_ids"][:, query_start:query_end + 1]
+        query_attention = qwen_inputs["attention_mask"][:, query_start:query_end + 1].to(torch.bool)
+        query_patch_mask = (query_ids != VISION_START_TOKEN_ID) & (query_ids != VISION_END_TOKEN_ID) & query_attention
+
+        selected = []
+        for batch_idx in range(query_hidden.shape[0]):
+            patch_hidden = query_hidden[batch_idx][query_patch_mask[batch_idx]]
+            if patch_hidden.shape[0] != self.num_input_query_tokens:
+                raise ValueError(
+                    f"Sample {batch_idx} has {patch_hidden.shape[0]} query patch tokens, "
+                    f"expected num_query_tokens={self.num_input_query_tokens}."
+                )
+            selected.append(patch_hidden)
+        return torch.stack(selected, dim=0)
+
+    def _slice_supervised_tail(
         self,
         predictions: torch.Tensor,
-        targets: torch.Tensor,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
-        token_count = min(predictions.shape[1], targets.shape[1])
-        return predictions[:, :token_count], targets[:, :token_count]
+        target_token_count: int,
+        name: str,
+    ) -> torch.Tensor:
+        if target_token_count <= 0:
+            raise ValueError(f"{name} target_token_count must be positive, got {target_token_count}.")
+        if predictions.shape[1] < target_token_count:
+            raise ValueError(
+                f"{name} has {predictions.shape[1]} query outputs, "
+                f"but target requires {target_token_count} patch tokens."
+            )
+        return predictions[:, -target_token_count:, :]
 
     def _masked_nfp_loss(
         self,
@@ -149,34 +230,19 @@ class Qwen_GR00T(baseframework):
         targets = targets[mask].reshape(-1, targets.shape[-1])
         return self.nfp_loss(predictions, targets)
 
-    def _pool_event_hidden(
-        self,
-        hidden_states: torch.Tensor,
-        attention_mask: Optional[torch.Tensor],
-    ) -> torch.Tensor:
-        if attention_mask is None:
-            return hidden_states.mean(dim=1)
-
-        if attention_mask.ndim != 2:
-            raise ValueError(f"Expected 2D attention_mask for event pooling, got {attention_mask.shape}.")
-        if attention_mask.shape[1] != hidden_states.shape[1]:
-            raise ValueError(
-                f"attention_mask length {attention_mask.shape[1]} does not match "
-                f"hidden state length {hidden_states.shape[1]}."
-            )
-
-        mask = attention_mask.to(device=hidden_states.device, dtype=hidden_states.dtype).unsqueeze(-1)
-        denom = mask.sum(dim=1).clamp_min(1.0)
-        return (hidden_states * mask).sum(dim=1) / denom
-
     def _run_qwen_hidden(
         self,
         qwen_inputs: dict,
         feature_layer_idx: int,
         fixed_positions: Optional[dict] = None,
+        query_supervision: Optional[dict] = None,
     ) -> torch.Tensor:
         if fixed_positions is not None:
-            qwen_inputs = self._prepare_qwen_inputs_with_query_embeddings(qwen_inputs, fixed_positions)
+            qwen_inputs = self._prepare_qwen_inputs_with_query_embeddings(
+                qwen_inputs,
+                fixed_positions,
+                query_supervision=query_supervision,
+            )
         with torch.autocast("cuda", dtype=torch.bfloat16):
             outputs = self.qwen_vl_interface(
                 **qwen_inputs,
@@ -190,29 +256,53 @@ class Qwen_GR00T(baseframework):
         self,
         qwen_inputs: dict,
         fixed_positions: dict,
+        query_supervision: Optional[dict] = None,
     ) -> dict:
         if not self.use_input_query_tokens:
             return qwen_inputs
-        if self.input_query_embeddings is None:
+        if self.short_query_embeddings is None or self.long_query_embeddings is None:
             return qwen_inputs
 
         input_ids = qwen_inputs["input_ids"]
-        query_start = int(fixed_positions["query_start"])
-        query_end = int(fixed_positions["query_end"])
-        query_len = query_end - query_start + 1
-        if query_len != self.input_query_embeddings.shape[0]:
+        short_query_start = int(fixed_positions["short_query_start"])
+        short_query_end = int(fixed_positions["short_query_end"])
+        long_query_start = int(fixed_positions["long_query_start"])
+        long_query_end = int(fixed_positions["long_query_end"])
+        short_query_ids = input_ids[:, short_query_start:short_query_end + 1]
+        long_query_ids = input_ids[:, long_query_start:long_query_end + 1]
+        short_patch_mask = (short_query_ids != VISION_START_TOKEN_ID) & (short_query_ids != VISION_END_TOKEN_ID)
+        long_patch_mask = (long_query_ids != VISION_START_TOKEN_ID) & (long_query_ids != VISION_END_TOKEN_ID)
+        if not torch.all(short_patch_mask.sum(dim=1) == self.short_query_embeddings.shape[0]):
             raise ValueError(
-                f"Fixed-layout query length {query_len} does not match "
-                f"num_query_tokens={self.input_query_embeddings.shape[0]}."
+                "Fixed-layout short query patch-token count does not match "
+                f"num_query_tokens={self.short_query_embeddings.shape[0]}."
+            )
+        if not torch.all(long_patch_mask.sum(dim=1) == self.long_query_embeddings.shape[0]):
+            raise ValueError(
+                "Fixed-layout long query patch-token count does not match "
+                f"num_query_tokens={self.long_query_embeddings.shape[0]}."
             )
 
         input_embedding = self.qwen_vl_interface.model.get_input_embeddings()
         inputs_embeds = input_embedding(input_ids).clone()
-        query_embeds = self.input_query_embeddings.to(
-            device=inputs_embeds.device,
+        query_supervision = query_supervision or {}
+        short_query_embeds = self._make_partially_detached_query_embeddings(
+            self.short_query_embeddings,
+            query_supervision.get("short", 0),
             dtype=inputs_embeds.dtype,
-        ).unsqueeze(0).expand(inputs_embeds.shape[0], -1, -1)
-        inputs_embeds[:, query_start:query_end + 1, :] = query_embeds
+            device=inputs_embeds.device,
+        )
+        long_query_embeds = self._make_partially_detached_query_embeddings(
+            self.long_query_embeddings,
+            query_supervision.get("long", 0),
+            dtype=inputs_embeds.dtype,
+            device=inputs_embeds.device,
+        )
+        for batch_idx in range(inputs_embeds.shape[0]):
+            short_slice = inputs_embeds[batch_idx, short_query_start:short_query_end + 1, :]
+            long_slice = inputs_embeds[batch_idx, long_query_start:long_query_end + 1, :]
+            short_slice[short_patch_mask[batch_idx]] = short_query_embeds
+            long_slice[long_patch_mask[batch_idx]] = long_query_embeds
 
         prepared_inputs = {k: v for k, v in qwen_inputs.items() if k != "input_ids"}
         prepared_inputs["inputs_embeds"] = inputs_embeds
@@ -302,19 +392,25 @@ class Qwen_GR00T(baseframework):
             "vlm_feature_layer",
             -1
         )
-        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx, qwen_fixed_positions)
-
-        query_start = int(qwen_fixed_positions["query_start"])
-        query_end = int(qwen_fixed_positions["query_end"])
-        short_features = last_hidden[:, query_start:query_end + 1, :]
-
         head_dtype = next(self.short_future_head.parameters()).dtype
-        short_features = short_features.to(dtype=head_dtype)
-        future_targets = self._reshape_image_embeddings(future_image_embeddings.to(dtype=head_dtype), last_hidden.shape[0])
+        future_targets = self._reshape_image_embeddings(future_image_embeddings.to(dtype=head_dtype), qwen_inputs["input_ids"].shape[0])
+        last_hidden = self._run_qwen_hidden(
+            qwen_inputs,
+            feature_layer_idx,
+            qwen_fixed_positions,
+            query_supervision={"short": future_targets.shape[1], "long": 0},
+        )
 
+        short_features = self._slice_query_hidden(
+            last_hidden,
+            qwen_inputs,
+            qwen_fixed_positions,
+            "short_query_start",
+            "short_query_end",
+        ).to(dtype=head_dtype)
         short_outputs = self.short_future_head(short_features.reshape(-1, short_features.shape[-1]))
         short_outputs = short_outputs.reshape(short_features.shape[0], short_features.shape[1], -1)
-        short_outputs, future_targets = self._match_token_count(short_outputs, future_targets)
+        short_outputs = self._slice_supervised_tail(short_outputs, future_targets.shape[1], "short future")
         nfp_mse_loss, nfp_cosine_loss = self.nfp_loss(
             short_outputs.reshape(-1, short_outputs.shape[-1]),
             future_targets.reshape(-1, future_targets.shape[-1]),
@@ -329,19 +425,26 @@ class Qwen_GR00T(baseframework):
             if sample_mask is not None and not any(bool(flag) for flag in sample_mask):
                 return zero_loss, zero_loss
 
-            event_hidden = self._run_qwen_hidden(qwen_event_inputs, feature_layer_idx, qwen_event_positions)
-            event_context = self._pool_event_hidden(
-                event_hidden,
-                qwen_event_inputs.get("attention_mask", None),
-            ).to(dtype=head_dtype)
-
             target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
             if target_embeddings is None:
                 return zero_loss, zero_loss
-            event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), event_hidden.shape[0])
-            event_targets = event_targets.mean(dim=1)
-
-            event_outputs = self.long_event_head(event_context)
+            event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), qwen_event_inputs["input_ids"].shape[0])
+            event_hidden = self._run_qwen_hidden(
+                qwen_event_inputs,
+                feature_layer_idx,
+                qwen_event_positions,
+                query_supervision={"short": 0, "long": event_targets.shape[1]},
+            )
+            event_features = self._slice_query_hidden(
+                event_hidden,
+                qwen_event_inputs,
+                qwen_event_positions,
+                "long_query_start",
+                "long_query_end",
+            ).to(dtype=head_dtype)
+            event_outputs = self.long_event_head(event_features.reshape(-1, event_features.shape[-1]))
+            event_outputs = event_outputs.reshape(event_features.shape[0], event_features.shape[1], -1)
+            event_outputs = self._slice_supervised_tail(event_outputs, event_targets.shape[1], "long event")
             return self._masked_nfp_loss(event_outputs, event_targets, sample_mask)
 
         prev_nfp_mse_loss, prev_nfp_cosine_loss = compute_event_loss(
@@ -403,6 +506,10 @@ class Qwen_GR00T(baseframework):
         next_event_loss = 0.1 * next_nfp_mse_loss + next_nfp_cosine_loss
         loss += prev_event_loss_weight * prev_event_loss
         loss += next_event_loss_weight * next_event_loss
+        # Some ranks may sample no prev/next event supervision. Keep the conditional
+        # two-query parameters in the graph with zero gradient to avoid ZeRO/DDP
+        # waiting for reductions that only exist on a subset of ranks.
+        loss = loss + self._auxiliary_zero_connected_loss(last_hidden.device)
         loss_dict["prev_nfp_mse_loss"] = prev_nfp_mse_loss
         loss_dict["prev_nfp_cosine_loss"] = prev_nfp_cosine_loss
         loss_dict["next_nfp_mse_loss"] = next_nfp_mse_loss
@@ -447,12 +554,20 @@ class Qwen_GR00T(baseframework):
             "vlm_feature_layer",
             -1
         )
-        last_hidden = self._run_qwen_hidden(qwen_inputs, feature_layer_idx, qwen_fixed_positions)
-        query_start = int(qwen_fixed_positions["query_start"])
-        query_end = int(qwen_fixed_positions["query_end"])
-        short_features = last_hidden[:, query_start:query_end + 1, :]
+        last_hidden = self._run_qwen_hidden(
+            qwen_inputs,
+            feature_layer_idx,
+            qwen_fixed_positions,
+            query_supervision={"short": self.num_input_query_tokens, "long": 0},
+        )
         head_dtype = next(self.short_future_head.parameters()).dtype
-        short_features = short_features.to(dtype=head_dtype)
+        short_features = self._slice_query_hidden(
+            last_hidden,
+            qwen_inputs,
+            qwen_fixed_positions,
+            "short_query_start",
+            "short_query_end",
+        ).to(dtype=head_dtype)
         nfp_outputs = self.short_future_head(short_features.reshape(-1, short_features.shape[-1]))
         nfp_feature = nfp_outputs.reshape(short_features.shape[0], short_features.shape[1], -1)
 

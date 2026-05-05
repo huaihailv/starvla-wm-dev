@@ -314,8 +314,11 @@ class TrainerUtils:
         :return: prepared distributed components (in the same order as input)
         """
 
-        # use accelerator.prepare method to wrap components
+        rank = getattr(accelerator, "process_index", -1)
+        component_names = [type(component).__name__ for component in components]
+        print(f"[STARVLA_STAGE][rank={rank}][{time.strftime('%Y-%m-%d %H:%M:%S')}] accelerator.prepare: before components={component_names}", flush=True)
         prepared_components = accelerator.prepare(*components)
+        print(f"[STARVLA_STAGE][rank={rank}][{time.strftime('%Y-%m-%d %H:%M:%S')}] accelerator.prepare: after", flush=True)
         return prepared_components
 
     @staticmethod
@@ -530,6 +533,7 @@ class TrainerUtils:
         return latest_checkpoint_path, completed_steps
 
 import os
+import time
 
 
 def is_main_process():

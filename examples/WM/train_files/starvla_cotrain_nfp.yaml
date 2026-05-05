@@ -95,8 +95,9 @@ datasets:
     text_first: False
     fixed_layout:
       enabled: true
-      num_query_tokens: 32
+      num_query_tokens: 256
       learnable_query_tokens: true
+      allow_unsupervised_query_grad: false
       image_block_max_tokens: 264
       instruction_max_tokens: 192
 
