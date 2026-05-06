@@ -12,14 +12,15 @@ cd "$(dirname "$0")/../.." || exit 1
 SCRIPT_DIR=$(pwd)
 
 # ============================ job-dist settings ==============================
-base_prefix=${BASE_PREFIX:-job-61da5b64-f633-4546-ab08-b1cf4d43dd5b}
+base_prefix=${BASE_PREFIX:-job-52e23ed7-49b2-485d-a436-73a4fc52003f}
 
 STAGE1_SCRIPT="/share/project/lhh/starVLA/examples/WM/train_files/run_wm_train_qwen35_two_query_job_dist.sh"
 
-MASTER_PORT=${MASTER_PORT:-12355}
+MASTER_PORT=${MASTER_PORT:-23456}
 GPUS_PER_NODE=${GPUS_PER_NODE:-8}
 VISIBLE_GPUS=${VISIBLE_GPUS:-0,1,2,3,4,5,6,7}
 TWO_QUERY_NUM_QUERY_TOKENS=${TWO_QUERY_NUM_QUERY_TOKENS:-256}
+TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS=${TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS:-264}
 ALLOW_UNSUPERVISED_QUERY_GRAD=${ALLOW_UNSUPERVISED_QUERY_GRAD:-false}
 VLM_ENABLED=${VLM_ENABLED:-true}
 VLM_DATASET_USE=${VLM_DATASET_USE:-all}
@@ -34,7 +35,7 @@ NCCL_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME:-eth0}
 GLOO_SOCKET_IFNAME=${GLOO_SOCKET_IFNAME:-eth0}
 NCCL_IB_HCA=${NCCL_IB_HCA:-mlx5_100,mlx5_101,mlx5_102,mlx5_103,mlx5_104,mlx5_105,mlx5_106,mlx5_107}
 NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-7}
-EXCLUDE_WORKERS=${EXCLUDE_WORKERS:-7}
+EXCLUDE_WORKERS=${EXCLUDE_WORKERS:-}
 
 hosts=()
 hosts+=("${base_prefix}-master-0")
@@ -64,6 +65,7 @@ echo "配置: ${NUM_MACHINES} 节点, 每节点 ${GPUS_PER_NODE} GPU, 主节点=
 echo "RUN_ID: ${JOB_DIST_RUN_ID}"
 echo "VISIBLE_GPUS: ${VISIBLE_GPUS}"
 echo "TWO_QUERY_NUM_QUERY_TOKENS: ${TWO_QUERY_NUM_QUERY_TOKENS}"
+echo "TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS: ${TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS}"
 echo "ALLOW_UNSUPERVISED_QUERY_GRAD: ${ALLOW_UNSUPERVISED_QUERY_GRAD}"
 echo "VLM_ENABLED: ${VLM_ENABLED}"
 echo "VLM_DATASET_USE: ${VLM_DATASET_USE}"
@@ -76,7 +78,7 @@ echo "VLA_DATA_MIX: ${VLA_DATA_MIX}"
 echo "NCCL_IB_DISABLE: ${NCCL_IB_DISABLE}"
 echo "NCCL_SOCKET_IFNAME: ${NCCL_SOCKET_IFNAME}"
 echo "NCCL_IB_HCA: ${NCCL_IB_HCA}"
-echo "EXCLUDE_WORKERS: ${EXCLUDE_WORKERS}"
+echo "EXCLUDE_WORKERS: ${EXCLUDE_WORKERS:-none}"
 
 if [ ! -f "$STAGE1_SCRIPT" ]; then
   echo "错误: 训练脚本不存在: $STAGE1_SCRIPT"
@@ -92,15 +94,17 @@ usage() {
 
 可选环境变量:
   JOB_DIST_RUN_ID=...                         # 指定输出 run_id
-  MASTER_PORT=12355                           # 指定 master 端口
+  MASTER_PORT=23456                           # 指定 master 端口
   VISIBLE_GPUS=0,1,2,3,4,5,6,7                 # 每节点可见 GPU，默认使用全部八张卡
   TWO_QUERY_NUM_QUERY_TOKENS=256              # 每组 learnable patch query 的长度
+  TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS=264       # 图像 block token 长度，4*(64 patch + vision_start/end)
   ALLOW_UNSUPERVISED_QUERY_GRAD=false|true    # 无监督 query 前缀是否可被后续监督 query 反传更新
   VLM_ENABLED=true|false                      # 是否启用 VLM dataloader 与 VLM loss
-  VLM_DATASET_USE=sharegpt4v_coco             # VLM 数据集，默认使用稳定 image-only 子集
-  VLM_EVAL_DATASET=sharegpt4v_coco            # VLM eval 数据集，默认跟随 VLM_DATASET_USE
+  VLM_DATASET_USE=all                        # VLM 数据集，默认使用当前有效的 all 配置
+  VLM_EVAL_DATASET=all                       # VLM eval 数据集，默认跟随 VLM_DATASET_USE
   VLM_MODEL_MAX_LENGTH=2048                   # VLM 文本/多模态最大长度
   VLM_VIDEO_MAX_FRAMES=4                      # 如切到视频 VLM 数据时的最大帧数
+  EXCLUDE_WORKERS=7                           # 可选，逗号分隔；默认不排除任何 worker
 
 说明:
   该脚本使用 /share/project/lhh/starVLA 当前代码和 starvla_cotrain_nfp.yaml，
@@ -132,7 +136,7 @@ run_distributed() {
   NODE_RANK=0
   for idx in "${idx_list[@]}"; do
     host=${hosts[$idx]}
-    env_vars="export MASTER_ADDR=${MASTER_HOST}; export MASTER_PORT=${MASTER_PORT}; export NODE_RANK=${NODE_RANK}; export NUM_MACHINES=${NUM_MACHINES}; export GPUS_PER_NODE=${GPUS_PER_NODE}; export VISIBLE_GPUS=${VISIBLE_GPUS}; export JOB_DIST_RUN_ID=${JOB_DIST_RUN_ID}; export TWO_QUERY_NUM_QUERY_TOKENS=${TWO_QUERY_NUM_QUERY_TOKENS}; export ALLOW_UNSUPERVISED_QUERY_GRAD=${ALLOW_UNSUPERVISED_QUERY_GRAD}; export VLM_ENABLED=${VLM_ENABLED}; export VLM_DATASET_USE=${VLM_DATASET_USE}; export VLM_EVAL_DATASET=${VLM_EVAL_DATASET}; export VLM_MODEL_MAX_LENGTH=${VLM_MODEL_MAX_LENGTH}; export VLM_VIDEO_MAX_FRAMES=${VLM_VIDEO_MAX_FRAMES}; export MAX_TRAIN_STEPS=${MAX_TRAIN_STEPS}; export LOGGING_FREQUENCY=${LOGGING_FREQUENCY}; export VLA_DATA_MIX=${VLA_DATA_MIX}; export NCCL_IB_DISABLE=${NCCL_IB_DISABLE}; export NCCL_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}; export GLOO_SOCKET_IFNAME=${GLOO_SOCKET_IFNAME}; export NCCL_IB_HCA=${NCCL_IB_HCA}; export NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX}; export EXCLUDE_WORKERS=${EXCLUDE_WORKERS};"
+    env_vars="export MASTER_ADDR=${MASTER_HOST}; export MASTER_PORT=${MASTER_PORT}; export NODE_RANK=${NODE_RANK}; export NUM_MACHINES=${NUM_MACHINES}; export GPUS_PER_NODE=${GPUS_PER_NODE}; export VISIBLE_GPUS=${VISIBLE_GPUS}; export JOB_DIST_RUN_ID=${JOB_DIST_RUN_ID}; export TWO_QUERY_NUM_QUERY_TOKENS=${TWO_QUERY_NUM_QUERY_TOKENS}; export TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS=${TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS}; export ALLOW_UNSUPERVISED_QUERY_GRAD=${ALLOW_UNSUPERVISED_QUERY_GRAD}; export VLM_ENABLED=${VLM_ENABLED}; export VLM_DATASET_USE=${VLM_DATASET_USE}; export VLM_EVAL_DATASET=${VLM_EVAL_DATASET}; export VLM_MODEL_MAX_LENGTH=${VLM_MODEL_MAX_LENGTH}; export VLM_VIDEO_MAX_FRAMES=${VLM_VIDEO_MAX_FRAMES}; export MAX_TRAIN_STEPS=${MAX_TRAIN_STEPS}; export LOGGING_FREQUENCY=${LOGGING_FREQUENCY}; export VLA_DATA_MIX=${VLA_DATA_MIX}; export NCCL_IB_DISABLE=${NCCL_IB_DISABLE}; export NCCL_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}; export GLOO_SOCKET_IFNAME=${GLOO_SOCKET_IFNAME}; export NCCL_IB_HCA=${NCCL_IB_HCA}; export NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX}; export EXCLUDE_WORKERS=${EXCLUDE_WORKERS};"
     echo "启动: ${host} (RANK=${NODE_RANK}) -> ${TRAIN_SCRIPT}"
     if [[ "$host" == "$(hostname)" ]]; then
       (

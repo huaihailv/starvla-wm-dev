@@ -82,10 +82,10 @@ datasets:
     data_mix: libero_all # libero_goal
     action_type: delta_qpos
     CoT_prompt: "Your task is {instruction}. To identify the key objects for your task. Locate their bounding boxes in [x1,y1,x2,y2] format."
-    prev_event_prompt: "The current task is {instruction}. Please predict the image latent distribution of the previous event."
-    next_event_prompt: "The current task is {instruction}. Please predict the image latent distribution of the next event."
+    prev_event_prompt: "The previous atomic event was: {prev_instruction}. Given the current observation, predict the image latent distribution of that previous event."
+    next_event_prompt: "The next atomic event will be: {next_instruction}. Given the current observation, predict the image latent distribution of that next event."
     CoT_answer: bbox
-    default_image_resolution: [3, 224, 224]
+    default_image_resolution: [3, 256, 256]
     per_device_batch_size: 16
     load_all_data_for_training: true
     obs: ["image_0"]

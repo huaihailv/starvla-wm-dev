@@ -70,25 +70,34 @@ def collate_fn(examples, text_first: bool = False):
         cfg.setdefault("instruction_max_tokens", 192)
         return cfg
 
-    def render_prompt(instruction, prompt_template=None):
+    def render_prompt(instruction, prompt_template=None, extra_replacements=None):
         if prompt_template:
-            return (
+            out = (
                 prompt_template
                 .replace("{instruction}", str(instruction))
                 .replace("{inst}", str(instruction))
             )
+            if extra_replacements:
+                for key, value in extra_replacements.items():
+                    out = out.replace("{" + key + "}", str(value))
+            return out
         if COT_PROMPT:
             return COT_PROMPT.replace("{instruction}", str(instruction))
         return str(instruction)
 
-    def build_messages(images, instructions, prompt_template=None):
+    def build_messages(images, instructions, prompt_template=None, extra_replacements_per_sample=None):
         messages = []
-        for imgs, instruction in zip(images, instructions):
+        replacements_iter = (
+            extra_replacements_per_sample
+            if extra_replacements_per_sample is not None
+            else [None] * len(images)
+        )
+        for imgs, instruction, extra in zip(images, instructions, replacements_iter):
             if not isinstance(instruction, str):
                 print(f"Warning: Instruction is not a string: {instruction}")
                 instruction = "do the tsak"
 
-            prompt = render_prompt(instruction, prompt_template=prompt_template)
+            prompt = render_prompt(instruction, prompt_template=prompt_template, extra_replacements=extra)
 
             image_content = [{"type": "image", "image": img} for img in imgs]
             text_content = {"type": "text", "text": prompt}
@@ -97,12 +106,17 @@ def collate_fn(examples, text_first: bool = False):
                 content = [text_content] + image_content
             else:
                 content = image_content + [text_content]
-                
+
             messages.append([{"role": "user", "content": content}])
         return messages
 
-    def build_inputs(images, instructions, prompt_template=None):
-        messages = build_messages(images, instructions, prompt_template=prompt_template)
+    def build_inputs(images, instructions, prompt_template=None, extra_replacements_per_sample=None):
+        messages = build_messages(
+            images,
+            instructions,
+            prompt_template=prompt_template,
+            extra_replacements_per_sample=extra_replacements_per_sample,
+        )
         texts = [
             PROCESSOR.apply_chat_template(m, tokenize=False, add_generation_prompt=True,enable_thinking=False)
             for m in messages
@@ -120,8 +134,13 @@ def collate_fn(examples, text_first: bool = False):
 
         return batch_input
 
-    def build_single_inputs(imgs, instruction, prompt_template=None):
-        messages = build_messages([imgs], [instruction], prompt_template=prompt_template)
+    def build_single_inputs(imgs, instruction, prompt_template=None, extra_replacements=None):
+        messages = build_messages(
+            [imgs],
+            [instruction],
+            prompt_template=prompt_template,
+            extra_replacements_per_sample=[extra_replacements] if extra_replacements is not None else None,
+        )
         text = PROCESSOR.apply_chat_template(
             messages[0],
             tokenize=False,
@@ -159,7 +178,7 @@ def collate_fn(examples, text_first: bool = False):
         instruction_mm = mm_token_type_ids[image_end + 1:]
         return image_ids, image_mm, instruction_ids, instruction_mm
 
-    def build_fixed_layout_inputs(images, instructions, prompt_template=None):
+    def build_fixed_layout_inputs(images, instructions, prompt_template=None, extra_replacements_per_sample=None):
         cfg = get_fixed_layout_cfg()
         if not cfg.get("enabled", True):
             raise ValueError("QwenGR00TDynamic35 requires datasets.vla_data.fixed_layout.enabled=true.")
@@ -215,8 +234,15 @@ def collate_fn(examples, text_first: bool = False):
 
         per_sample = []
         image_block_lengths = []
-        for imgs, instruction in zip(images, instructions):
-            single_inputs = build_single_inputs(imgs, instruction, prompt_template=prompt_template)
+        replacements_iter = (
+            extra_replacements_per_sample
+            if extra_replacements_per_sample is not None
+            else [None] * len(images)
+        )
+        for imgs, instruction, extra in zip(images, instructions, replacements_iter):
+            single_inputs = build_single_inputs(
+                imgs, instruction, prompt_template=prompt_template, extra_replacements=extra
+            )
             image_ids, image_mm, instruction_ids, instruction_mm = extract_fixed_layout_parts(single_inputs)
             per_sample.append((single_inputs, image_ids, image_mm, instruction_ids, instruction_mm))
             image_block_lengths.append(int(image_ids.numel()))
@@ -331,15 +357,25 @@ def collate_fn(examples, text_first: bool = False):
         e["rnd_next_images"] if e.get("has_rnd_next", False) and len(e.get("rnd_next_images", [])) > 0 else e["image"]
         for e in examples
     ]
+    prev_event_langs = [
+        rnd_prev_lang[i] if has_rnd_prev[i] and rnd_prev_lang[i] else instructions[i]
+        for i in range(len(examples))
+    ]
+    next_event_langs = [
+        rnd_next_lang[i] if has_rnd_next[i] and rnd_next_lang[i] else instructions[i]
+        for i in range(len(examples))
+    ]
     qwen_prev_inputs, qwen_prev_fixed_positions = build_fixed_layout_inputs(
         batch_images,
         instructions,
         prompt_template=PREV_EVENT_PROMPT,
+        extra_replacements_per_sample=[{"prev_instruction": s} for s in prev_event_langs],
     )
     qwen_next_inputs, qwen_next_fixed_positions = build_fixed_layout_inputs(
         batch_images,
         instructions,
         prompt_template=NEXT_EVENT_PROMPT,
+        extra_replacements_per_sample=[{"next_instruction": s} for s in next_event_langs],
     )
     qwen_prev_target_inputs = build_inputs(prev_target_images, instructions)
     qwen_next_target_inputs = build_inputs(next_target_images, instructions)

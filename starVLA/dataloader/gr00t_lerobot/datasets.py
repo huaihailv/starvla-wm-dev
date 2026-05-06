@@ -149,6 +149,7 @@ class LeRobotSingleDataset(Dataset):
         """
         # first check if the path directory exists
         self.data_cfg = data_cfg
+        self.image_resize_size = self._get_default_image_size()
         if not Path(dataset_path).exists():
             raise FileNotFoundError(f"Dataset path {dataset_path} does not exist")
         # indict letobot version
@@ -197,6 +198,21 @@ class LeRobotSingleDataset(Dataset):
 
         # Check if the dataset is valid
         self._check_integrity()
+
+    def _get_default_image_size(self) -> tuple[int, int]:
+        resolution = None
+        if self.data_cfg is not None:
+            resolution = self.data_cfg.get("default_image_resolution", None)
+        if resolution is None:
+            return (224, 224)
+        resolution = list(resolution)
+        if len(resolution) == 3:
+            height, width = int(resolution[1]), int(resolution[2])
+        elif len(resolution) == 2:
+            height, width = int(resolution[0]), int(resolution[1])
+        else:
+            raise ValueError(f"default_image_resolution must be [C,H,W] or [H,W], got {resolution}")
+        return (width, height)
 
     @property
     def dataset_path(self) -> Path:
@@ -1016,7 +1032,7 @@ class LeRobotSingleDataset(Dataset):
             # Apply image cropping if enabled and the video key is base_view
             # Note: crop_obs_camera functionality has been removed
             
-            image = Image.fromarray(image).resize((224, 224))
+            image = Image.fromarray(image).resize(self.image_resize_size)
             images.append(image)
         
         # Get language and action data
@@ -1747,6 +1763,7 @@ class LeRobotMixtureDataset(Dataset):
             raise ValueError("No valid datasets found in the mixture. All datasets are empty.")
         
         self.datasets = datasets
+        self.image_resize_size = datasets[0].image_resize_size if datasets else (224, 224)
         self.balance_dataset_weights = balance_dataset_weights
         self.balance_trajectory_weights = balance_trajectory_weights
         self.seed = seed
@@ -1941,23 +1958,23 @@ class LeRobotMixtureDataset(Dataset):
                     
                     # Apply image cropping if enabled and the video key is base_view
                     # Note: crop_obs_camera functionality has been removed
-                    image = Image.fromarray(image).resize((224, 224))
+                    image = Image.fromarray(image).resize(self.image_resize_size)
                     if f"{video_key}_future" in data:
                         if not isinstance(data[f"{video_key}_future"], list):
                             future_image = data[f"{video_key}_future"][0]
-                            future_image = Image.fromarray(future_image).resize((224, 224))
+                            future_image = Image.fromarray(future_image).resize(self.image_resize_size)
                         else:
-                            future_image = [Image.fromarray(img[0]).resize((224, 224)) for img in data[f"{video_key}_future"]]
+                            future_image = [Image.fromarray(img[0]).resize(self.image_resize_size) for img in data[f"{video_key}_future"]]
                     prev_image = None
                     if prev_neighbor is not None:
                         prev_frames = prev_neighbor["frames_by_key"].get(video_key)
                         if prev_frames is not None:
-                            prev_image = Image.fromarray(prev_frames[0]).resize((224, 224))
+                            prev_image = Image.fromarray(prev_frames[0]).resize(self.image_resize_size)
                     next_image = None
                     if next_neighbor is not None:
                         next_frames = next_neighbor["frames_by_key"].get(video_key)
                         if next_frames is not None:
-                            next_image = Image.fromarray(next_frames[0]).resize((224, 224))
+                            next_image = Image.fromarray(next_frames[0]).resize(self.image_resize_size)
                     if "wrist" not in video_key:
                         prim_images.append(image)
                         if f"{video_key}_future" in data:

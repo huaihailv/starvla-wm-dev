@@ -22,7 +22,7 @@ The main goals are:
 - Use one short-range head for intra-event future-frame prediction.
 - Use one shared long-range head for previous/next event-frame prediction.
 - Let GenEgoData and future LeRobot datasets provide previous/next event frames through `meta/info.json` atomic annotations.
-- Run the upgraded path in 15-node distributed training while excluding unstable `worker-7`.
+- Run the upgraded path in 16-node distributed training by default; `EXCLUDE_WORKERS` remains available for manual fault isolation.
 
 ## 2. Data And Atomic Event Sampling
 
@@ -118,11 +118,12 @@ The collator exposes stable positions through `qwen_fixed_positions`:
 }
 ```
 
-Current four-image Qwen3.5 layout:
+Current four-image Qwen3.5 layout at 256x256 input resolution:
 
 ```text
 4 images * (1 vision_start + 64 patch tokens + 1 vision_end) = 264 sequence slots
 4 images * 64 patch-query tokens = 256 learnable query tokens
+Processor probe: one 256x256 image gives image_grid_thw=[1,16,16] and 64 image_pad tokens.
 ```
 
 `image_block_max_tokens` fixes the observed-image block length. `instruction_max_tokens` fixes the instruction block length.
@@ -131,6 +132,7 @@ Current four-image Qwen3.5 layout:
 
 ```text
 starVLA/dataloader/lerobot_datasets.py
+starVLA/dataloader/gr00t_lerobot/datasets.py
 examples/WM/train_files/starvla_cotrain_nfp.yaml
 ```
 
@@ -215,6 +217,7 @@ Important fields:
 ```yaml
 datasets:
   vla_data:
+    default_image_resolution: [3, 256, 256]
     fixed_layout:
       enabled: true
       num_query_tokens: 256
@@ -239,12 +242,11 @@ examples/WM/train_files/run_wm_train_node16_two_query_job_dist.sh
 examples/WM/train_files/run_wm_train_qwen35_two_query_job_dist.sh
 ```
 
-Current 15-node launch pattern:
+Current 16-node launch pattern:
 
 ```bash
 cd /share/project/lhh/starVLA
 BASE_PREFIX=<job-prefix> \
-EXCLUDE_WORKERS=7 \
 NCCL_IB_DISABLE=0 \
 MASTER_PORT=23456 \
 VLM_DATASET_USE=all \
@@ -252,7 +254,7 @@ JOB_DIST_RUN_ID=<run_id> \
 bash examples/WM/train_files/run_wm_train_node16_two_query_job_dist.sh start
 ```
 
-The script launches master plus workers `0-6` and `8-14`, for 15 nodes and 120 GPUs.
+The script launches master plus workers `0-14` by default, for 16 nodes and 128 GPUs. Set `EXCLUDE_WORKERS` only when a worker must be isolated.
 
 ## 7. Verification Record
 
@@ -301,12 +303,12 @@ FIXED_SHAPE (4, 984)
 
 ### Real Distributed Training
 
-Observed on 2026-05-05:
+Last completed distributed verification on 2026-05-05 before restoring all workers:
 
 ```text
 run_id: job_dist_qwen35_two_query_short_long_20260505_192604
 nodes: master + worker-0..6 + worker-8..14
-worker-7: excluded
+worker-7: excluded in that verification run
 GPUs: 120
 NCCL_IB_DISABLE: 0
 VLM_DATASET_USE: all
@@ -316,6 +318,7 @@ model_times: about 1.3-2.4s/step
 data_times: about 0.011-0.023s
 GenEgoData atomic annotations: 500/500 episodes matched
 status: training is running normally
+Current 16-node configuration is pending the next user-approved launch.
 ```
 
 ## 8. File-by-module Summary
@@ -331,8 +334,9 @@ status: training is running normally
 
 ## 9. Practical Notes
 
-- Keep `num_query_tokens=256` for four 224x224 observed images because it corresponds to patch-query slots only.
-- Keep `image_block_max_tokens=264` because it includes `vision_start` and `vision_end` wrappers.
+- Current VLA training uses `default_image_resolution: [3, 256, 256]`; `gr00t_lerobot/datasets.py` resizes current, future, previous-event, and next-event frames from this config.
+- Keep `num_query_tokens=256` for four 256x256 observed images because the Qwen3.5 processor still emits 64 patch-query slots per image.
+- Keep `image_block_max_tokens=264` because it includes `vision_start` and `vision_end` wrappers for four images.
 - Increase both values coherently if the maximum observed-frame count changes.
 - Keep `allow_unsupervised_query_grad=false` unless intentionally allowing unsupervised prefix query tokens to be updated through later supervised query tokens.
 - Use `VLM_DATASET_USE=all` for the current VLM setup, or choose another key that actually exists in `qwen_data_config.py`.

@@ -15,7 +15,7 @@ if [ -z "${MASTER_ADDR:-}" ]; then
 fi
 
 if [ -z "${MASTER_PORT:-}" ]; then
-    export MASTER_PORT=12357
+    export MASTER_PORT=23456
     echo "使用默认MASTER_PORT: ${MASTER_PORT}"
 fi
 
@@ -95,9 +95,10 @@ data_mix=${VLA_DATA_MIX:-ego1}
 run_root_dir=./results/Checkpoints
 run_id=${JOB_DIST_RUN_ID:-job_dist_qwen35_two_query_short_long_manual}
 num_query_tokens=${TWO_QUERY_NUM_QUERY_TOKENS:-256}
+image_block_max_tokens=${TWO_QUERY_IMAGE_BLOCK_MAX_TOKENS:-264}
 allow_unsupervised_query_grad=${ALLOW_UNSUPERVISED_QUERY_GRAD:-false}
 vlm_enabled=${VLM_ENABLED:-true}
-vlm_dataset_use=${VLM_DATASET_USE:-sharegpt4v_coco}
+vlm_dataset_use=${VLM_DATASET_USE:-all}
 vlm_eval_dataset=${VLM_EVAL_DATASET:-${vlm_dataset_use}}
 vlm_model_max_length=${VLM_MODEL_MAX_LENGTH:-2048}
 vlm_video_max_frames=${VLM_VIDEO_MAX_FRAMES:-4}
@@ -128,6 +129,7 @@ echo "数据路径: ${libero_data_root}"
 echo "输出路径: ${output_dir}"
 echo "两组 query 配置:"
 echo "   - num_query_tokens: ${num_query_tokens}"
+echo "   - image_block_max_tokens: ${image_block_max_tokens}"
 echo "   - allow_unsupervised_query_grad: ${allow_unsupervised_query_grad}"
 echo "VLM 数据配置:"
 echo "   - enabled: ${vlm_enabled}"
@@ -179,7 +181,7 @@ accelerate launch \
   --datasets.vla_data.fixed_layout.num_query_tokens ${num_query_tokens} \
   --datasets.vla_data.fixed_layout.learnable_query_tokens true \
   --datasets.vla_data.fixed_layout.allow_unsupervised_query_grad ${allow_unsupervised_query_grad} \
-  --datasets.vla_data.fixed_layout.image_block_max_tokens 264 \
+  --datasets.vla_data.fixed_layout.image_block_max_tokens ${image_block_max_tokens} \
   --datasets.vla_data.fixed_layout.instruction_max_tokens 192 \
   --trainer.vla_data.video_backend torchvision_av \
   --trainer.freeze_modules "${freeze_module_list}" \

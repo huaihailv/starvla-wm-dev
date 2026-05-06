@@ -484,6 +484,13 @@ class VLAMTrainer(TrainerUtils):
                     "vlm_loss": vlm_loss.item() if vlm_loss is not None else 0.0,
                 }
             )
+            for k, v in output_dict.items():
+                if k == "action_loss":
+                    continue
+                if torch.is_tensor(v):
+                    log_dict[k] = v.detach().float().item() if v.numel() == 1 else v.detach().float().mean().item()
+                else:
+                    log_dict[k] = float(v)
         return log_dict
 
     def _finalize_training(self):
