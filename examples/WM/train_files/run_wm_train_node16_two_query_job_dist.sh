@@ -12,7 +12,7 @@ cd "$(dirname "$0")/../.." || exit 1
 SCRIPT_DIR=$(pwd)
 
 # ============================ job-dist settings ==============================
-base_prefix=${BASE_PREFIX:-job-52e23ed7-49b2-485d-a436-73a4fc52003f}
+base_prefix=${BASE_PREFIX:-job-181c5728-9c2f-4770-b188-0043e73fcab3}
 
 STAGE1_SCRIPT="/share/project/lhh/starVLA/examples/WM/train_files/run_wm_train_qwen35_two_query_job_dist.sh"
 

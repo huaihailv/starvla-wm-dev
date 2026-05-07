@@ -11,7 +11,7 @@ framework:
   name: QwenGR00T
   qwenvl:
     base_vlm: ./playground/Pretrained_models/Qwen2.5-VL-3B-Instruct-Action
-    attn_implementation: flash_attention_2
+    attn_implementation: sdpa
     vl_hidden_dim: 2048
   next_frame_predict_model:
     model_type: MLP
@@ -75,6 +75,7 @@ datasets:
     model_max_length: 4608
     model_type: qwen2.5vl
     per_device_batch_size: 4
+    num_workers: 16
 
   vla_data:
     dataset_py: lerobot_datasets
@@ -87,6 +88,7 @@ datasets:
     CoT_answer: bbox
     default_image_resolution: [3, 256, 256]
     per_device_batch_size: 16
+    num_workers: 16
     load_all_data_for_training: true
     obs: ["image_0"]
     video_backend: torchcodec

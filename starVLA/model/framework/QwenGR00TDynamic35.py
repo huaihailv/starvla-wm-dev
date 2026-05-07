@@ -179,16 +179,17 @@ class Qwen_GR00T(baseframework):
         start_key: str,
         end_key: str,
     ) -> torch.Tensor:
-        query_start = int(fixed_positions[start_key])
-        query_end = int(fixed_positions[end_key])
-        query_hidden = hidden_states[:, query_start:query_end + 1, :]
-        query_ids = qwen_inputs["input_ids"][:, query_start:query_end + 1]
-        query_attention = qwen_inputs["attention_mask"][:, query_start:query_end + 1].to(torch.bool)
-        query_patch_mask = (query_ids != VISION_START_TOKEN_ID) & (query_ids != VISION_END_TOKEN_ID) & query_attention
-
+        query_starts = self._positions_to_list(fixed_positions[start_key], hidden_states.shape[0])
+        query_ends = self._positions_to_list(fixed_positions[end_key], hidden_states.shape[0])
         selected = []
-        for batch_idx in range(query_hidden.shape[0]):
-            patch_hidden = query_hidden[batch_idx][query_patch_mask[batch_idx]]
+        for batch_idx in range(hidden_states.shape[0]):
+            query_start = query_starts[batch_idx]
+            query_end = query_ends[batch_idx]
+            query_hidden = hidden_states[batch_idx, query_start:query_end + 1, :]
+            query_ids = qwen_inputs["input_ids"][batch_idx, query_start:query_end + 1]
+            query_attention = qwen_inputs["attention_mask"][batch_idx, query_start:query_end + 1].to(torch.bool)
+            query_patch_mask = (query_ids != VISION_START_TOKEN_ID) & (query_ids != VISION_END_TOKEN_ID) & query_attention
+            patch_hidden = query_hidden[query_patch_mask]
             if patch_hidden.shape[0] != self.num_input_query_tokens:
                 raise ValueError(
                     f"Sample {batch_idx} has {patch_hidden.shape[0]} query patch tokens, "
@@ -196,6 +197,20 @@ class Qwen_GR00T(baseframework):
                 )
             selected.append(patch_hidden)
         return torch.stack(selected, dim=0)
+
+    @staticmethod
+    def _positions_to_list(positions, batch_size: int) -> List[int]:
+        if torch.is_tensor(positions):
+            if positions.dim() == 0:
+                return [int(positions.item())] * batch_size
+            if positions.numel() != batch_size:
+                raise ValueError(f"Expected {batch_size} positions, got {positions.numel()}.")
+            return [int(v) for v in positions.detach().cpu().view(-1).tolist()]
+        if isinstance(positions, (list, tuple)):
+            if len(positions) != batch_size:
+                raise ValueError(f"Expected {batch_size} positions, got {len(positions)}.")
+            return [int(v) for v in positions]
+        return [int(positions)] * batch_size
 
     def _slice_supervised_tail(
         self,
@@ -264,24 +279,11 @@ class Qwen_GR00T(baseframework):
             return qwen_inputs
 
         input_ids = qwen_inputs["input_ids"]
-        short_query_start = int(fixed_positions["short_query_start"])
-        short_query_end = int(fixed_positions["short_query_end"])
-        long_query_start = int(fixed_positions["long_query_start"])
-        long_query_end = int(fixed_positions["long_query_end"])
-        short_query_ids = input_ids[:, short_query_start:short_query_end + 1]
-        long_query_ids = input_ids[:, long_query_start:long_query_end + 1]
-        short_patch_mask = (short_query_ids != VISION_START_TOKEN_ID) & (short_query_ids != VISION_END_TOKEN_ID)
-        long_patch_mask = (long_query_ids != VISION_START_TOKEN_ID) & (long_query_ids != VISION_END_TOKEN_ID)
-        if not torch.all(short_patch_mask.sum(dim=1) == self.short_query_embeddings.shape[0]):
-            raise ValueError(
-                "Fixed-layout short query patch-token count does not match "
-                f"num_query_tokens={self.short_query_embeddings.shape[0]}."
-            )
-        if not torch.all(long_patch_mask.sum(dim=1) == self.long_query_embeddings.shape[0]):
-            raise ValueError(
-                "Fixed-layout long query patch-token count does not match "
-                f"num_query_tokens={self.long_query_embeddings.shape[0]}."
-            )
+        batch_size = input_ids.shape[0]
+        short_query_starts = self._positions_to_list(fixed_positions["short_query_start"], batch_size)
+        short_query_ends = self._positions_to_list(fixed_positions["short_query_end"], batch_size)
+        long_query_starts = self._positions_to_list(fixed_positions["long_query_start"], batch_size)
+        long_query_ends = self._positions_to_list(fixed_positions["long_query_end"], batch_size)
 
         input_embedding = self.qwen_vl_interface.model.get_input_embeddings()
         inputs_embeds = input_embedding(input_ids).clone()
@@ -299,10 +301,28 @@ class Qwen_GR00T(baseframework):
             device=inputs_embeds.device,
         )
         for batch_idx in range(inputs_embeds.shape[0]):
+            short_query_start = short_query_starts[batch_idx]
+            short_query_end = short_query_ends[batch_idx]
+            long_query_start = long_query_starts[batch_idx]
+            long_query_end = long_query_ends[batch_idx]
+            short_query_ids = input_ids[batch_idx, short_query_start:short_query_end + 1]
+            long_query_ids = input_ids[batch_idx, long_query_start:long_query_end + 1]
+            short_patch_mask = (short_query_ids != VISION_START_TOKEN_ID) & (short_query_ids != VISION_END_TOKEN_ID)
+            long_patch_mask = (long_query_ids != VISION_START_TOKEN_ID) & (long_query_ids != VISION_END_TOKEN_ID)
+            if short_patch_mask.sum().item() != self.short_query_embeddings.shape[0]:
+                raise ValueError(
+                    f"Sample {batch_idx} fixed-layout short query patch-token count does not match "
+                    f"num_query_tokens={self.short_query_embeddings.shape[0]}."
+                )
+            if long_patch_mask.sum().item() != self.long_query_embeddings.shape[0]:
+                raise ValueError(
+                    f"Sample {batch_idx} fixed-layout long query patch-token count does not match "
+                    f"num_query_tokens={self.long_query_embeddings.shape[0]}."
+                )
             short_slice = inputs_embeds[batch_idx, short_query_start:short_query_end + 1, :]
             long_slice = inputs_embeds[batch_idx, long_query_start:long_query_end + 1, :]
-            short_slice[short_patch_mask[batch_idx]] = short_query_embeds
-            long_slice[long_patch_mask[batch_idx]] = long_query_embeds
+            short_slice[short_patch_mask] = short_query_embeds
+            long_slice[long_patch_mask] = long_query_embeds
 
         prepared_inputs = {k: v for k, v in qwen_inputs.items() if k != "input_ids"}
         prepared_inputs["inputs_embeds"] = inputs_embeds
@@ -472,6 +492,7 @@ class Qwen_GR00T(baseframework):
             )
             actions_target_repeated = actions_target.repeat(repeated_diffusion_steps, 1, 1)
             last_hidden_repeated = last_hidden.repeat(repeated_diffusion_steps, 1, 1)
+            encoder_attention_mask_repeated = qwen_inputs["attention_mask"].repeat(repeated_diffusion_steps, 1)
             if nfp_feature.ndim == 4:
                 nfp_feature_repeated = nfp_feature.repeat(1, repeated_diffusion_steps, 1, 1)
             else:
@@ -484,7 +505,13 @@ class Qwen_GR00T(baseframework):
                 )
                 state_repeated = state.repeat(repeated_diffusion_steps, 1, 1)
             
-            action_loss = self.action_model(last_hidden_repeated, actions_target_repeated, nfp_feature_repeated, state_repeated)  # (B, chunk_len, action_dim)
+            action_loss = self.action_model(
+                last_hidden_repeated,
+                actions_target_repeated,
+                nfp_feature_repeated,
+                state_repeated,
+                encoder_attention_mask=encoder_attention_mask_repeated,
+            )  # (B, chunk_len, action_dim)
 
         loss_dict = {"raw_action_loss": action_loss}
         if getattr(self.config.framework, "use_action_policy_loss", True):
@@ -575,7 +602,12 @@ class Qwen_GR00T(baseframework):
         
         # Step 4: Action Expert Forward
         with torch.autocast("cuda", dtype=torch.float32):
-            pred_actions = self.action_model.predict_action(last_hidden, nfp_feature, state)  # (B, chunk_len, action_dim)
+            pred_actions = self.action_model.predict_action(
+                last_hidden,
+                nfp_feature,
+                state,
+                encoder_attention_mask=qwen_inputs["attention_mask"],
+            )  # (B, chunk_len, action_dim)
 
         normalized_actions = pred_actions.detach().cpu().numpy()
         return {"normalized_actions": normalized_actions}

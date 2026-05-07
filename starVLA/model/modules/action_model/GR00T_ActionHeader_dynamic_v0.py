@@ -473,6 +473,12 @@ class FlowmatchingActionHead(nn.Module):
     def prepare_input(self, batch: dict) -> BatchFeature:
         return BatchFeature(data=batch)
 
+    @staticmethod
+    def _to_additive_attention_mask(attention_mask: torch.Tensor, dtype: torch.dtype) -> torch.Tensor:
+        if attention_mask is None:
+            return None
+        mask = attention_mask.to(dtype=dtype)
+        return (1.0 - mask)[:, None, :] * torch.finfo(dtype).min
 
     def forward(self, vl_embs: torch.Tensor, actions: torch.Tensor, nfpm_embs: torch.Tensor, state: torch.Tensor = None, encoder_attention_mask=None):
         """
@@ -512,16 +518,20 @@ class FlowmatchingActionHead(nn.Module):
         if nfpm_embs.ndim == 3:
             repeat_times = self.model.config.num_layers // 4
             encoder_hidden_states = [vl_embs] * repeat_times + [nfpm_embs] * repeat_times
+            vl_attention_mask = self._to_additive_attention_mask(encoder_attention_mask, vl_embs.dtype)
+            encoder_attention_masks = [vl_attention_mask] * repeat_times + [None] * repeat_times
         else:
             future_steps = nfpm_embs.shape[0]
             vl_embs_repeat_times = self.model.config.num_layers // 2 - future_steps
             encoder_hidden_states = [vl_embs] * vl_embs_repeat_times + [nfpm_embs[i] for i in range(future_steps)]
+            vl_attention_mask = self._to_additive_attention_mask(encoder_attention_mask, vl_embs.dtype)
+            encoder_attention_masks = [vl_attention_mask] * vl_embs_repeat_times + [None] * future_steps
 
         # Join VLM features with state and action embedding along sequence dimension.
         model_output = self.model(
             hidden_states=sa_embs,
             encoder_hidden_states=encoder_hidden_states,
-            encoder_attention_mask=encoder_attention_mask,
+            encoder_attention_mask=encoder_attention_masks,
             timestep=t_discretized,
             return_all_hidden_states=False,  # NOTE (YL): not using flare now
         )
@@ -533,7 +543,7 @@ class FlowmatchingActionHead(nn.Module):
         return loss
 
     @torch.no_grad()
-    def predict_action(self, vl_embs: torch.Tensor, nfpm_embs: torch.Tensor, state: torch.Tensor = None) -> torch.Tensor:
+    def predict_action(self, vl_embs: torch.Tensor, nfpm_embs: torch.Tensor, state: torch.Tensor = None, encoder_attention_mask=None) -> torch.Tensor:
         # Set initial actions as the sampled noise.
         batch_size = vl_embs.shape[0]
         device = vl_embs.device
@@ -572,15 +582,20 @@ class FlowmatchingActionHead(nn.Module):
             if nfpm_embs.ndim == 3:
                 repeat_times = self.model.config.num_layers // 4
                 encoder_hidden_states = [vl_embs] * repeat_times + [nfpm_embs] * repeat_times
+                vl_attention_mask = self._to_additive_attention_mask(encoder_attention_mask, vl_embs.dtype)
+                encoder_attention_masks = [vl_attention_mask] * repeat_times + [None] * repeat_times
             else:
                 future_steps = nfpm_embs.shape[0]
                 vl_embs_repeat_times = self.model.config.num_layers // 2 - future_steps
                 encoder_hidden_states = [vl_embs] * vl_embs_repeat_times + [nfpm_embs[i] for i in range(future_steps)]
+                vl_attention_mask = self._to_additive_attention_mask(encoder_attention_mask, vl_embs.dtype)
+                encoder_attention_masks = [vl_attention_mask] * vl_embs_repeat_times + [None] * future_steps
 
             # Run model forward.
             model_output = self.model(
                 hidden_states=sa_embs,
                 encoder_hidden_states=encoder_hidden_states,
+                encoder_attention_mask=encoder_attention_masks,
                 timestep=timesteps_tensor,
             )
             pred = self.action_decoder(model_output)

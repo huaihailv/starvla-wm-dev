@@ -1038,6 +1038,84 @@ class RoboBrainDexDataConfig:
         return ComposedModalityTransform(transforms=transforms)
 
 
+###########################################################################################
+
+
+# Default modality.json for the agibot_world multi-image dataset. Written into
+# `<dataset>/meta/modality.json` on first init by the multi-image loader if the
+# file is not present.
+AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON = {
+    "state": {
+        "state": {
+            "start": 0,
+            "end": 8,
+            "original_key": "observation.state",
+        },
+    },
+    "action": {
+        "action": {
+            "start": 0,
+            "end": 7,
+            "original_key": "action",
+        },
+    },
+    "video": {
+        "image": {
+            "original_key": "observation.images.image",
+        },
+    },
+    "annotation": {
+        "human.action.task_description": {
+            "original_key": "task_index",
+        },
+    },
+}
+
+
+class AgibotWorldMultiImageDataConfig:
+    video_keys = ["video.image"]
+    state_keys = ["state.state"]
+    action_keys = ["action.action"]
+    language_keys = ["annotation.human.action.task_description"]
+    observation_indices = [0]
+    action_indices = list(range(8))
+
+    def modality_config(self):
+        return {
+            "video": ModalityConfig(
+                delta_indices=self.observation_indices,
+                modality_keys=self.video_keys,
+            ),
+            "state": ModalityConfig(
+                delta_indices=self.observation_indices,
+                modality_keys=self.state_keys,
+            ),
+            "action": ModalityConfig(
+                delta_indices=self.action_indices,
+                modality_keys=self.action_keys,
+            ),
+            "language": ModalityConfig(
+                delta_indices=self.observation_indices,
+                modality_keys=self.language_keys,
+            ),
+        }
+
+    def transform(self):
+        transforms = [
+            StateActionToTensor(apply_to=self.state_keys),
+            StateActionTransform(
+                apply_to=self.state_keys,
+                normalization_modes={key: "min_max" for key in self.state_keys},
+            ),
+            StateActionToTensor(apply_to=self.action_keys),
+            StateActionTransform(
+                apply_to=self.action_keys,
+                normalization_modes={key: "min_max" for key in self.action_keys},
+            ),
+        ]
+        return ComposedModalityTransform(transforms=transforms)
+
+
 ROBOT_TYPE_CONFIG_MAP = {
     "libero_franka": Libero4in1DataConfig(),
     "oxe_droid": OxeDroidDataConfig(),
@@ -1075,4 +1153,13 @@ ROBOT_TYPE_CONFIG_MAP = {
     "ego_data_robobrain_dex": EgoDataConfig(),
     "robobrain-dex": RoboBrainDexDataConfig(),
     "custom_robot_config": SingleFrankaRobotiqDeltaEefDataConfig(),
+    "agibot_world": AgibotWorldMultiImageDataConfig(),
+}
+
+
+# Registry of default modality.json blobs keyed by data_name. The multi-image
+# loader writes these into `<data_root>/<data_name>/meta/modality.json` if the
+# file does not already exist.
+DEFAULT_MODALITY_DICTS = {
+    "agibot_world": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
 }

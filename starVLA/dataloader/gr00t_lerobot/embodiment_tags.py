@@ -160,4 +160,5 @@ ROBOT_TYPE_TO_EMBODIMENT_TAG = {
     "egodex_1fps_refreshed": EmbodimentTag.EGO_EGODEX_1FPS_REFRESHED,
     "ego_data_robobrain_dex": EmbodimentTag.EGO_ROBOBRAIN_DEX,
     "robobrain-dex": EmbodimentTag.EGO_ROBOBRAIN_DEX_ALT,
+    "agibot_world": EmbodimentTag.AGIBOT_GENIE1,
 }

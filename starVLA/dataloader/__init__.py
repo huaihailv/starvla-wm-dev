@@ -59,15 +59,17 @@ def build_dataloader(cfg, dataset_py="lerobot_datasets_oxe"): # TODO now here on
         else:
             lerobot_datasets.NEXT_EVENT_PROMPT = None
         lerobot_datasets.FIXED_LAYOUT_CONFIG = cfg.datasets.vla_data.get("fixed_layout", {})
+        vla_num_workers = int(cfg.datasets.vla_data.get("num_workers", 16))
+        vla_persistent_workers = vla_num_workers > 0
         
         if cfg.datasets.vla_data.process_data_before_model:
             vla_train_dataloader = DataLoader(
                 vla_dataset,
                 batch_size=cfg.datasets.vla_data.per_device_batch_size,
                 collate_fn=partial(lerobot_datasets.collate_fn, text_first=cfg.datasets.vla_data.text_first),
-                num_workers=16,
+                num_workers=vla_num_workers,
                 pin_memory=True,
-                persistent_workers=True,
+                persistent_workers=vla_persistent_workers,
                 worker_init_fn=lerobot_datasets.worker_init_fn,
                 shuffle=True
             )
@@ -76,12 +78,60 @@ def build_dataloader(cfg, dataset_py="lerobot_datasets_oxe"): # TODO now here on
                 vla_dataset,
                 batch_size=cfg.datasets.vla_data.per_device_batch_size,
                 collate_fn=lerobot_datasets.identify_collate_fn,
-                num_workers=16,
+                num_workers=vla_num_workers,
                 pin_memory=True,
-                persistent_workers=True,
+                persistent_workers=vla_persistent_workers,
             )
         if dist.get_rank() == 0: 
             
+            output_dir = Path(cfg.output_dir)
+            vla_dataset.save_dataset_statistics(output_dir / "dataset_statistics.json")
+        return vla_train_dataloader
+    elif dataset_py == "lerobot_dataset_multiimage":
+        from starVLA.dataloader import lerobot_dataset_multiimage
+        from starVLA.dataloader import lerobot_datasets  # shared module-level prompt globals
+
+        vla_dataset_cfg = cfg.datasets.vla_data
+
+        vla_dataset = lerobot_dataset_multiimage.get_vla_dataset_multiimage(
+            data_cfg=vla_dataset_cfg
+        )
+
+        # The collate_fn is shared with lerobot_datasets and reads its module-level
+        # globals for processor / prompts / fixed_layout config.
+        lerobot_datasets.MODEL_ID = cfg.framework.qwenvl.base_vlm
+        lerobot_datasets.COT_PROMPT = cfg.datasets.vla_data.get("CoT_prompt", None)
+        lerobot_datasets.PREV_EVENT_PROMPT = cfg.datasets.vla_data.get("prev_event_prompt", None)
+        lerobot_datasets.NEXT_EVENT_PROMPT = cfg.datasets.vla_data.get("next_event_prompt", None)
+        lerobot_datasets.FIXED_LAYOUT_CONFIG = cfg.datasets.vla_data.get("fixed_layout", {})
+
+        vla_num_workers = int(cfg.datasets.vla_data.get("num_workers", 16))
+        vla_persistent_workers = vla_num_workers > 0
+
+        if cfg.datasets.vla_data.process_data_before_model:
+            vla_train_dataloader = DataLoader(
+                vla_dataset,
+                batch_size=cfg.datasets.vla_data.per_device_batch_size,
+                collate_fn=partial(
+                    lerobot_dataset_multiimage.collate_fn,
+                    text_first=cfg.datasets.vla_data.text_first,
+                ),
+                num_workers=vla_num_workers,
+                pin_memory=True,
+                persistent_workers=vla_persistent_workers,
+                worker_init_fn=lerobot_dataset_multiimage.worker_init_fn,
+                shuffle=True,
+            )
+        else:
+            vla_train_dataloader = DataLoader(
+                vla_dataset,
+                batch_size=cfg.datasets.vla_data.per_device_batch_size,
+                collate_fn=lerobot_dataset_multiimage.identify_collate_fn,
+                num_workers=vla_num_workers,
+                pin_memory=True,
+                persistent_workers=vla_persistent_workers,
+            )
+        if dist.get_rank() == 0:
             output_dir = Path(cfg.output_dir)
             vla_dataset.save_dataset_statistics(output_dir / "dataset_statistics.json")
         return vla_train_dataloader

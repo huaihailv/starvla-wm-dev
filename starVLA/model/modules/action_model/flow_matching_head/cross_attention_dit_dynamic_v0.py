@@ -295,11 +295,16 @@ class DiT(ModelMixin, ConfigMixin):
                     temb=temb,
                 )
             else:
+                block_encoder_attention_mask = (
+                    encoder_attention_mask[idx // 2]
+                    if isinstance(encoder_attention_mask, (list, tuple))
+                    else encoder_attention_mask
+                )
                 hidden_states = block(
                     hidden_states,
                     attention_mask=None,
                     encoder_hidden_states=encoder_hidden_states[idx // 2],
-                    encoder_attention_mask=encoder_attention_mask,
+                    encoder_attention_mask=block_encoder_attention_mask,
                     temb=temb,
                 )
 

@@ -233,7 +233,6 @@ def collate_fn(examples, text_first: bool = False):
             return torch.cat(wrapped_ids), torch.cat(wrapped_mm), torch.cat(patch_mask)
 
         per_sample = []
-        image_block_lengths = []
         replacements_iter = (
             extra_replacements_per_sample
             if extra_replacements_per_sample is not None
@@ -245,101 +244,96 @@ def collate_fn(examples, text_first: bool = False):
             )
             image_ids, image_mm, instruction_ids, instruction_mm = extract_fixed_layout_parts(single_inputs)
             per_sample.append((single_inputs, image_ids, image_mm, instruction_ids, instruction_mm))
-            image_block_lengths.append(int(image_ids.numel()))
 
-        configured_image_max = cfg.get("image_block_max_tokens", None)
-        image_block_max_tokens = (
-            int(configured_image_max)
-            if configured_image_max not in [None, "null"]
-            else max(image_block_lengths)
-        )
-
-        input_ids, attention_masks, mm_token_type_ids = [], [], []
+        input_ids, mm_token_type_ids = [], []
+        image_lengths, query_block_lengths, instruction_lengths = [], [], []
         all_pixel_values, all_image_grid_thw = [], []
         for single_inputs, image_ids, image_mm, instruction_ids, instruction_mm in per_sample:
-            if image_ids.numel() > image_block_max_tokens:
-                raise ValueError(
-                    f"Image block has {image_ids.numel()} tokens, larger than image_block_max_tokens={image_block_max_tokens}."
-                )
             if instruction_ids.numel() > instruction_max_tokens:
                 instruction_ids = instruction_ids[-instruction_max_tokens:]
                 instruction_mm = instruction_mm[-instruction_max_tokens:]
 
-            image_pad_len = image_block_max_tokens - image_ids.numel()
-            instruction_pad_len = instruction_max_tokens - instruction_ids.numel()
-
-            image_pad_ids = torch.full((image_pad_len,), pad_token_id, dtype=torch.long)
-            image_pad_mm = torch.zeros((image_pad_len,), dtype=torch.long)
-            image_pad_attention = torch.zeros((image_pad_len,), dtype=torch.long)
-
             short_query_ids, short_query_mm, short_query_patch_mask = build_query_wrapped_like_image(image_ids, image_mm)
-            short_query_attention = torch.ones_like(short_query_ids, dtype=torch.long)
             long_query_ids, long_query_mm, long_query_patch_mask = build_query_wrapped_like_image(image_ids, image_mm)
-            long_query_attention = torch.ones_like(long_query_ids, dtype=torch.long)
-
-            instruction_pad_ids = torch.full((instruction_pad_len,), pad_token_id, dtype=torch.long)
-            instruction_pad_mm = torch.zeros((instruction_pad_len,), dtype=torch.long)
-            instruction_pad_attention = torch.zeros((instruction_pad_len,), dtype=torch.long)
 
             sample_input_ids = torch.cat([
-                image_pad_ids,
                 image_ids,
                 short_query_ids,
-                instruction_pad_ids,
                 instruction_ids,
                 long_query_ids,
             ])
             sample_mm = torch.cat([
-                image_pad_mm,
                 image_mm,
                 short_query_mm,
-                instruction_pad_mm,
                 instruction_mm,
                 long_query_mm,
             ])
-            sample_attention = torch.cat([
-                image_pad_attention,
-                torch.ones_like(image_ids, dtype=torch.long),
-                short_query_attention,
-                instruction_pad_attention,
-                torch.ones_like(instruction_ids, dtype=torch.long),
-                long_query_attention,
-            ])
 
             input_ids.append(sample_input_ids)
-            attention_masks.append(sample_attention)
             mm_token_type_ids.append(sample_mm)
+            image_lengths.append(int(image_ids.numel()))
+            query_block_lengths.append(int(short_query_ids.numel()))
+            instruction_lengths.append(int(instruction_ids.numel()))
 
             if "pixel_values" in single_inputs:
                 all_pixel_values.append(single_inputs["pixel_values"])
             if "image_grid_thw" in single_inputs:
                 all_image_grid_thw.append(single_inputs["image_grid_thw"])
 
-        query_block_max_tokens = image_block_max_tokens
-        short_query_start = image_block_max_tokens
-        short_query_end = short_query_start + query_block_max_tokens - 1
-        instruction_start = short_query_end + 1
-        instruction_end = instruction_start + instruction_max_tokens - 1
-        long_query_start = instruction_end + 1
-        long_query_end = long_query_start + query_block_max_tokens - 1
+        batch_seq_len = max(int(ids.numel()) for ids in input_ids)
+        padded_input_ids, attention_masks, padded_mm_token_type_ids = [], [], []
+        image_ends = []
+        short_query_starts, short_query_ends = [], []
+        instruction_starts, instruction_ends = [], []
+        long_query_starts, long_query_ends = [], []
+        for ids, mm, image_len, query_block_len, instruction_len in zip(
+            input_ids, mm_token_type_ids, image_lengths, query_block_lengths, instruction_lengths
+        ):
+            left_pad_len = batch_seq_len - ids.numel()
+            left_pad_ids = torch.full((left_pad_len,), pad_token_id, dtype=torch.long)
+            left_pad_mm = torch.zeros((left_pad_len,), dtype=torch.long)
+            padded_input_ids.append(torch.cat([left_pad_ids, ids]))
+            padded_mm_token_type_ids.append(torch.cat([left_pad_mm, mm]))
+            attention_masks.append(torch.cat([
+                torch.zeros((left_pad_len,), dtype=torch.long),
+                torch.ones_like(ids, dtype=torch.long),
+            ]))
+
+            image_end = left_pad_len + image_len - 1
+            short_query_start = left_pad_len + image_len
+            short_query_end = short_query_start + query_block_len - 1
+            instruction_start = short_query_end + 1
+            instruction_end = instruction_start + instruction_len - 1
+            long_query_start = batch_seq_len - query_block_len
+            long_query_end = batch_seq_len - 1
+
+            image_ends.append(image_end)
+            short_query_starts.append(short_query_start)
+            short_query_ends.append(short_query_end)
+            instruction_starts.append(instruction_start)
+            instruction_ends.append(instruction_end)
+            long_query_starts.append(long_query_start)
+            long_query_ends.append(long_query_end)
+
+        query_block_max_tokens = max(query_block_lengths)
         fixed_positions = {
-            "image_end": image_block_max_tokens - 1,
-            "query_start": short_query_start,
-            "query_end": short_query_end,
-            "short_query_start": short_query_start,
-            "short_query_end": short_query_end,
-            "instruction_start": instruction_start,
-            "instruction_end": instruction_end,
-            "long_query_start": long_query_start,
-            "long_query_end": long_query_end,
+            "image_end": torch.tensor(image_ends, dtype=torch.long),
+            "query_start": torch.tensor(short_query_starts, dtype=torch.long),
+            "query_end": torch.tensor(short_query_ends, dtype=torch.long),
+            "short_query_start": torch.tensor(short_query_starts, dtype=torch.long),
+            "short_query_end": torch.tensor(short_query_ends, dtype=torch.long),
+            "instruction_start": torch.tensor(instruction_starts, dtype=torch.long),
+            "instruction_end": torch.tensor(instruction_ends, dtype=torch.long),
+            "long_query_start": torch.tensor(long_query_starts, dtype=torch.long),
+            "long_query_end": torch.tensor(long_query_ends, dtype=torch.long),
             "query_patch_tokens": num_query_tokens,
             "query_block_tokens": query_block_max_tokens,
         }
 
         batch_input = {
-            "input_ids": torch.stack(input_ids, dim=0),
+            "input_ids": torch.stack(padded_input_ids, dim=0),
             "attention_mask": torch.stack(attention_masks, dim=0),
-            "mm_token_type_ids": torch.stack(mm_token_type_ids, dim=0),
+            "mm_token_type_ids": torch.stack(padded_mm_token_type_ids, dim=0),
         }
         if all_pixel_values:
             batch_input["pixel_values"] = torch.cat(all_pixel_values, dim=0)
