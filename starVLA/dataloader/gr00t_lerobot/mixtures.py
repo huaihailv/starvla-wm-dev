@@ -220,4 +220,23 @@ DATASET_NAMED_MIXTURES = {
     "agibot_world_multiimage": [
         ("agibot_world", 1.0, "agibot_world"),
     ],
+
+    # Multi-image counterpart of `ego1`. All entries live under
+    # /share/project/hotel/lerobot_multiimage_data_1fps/event/ and share the
+    # agibot_world schema (state=8, action=7, single observation.images.image
+    # stream, subtask_index / atomic_index event columns) — see ROBOT_TYPE_CONFIG_MAP
+    # in data_config.py where each data_name maps to AgibotWorldMultiImageDataConfig().
+    # 9 entries cover everything currently usable on disk. Skipped:
+    #   - something_something_v2: only `videos/` exists, no `data/` or `meta/`
+    "ego1_multiimage": [
+        ("agibot_world", 1.0, "agibot_world"),
+        ("Gen-EgoData", 1.0, "gen_egodata"),
+        ("ego4d1", 1.0, "ego4d1"),
+        ("egocentric10k", 1.0, "egocentric10k"),
+        ("egodex", 1.0, "egodex_multiimage"),
+        ("em_interaction", 1.0, "em_interaction"),
+        ("epic_kitchens", 1.0, "epic_kitchens"),
+        ("kinetics", 1.0, "kinetics"),
+        ("hoi4d", 1.0, "hoi4d"),
+    ],
 }

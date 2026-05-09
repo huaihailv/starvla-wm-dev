@@ -20,6 +20,7 @@ PROCESSOR = None
 COT_PROMPT = None
 PREV_EVENT_PROMPT = None
 NEXT_EVENT_PROMPT = None
+HALF_EVENT_PROMPT = None
 FIXED_LAYOUT_CONFIG = None
 MODEL_ID = None
 
@@ -50,7 +51,7 @@ def identify_collate_fn(examples):
     return examples
 
 def collate_fn(examples, text_first: bool = False):
-    global PROCESSOR, COT_PROMPT, PREV_EVENT_PROMPT, NEXT_EVENT_PROMPT, FIXED_LAYOUT_CONFIG
+    global PROCESSOR, COT_PROMPT, PREV_EVENT_PROMPT, NEXT_EVENT_PROMPT, HALF_EVENT_PROMPT, FIXED_LAYOUT_CONFIG
 
     batch_images = [e["image"] for e in examples]
     batch_future_images = [e["all_future_images"] for e in examples]
@@ -63,6 +64,10 @@ def collate_fn(examples, text_first: bool = False):
     rnd_next_lang = [e.get("rnd_next_lang", "") for e in examples]
     has_rnd_prev = [e.get("has_rnd_prev", False) for e in examples]
     has_rnd_next = [e.get("has_rnd_next", False) for e in examples]
+    long_event_supervisions = [e.get("long_event_supervisions", []) for e in examples]
+    half_event_images = [e.get("half_event_images", []) for e in examples]
+    half_event_direction = [e.get("half_event_direction", "") for e in examples]
+    has_half_event = [e.get("has_half_event", False) for e in examples]
 
     def get_fixed_layout_cfg():
         cfg = _get_fixed_layout_cfg()
@@ -343,36 +348,127 @@ def collate_fn(examples, text_first: bool = False):
 
     qwen_inputs, qwen_fixed_positions = build_fixed_layout_inputs(batch_images, instructions)
     qwen_future_inputs = build_inputs(batch_future_images, instructions)
-    prev_target_images = [
-        e["rnd_prev_images"] if e.get("has_rnd_prev", False) and len(e.get("rnd_prev_images", [])) > 0 else e["image"]
-        for e in examples
-    ]
-    next_target_images = [
-        e["rnd_next_images"] if e.get("has_rnd_next", False) and len(e.get("rnd_next_images", [])) > 0 else e["image"]
-        for e in examples
-    ]
-    prev_event_langs = [
-        rnd_prev_lang[i] if has_rnd_prev[i] and rnd_prev_lang[i] else instructions[i]
-        for i in range(len(examples))
-    ]
-    next_event_langs = [
-        rnd_next_lang[i] if has_rnd_next[i] and rnd_next_lang[i] else instructions[i]
-        for i in range(len(examples))
-    ]
-    qwen_prev_inputs, qwen_prev_fixed_positions = build_fixed_layout_inputs(
-        batch_images,
-        instructions,
-        prompt_template=PREV_EVENT_PROMPT,
-        extra_replacements_per_sample=[{"prev_instruction": s} for s in prev_event_langs],
-    )
-    qwen_next_inputs, qwen_next_fixed_positions = build_fixed_layout_inputs(
-        batch_images,
-        instructions,
-        prompt_template=NEXT_EVENT_PROMPT,
-        extra_replacements_per_sample=[{"next_instruction": s} for s in next_event_langs],
-    )
-    qwen_prev_target_inputs = build_inputs(prev_target_images, instructions)
-    qwen_next_target_inputs = build_inputs(next_target_images, instructions)
+
+    qwen_prev_inputs = qwen_prev_fixed_positions = None
+    qwen_next_inputs = qwen_next_fixed_positions = None
+    qwen_prev_target_inputs = qwen_next_target_inputs = None
+    qwen_long_event_groups = []
+
+    has_joint_event_fields = any(len(groups) > 0 for groups in long_event_supervisions)
+    if has_joint_event_fields:
+        event_modes = []
+        for groups in long_event_supervisions:
+            for group in groups:
+                mode = group.get("mode", "event")
+                if mode not in event_modes:
+                    event_modes.append(mode)
+
+        for mode in event_modes:
+            per_sample_groups = []
+            for groups in long_event_supervisions:
+                matched = next((g for g in groups if g.get("mode", "event") == mode), None)
+                per_sample_groups.append(matched)
+
+            prev_target_images = [
+                group["prev_images"] if group and group.get("has_prev", False) else examples[i]["image"]
+                for i, group in enumerate(per_sample_groups)
+            ]
+            next_target_images = [
+                group["next_images"] if group and group.get("has_next", False) else examples[i]["image"]
+                for i, group in enumerate(per_sample_groups)
+            ]
+            prev_event_langs = [
+                group.get("prev_lang", "") if group and group.get("has_prev", False) else instructions[i]
+                for i, group in enumerate(per_sample_groups)
+            ]
+            next_event_langs = [
+                group.get("next_lang", "") if group and group.get("has_next", False) else instructions[i]
+                for i, group in enumerate(per_sample_groups)
+            ]
+            has_prev = [bool(group and group.get("has_prev", False)) for group in per_sample_groups]
+            has_next = [bool(group and group.get("has_next", False)) for group in per_sample_groups]
+            event_type = mode.replace("_", " ")
+            qwen_group_prev_inputs, qwen_group_prev_positions = build_fixed_layout_inputs(
+                batch_images,
+                instructions,
+                prompt_template=PREV_EVENT_PROMPT,
+                extra_replacements_per_sample=[
+                    {"prev_instruction": s, "event_type": event_type, "event_mode": mode}
+                    for s in prev_event_langs
+                ],
+            )
+            qwen_group_next_inputs, qwen_group_next_positions = build_fixed_layout_inputs(
+                batch_images,
+                instructions,
+                prompt_template=NEXT_EVENT_PROMPT,
+                extra_replacements_per_sample=[
+                    {"next_instruction": s, "event_type": event_type, "event_mode": mode}
+                    for s in next_event_langs
+                ],
+            )
+            qwen_long_event_groups.append({
+                "mode": mode,
+                "qwen_prev_inputs": qwen_group_prev_inputs,
+                "qwen_prev_fixed_positions": qwen_group_prev_positions,
+                "qwen_next_inputs": qwen_group_next_inputs,
+                "qwen_next_fixed_positions": qwen_group_next_positions,
+                "qwen_prev_target_inputs": build_inputs(prev_target_images, instructions),
+                "qwen_next_target_inputs": build_inputs(next_target_images, instructions),
+                "has_rnd_prev": has_prev,
+                "has_rnd_next": has_next,
+            })
+    else:
+        prev_target_images = [
+            e["rnd_prev_images"] if e.get("has_rnd_prev", False) and len(e.get("rnd_prev_images", [])) > 0 else e["image"]
+            for e in examples
+        ]
+        next_target_images = [
+            e["rnd_next_images"] if e.get("has_rnd_next", False) and len(e.get("rnd_next_images", [])) > 0 else e["image"]
+            for e in examples
+        ]
+        prev_event_langs = [
+            rnd_prev_lang[i] if has_rnd_prev[i] and rnd_prev_lang[i] else instructions[i]
+            for i in range(len(examples))
+        ]
+        next_event_langs = [
+            rnd_next_lang[i] if has_rnd_next[i] and rnd_next_lang[i] else instructions[i]
+            for i in range(len(examples))
+        ]
+        qwen_prev_inputs, qwen_prev_fixed_positions = build_fixed_layout_inputs(
+            batch_images,
+            instructions,
+            prompt_template=PREV_EVENT_PROMPT,
+            extra_replacements_per_sample=[{"prev_instruction": s, "event_type": "event", "event_mode": "event"} for s in prev_event_langs],
+        )
+        qwen_next_inputs, qwen_next_fixed_positions = build_fixed_layout_inputs(
+            batch_images,
+            instructions,
+            prompt_template=NEXT_EVENT_PROMPT,
+            extra_replacements_per_sample=[{"next_instruction": s, "event_type": "event", "event_mode": "event"} for s in next_event_langs],
+        )
+        qwen_prev_target_inputs = build_inputs(prev_target_images, instructions)
+        qwen_next_target_inputs = build_inputs(next_target_images, instructions)
+
+    qwen_half_event_inputs = qwen_half_event_fixed_positions = qwen_half_event_target_inputs = None
+    if any(has_half_event):
+        half_prompt = HALF_EVENT_PROMPT or (
+            "The current task is: {instruction}. Given the current observation, "
+            "predict what the observation should look like in the {half_direction} half of this episode."
+        )
+        half_target_images = [
+            half_event_images[i] if has_half_event[i] and len(half_event_images[i]) > 0 else examples[i]["image"]
+            for i in range(len(examples))
+        ]
+        qwen_half_event_inputs, qwen_half_event_fixed_positions = build_fixed_layout_inputs(
+            batch_images,
+            instructions,
+            prompt_template=half_prompt,
+            extra_replacements_per_sample=[
+                {"half_direction": half_event_direction[i] or "opposite"}
+                for i in range(len(examples))
+            ],
+        )
+        qwen_half_event_target_inputs = build_inputs(half_target_images, instructions)
 
     return {
         "qwen_inputs": qwen_inputs,
@@ -384,6 +480,11 @@ def collate_fn(examples, text_first: bool = False):
         "qwen_next_fixed_positions": qwen_next_fixed_positions,
         "qwen_prev_target_inputs": qwen_prev_target_inputs,
         "qwen_next_target_inputs": qwen_next_target_inputs,
+        "qwen_long_event_groups": qwen_long_event_groups,
+        "qwen_half_event_inputs": qwen_half_event_inputs,
+        "qwen_half_event_fixed_positions": qwen_half_event_fixed_positions,
+        "qwen_half_event_target_inputs": qwen_half_event_target_inputs,
+        "has_half_event": has_half_event,
         "actions": actions,
         "state": state,
         "instructions": instructions,

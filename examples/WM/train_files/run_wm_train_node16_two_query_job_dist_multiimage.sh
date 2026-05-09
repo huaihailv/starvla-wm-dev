@@ -13,7 +13,7 @@ cd "$(dirname "$0")/../.." || exit 1
 SCRIPT_DIR=$(pwd)
 
 # ============================ job-dist settings ==============================
-base_prefix=${BASE_PREFIX:-job-181c5728-9c2f-4770-b188-0043e73fcab3}
+base_prefix=${BASE_PREFIX:-job-ae7de669-f9ea-447f-b200-1516ab193305}
 
 STAGE1_SCRIPT="/share/project/lhh/starVLA/examples/WM/train_files/run_wm_train_qwen35_two_query_job_dist_multiimage.sh"
 
@@ -26,12 +26,12 @@ ALLOW_UNSUPERVISED_QUERY_GRAD=${ALLOW_UNSUPERVISED_QUERY_GRAD:-false}
 VLM_ENABLED=${VLM_ENABLED:-true}
 VLM_DATASET_USE=${VLM_DATASET_USE:-all}
 VLM_EVAL_DATASET=${VLM_EVAL_DATASET:-${VLM_DATASET_USE}}
-VLM_MODEL_MAX_LENGTH=${VLM_MODEL_MAX_LENGTH:-2048}
+VLM_MODEL_MAX_LENGTH=${VLM_MODEL_MAX_LENGTH:-4608}
 VLM_VIDEO_MAX_FRAMES=${VLM_VIDEO_MAX_FRAMES:-4}
 MAX_TRAIN_STEPS=${MAX_TRAIN_STEPS:-148756}
 LOGGING_FREQUENCY=${LOGGING_FREQUENCY:-100}
 # Default to the multi-image agibot mixture; can be overridden per-launch.
-VLA_DATA_MIX=${VLA_DATA_MIX:-agibot_world_multiimage}
+VLA_DATA_MIX=${VLA_DATA_MIX:-ego1_multiimage}
 MULTIIMAGE_DATA_ROOT=${MULTIIMAGE_DATA_ROOT:-/share/project/hotel/lerobot_multiimage_data_1fps/event}
 NCCL_IB_DISABLE=${NCCL_IB_DISABLE:-0}
 NCCL_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME:-eth0}

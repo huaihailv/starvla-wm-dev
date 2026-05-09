@@ -90,6 +90,17 @@ class EmbodimentTag(Enum):
     EGO_ROBOBRAIN_DEX = "ego_robobrain_dex"
     EGO_ROBOBRAIN_DEX_ALT = "ego_robobrain_dex_alt"
 
+    # Multi-image ego variants (per-frame JPEG layout under
+    # /share/project/hotel/lerobot_multiimage_data_1fps/event/). All share the
+    # agibot_world schema (state=8, action=7, single image stream) and reuse
+    # the EGO_GEN action-expert projector slot.
+    EGO_4D1_MULTIIMAGE = "ego_4d1_multiimage"
+    EGOCENTRIC10K_MULTIIMAGE = "egocentric10k_multiimage"
+    EM_INTERACTION_MULTIIMAGE = "em_interaction_multiimage"
+    EPIC_KITCHENS_MULTIIMAGE = "epic_kitchens_multiimage"
+    KINETICS_MULTIIMAGE = "kinetics_multiimage"
+    HOI4D_MULTIIMAGE = "hoi4d_multiimage"
+
 # Embodiment tag string: to projector index in the Action Expert Module
 EMBODIMENT_TAG_MAPPING = {
     EmbodimentTag.NEW_EMBODIMENT.value: 31,
@@ -124,6 +135,14 @@ EMBODIMENT_TAG_MAPPING = {
     EmbodimentTag.EGO_EGODEX_1FPS_REFRESHED.value: 29,
     EmbodimentTag.EGO_ROBOBRAIN_DEX.value: 29,
     EmbodimentTag.EGO_ROBOBRAIN_DEX_ALT.value: 29,
+    # Multi-image ego variants share the EGO_GEN projector slot (28) since
+    # they have identical 8-dim state / 7-dim action placeholders.
+    EmbodimentTag.EGO_4D1_MULTIIMAGE.value: 28,
+    EmbodimentTag.EGOCENTRIC10K_MULTIIMAGE.value: 28,
+    EmbodimentTag.EM_INTERACTION_MULTIIMAGE.value: 28,
+    EmbodimentTag.EPIC_KITCHENS_MULTIIMAGE.value: 28,
+    EmbodimentTag.KINETICS_MULTIIMAGE.value: 28,
+    EmbodimentTag.HOI4D_MULTIIMAGE.value: 28,
 }
 
 # Robot type to embodiment tag mapping
@@ -161,4 +180,17 @@ ROBOT_TYPE_TO_EMBODIMENT_TAG = {
     "ego_data_robobrain_dex": EmbodimentTag.EGO_ROBOBRAIN_DEX,
     "robobrain-dex": EmbodimentTag.EGO_ROBOBRAIN_DEX_ALT,
     "agibot_world": EmbodimentTag.AGIBOT_GENIE1,
+    # Multi-image ego datasets at /share/project/hotel/lerobot_multiimage_data_1fps/event.
+    # Schema (state=8, action=7, single image, subtask/atomic indices) is identical
+    # to agibot_world, so they all share AgibotWorldMultiImageDataConfig in
+    # data_config.py. Tags below either reuse existing video-side tags (when the
+    # source data overlaps with ego1) or use new multi-image-suffixed tags.
+    "gen_egodata": EmbodimentTag.EGO_GEN,
+    "egodex_multiimage": EmbodimentTag.EGO_EGODEX_1FPS_REFRESHED,
+    "ego4d1": EmbodimentTag.EGO_4D1_MULTIIMAGE,
+    "egocentric10k": EmbodimentTag.EGOCENTRIC10K_MULTIIMAGE,
+    "em_interaction": EmbodimentTag.EM_INTERACTION_MULTIIMAGE,
+    "epic_kitchens": EmbodimentTag.EPIC_KITCHENS_MULTIIMAGE,
+    "kinetics": EmbodimentTag.KINETICS_MULTIIMAGE,
+    "hoi4d": EmbodimentTag.HOI4D_MULTIIMAGE,
 }

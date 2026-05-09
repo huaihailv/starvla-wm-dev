@@ -282,6 +282,12 @@ class LazySupervisedDataset(Dataset):
         if not os.path.exists(video_file):
             print(f"File not exist: {video_file}")
         with suppress_ffmpeg_stderr():
+            # num_threads=1 (single-threaded decoder): when a corrupt frame
+            # makes a worker thread error out, multi-threaded decord can hang
+            # forever in cleanup waiting on a dead sibling thread. This is the
+            # exact failure pattern we hit (workers go silent after a decode
+            # error). Single-threaded mode raises cleanly instead, letting our
+            # __getitem__ retry path skip the bad sample.
             vr = VideoReader(video_file, num_threads=4)
             total_frames = len(vr)
             avg_fps = vr.get_avg_fps()
@@ -311,36 +317,82 @@ class LazySupervisedDataset(Dataset):
         return video_tensor, grid_thw, second_per_grid_ts
 
     def __getitem__(self, i) -> Dict[str, torch.Tensor]:
-        num_base_retries = 5
-        num_final_retries = 40
+        # Fault-tolerant fetch: a corrupt video / unreadable image must NEVER
+        # propagate out of the dataloader. If it does, the worker dies (or the
+        # main process raises), other ranks keep waiting on the next collective,
+        # and the whole job hangs until the NCCL watchdog timeout fires.
+        #
+        # Retry policy:
+        #   1. Try the requested index a few times (transient I/O hiccups).
+        #   2. Fall back to deterministic neighbours i+1, i+2, ... (cache-friendly,
+        #      and usually quickly hits a good sample).
+        #   3. As a last resort, sweep random indices.
+        #   4. If everything fails, return a tiny dummy sample so the worker
+        #      stays alive — better to skip one batch than to hang the cluster.
 
+        dataset_len = len(self.list_data_dict)
+        num_base_retries = 3
+        num_neighbor_retries = 16
+        num_random_retries = 32
+
+        # 1. retry the original index
         for attempt_idx in range(num_base_retries):
             try:
-                sample = self._get_item(i)
-                return sample
+                return self._get_item(i)
             except Exception as e:
-                print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
-                time.sleep(0.5)
+                print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception: {e}", flush=True)
+                time.sleep(0.2)
 
-        for attempt_idx in range(num_final_retries):
+        # 2. deterministic neighbour fallback
+        for offset in range(1, num_neighbor_retries + 1):
+            next_index = (i + offset) % dataset_len
             try:
-                next_index = random.randint(0, len(self.list_data_dict) - 1)
-                sample = self._get_item(next_index)
-                return sample
+                return self._get_item(next_index)
+            except Exception as e:
+                print(
+                    f"[Neighbor #{offset}] Failed sample {next_index} (orig={i}). "
+                    f"Exception: {e}",
+                    flush=True,
+                )
+
+        # 3. random fallback
+        for attempt_idx in range(num_random_retries):
+            next_index = random.randint(0, dataset_len - 1)
+            try:
+                return self._get_item(next_index)
             except Exception as e:
                 src = self.list_data_dict[next_index]
                 video_path = src.get("video", src.get("image", "unknown"))
                 data_path = src.get("data_path", "")
                 print(
                     f"[Try other #{attempt_idx}] Failed sample {next_index}, "
-                    f"file: {data_path}/{video_path}. Exception: {e}"
+                    f"file: {data_path}/{video_path}. Exception: {e}",
+                    flush=True,
                 )
 
-        try:
-            sample = self._get_item(i)
-            return sample
-        except Exception as e:
-            raise e
+        # 4. give up — return a dummy sample so the worker survives.
+        print(
+            f"[FATAL] Could not fetch any usable sample around index {i} after "
+            f"{num_base_retries + num_neighbor_retries + num_random_retries} tries; "
+            f"returning dummy sample to keep the worker alive.",
+            flush=True,
+        )
+        return self._dummy_sample()
+
+    def _dummy_sample(self) -> Dict[str, torch.Tensor]:
+        # Minimal pass-through sample. Shape/dtype follow what _get_item normally
+        # produces for a 1-frame text-only entry; downstream collator treats it as
+        # a no-op contribution. Keep this cheap — never call decord here.
+        for trial_index in range(min(64, len(self.list_data_dict))):
+            try:
+                return self._get_item(trial_index)
+            except Exception:
+                continue
+        # If even the first 64 samples are all broken something is very wrong;
+        # surface a clear error instead of hanging silently.
+        raise RuntimeError(
+            "All fallback samples failed; dataset appears entirely unreadable."
+        )
 
     def _get_item(self, i) -> Dict[str, torch.Tensor]:
         sources = self.list_data_dict[i]

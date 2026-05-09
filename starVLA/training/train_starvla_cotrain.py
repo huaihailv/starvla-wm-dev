@@ -322,6 +322,17 @@ class VLAMTrainer(TrainerUtils):
 
         return batch_vla, batch_vlm
 
+    def _average_metrics_across_ranks(self, metrics):
+        """Average scalar metrics across all distributed ranks before logging."""
+        if not (dist.is_available() and dist.is_initialized()):
+            return metrics
+        averaged = {}
+        for key, value in metrics.items():
+            metric = torch.tensor(float(value), device=self.accelerator.device, dtype=torch.float32)
+            dist.all_reduce(metric, op=dist.ReduceOp.AVG)
+            averaged[key] = metric.item()
+        return averaged
+
     def train(self):
         """execute training loop"""
         # print training config
@@ -336,6 +347,16 @@ class VLAMTrainer(TrainerUtils):
         progress_bar = tqdm(
             range(self.config.trainer.max_train_steps), disable=not self.accelerator.is_local_main_process
         )
+
+        # Align all ranks before the first step so cold-start skew (wandb init,
+        # optimizer init on rank 0, dataloader prefetch) does not push the first
+        # NCCL allreduce past its watchdog timeout.
+        if dist.is_initialized():
+            if self.accelerator.is_main_process:
+                logger.info(">> Pre-train barrier: waiting for all ranks to reach training loop ...")
+            dist.barrier()
+            if self.accelerator.is_main_process:
+                logger.info(">> Pre-train barrier passed, entering main loop.")
 
         # main training loop
         while self.completed_steps < self.config.trainer.max_train_steps:
@@ -491,6 +512,7 @@ class VLAMTrainer(TrainerUtils):
                     log_dict[k] = v.detach().float().item() if v.numel() == 1 else v.detach().float().mean().item()
                 else:
                     log_dict[k] = float(v)
+            # log_dict = self._average_metrics_across_ranks(log_dict)
         return log_dict
 
     def _finalize_training(self):

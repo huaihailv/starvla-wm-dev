@@ -353,33 +353,45 @@ class Qwen_GR00T(baseframework):
             qwen_next_inputs_cpu = batch.get("qwen_next_inputs", None)
             qwen_prev_target_inputs_cpu = batch.get("qwen_prev_target_inputs", None)
             qwen_next_target_inputs_cpu = batch.get("qwen_next_target_inputs", None)
+            qwen_long_event_groups_cpu = batch.get("qwen_long_event_groups", None)
+            qwen_half_event_inputs_cpu = batch.get("qwen_half_event_inputs", None)
+            qwen_half_event_target_inputs_cpu = batch.get("qwen_half_event_target_inputs", None)
             qwen_fixed_positions = batch.get("qwen_fixed_positions", None)
             qwen_prev_fixed_positions = batch.get("qwen_prev_fixed_positions", None)
             qwen_next_fixed_positions = batch.get("qwen_next_fixed_positions", None)
-            qwen_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_inputs_cpu.items()}
-            qwen_future_image_inputs = {k: v.to(device, non_blocking=True) for k, v in qwen_future_inputs_cpu.items()}
-            qwen_prev_image_inputs = (
-                {k: v.to(device, non_blocking=True) for k, v in qwen_prev_inputs_cpu.items()}
-                if qwen_prev_inputs_cpu is not None else None
-            )
-            qwen_next_image_inputs = (
-                {k: v.to(device, non_blocking=True) for k, v in qwen_next_inputs_cpu.items()}
-                if qwen_next_inputs_cpu is not None else None
-            )
-            qwen_prev_target_inputs = (
-                {k: v.to(device, non_blocking=True) for k, v in qwen_prev_target_inputs_cpu.items()}
-                if qwen_prev_target_inputs_cpu is not None else None
-            )
-            qwen_next_target_inputs = (
-                {k: v.to(device, non_blocking=True) for k, v in qwen_next_target_inputs_cpu.items()}
-                if qwen_next_target_inputs_cpu is not None else None
-            )
+            qwen_half_event_fixed_positions = batch.get("qwen_half_event_fixed_positions", None)
+
+            def move_inputs(inputs):
+                return {k: v.to(device, non_blocking=True) for k, v in inputs.items()} if inputs is not None else None
+
+            qwen_inputs = move_inputs(qwen_inputs_cpu)
+            qwen_future_image_inputs = move_inputs(qwen_future_inputs_cpu)
+            qwen_prev_image_inputs = move_inputs(qwen_prev_inputs_cpu)
+            qwen_next_image_inputs = move_inputs(qwen_next_inputs_cpu)
+            qwen_prev_target_inputs = move_inputs(qwen_prev_target_inputs_cpu)
+            qwen_next_target_inputs = move_inputs(qwen_next_target_inputs_cpu)
+            qwen_half_event_inputs = move_inputs(qwen_half_event_inputs_cpu)
+            qwen_half_event_target_inputs = move_inputs(qwen_half_event_target_inputs_cpu)
+            qwen_long_event_groups = []
+            for group in qwen_long_event_groups_cpu or []:
+                qwen_long_event_groups.append({
+                    "mode": group.get("mode", "event"),
+                    "qwen_prev_inputs": move_inputs(group.get("qwen_prev_inputs", None)),
+                    "qwen_prev_fixed_positions": group.get("qwen_prev_fixed_positions", None),
+                    "qwen_next_inputs": move_inputs(group.get("qwen_next_inputs", None)),
+                    "qwen_next_fixed_positions": group.get("qwen_next_fixed_positions", None),
+                    "qwen_prev_target_inputs": move_inputs(group.get("qwen_prev_target_inputs", None)),
+                    "qwen_next_target_inputs": move_inputs(group.get("qwen_next_target_inputs", None)),
+                    "has_rnd_prev": group.get("has_rnd_prev", None),
+                    "has_rnd_next": group.get("has_rnd_next", None),
+                })
 
             instructions = batch.get("instructions", None)
             actions = batch["actions"]
             state = batch.get("state", None)
             has_rnd_prev = batch.get("has_rnd_prev", None)
             has_rnd_next = batch.get("has_rnd_next", None)
+            has_half_event = batch.get("has_half_event", None)
 
         else:
             batch_images = [example["image"] for example in examples]
@@ -394,11 +406,16 @@ class Qwen_GR00T(baseframework):
             qwen_next_image_inputs = None
             qwen_prev_target_inputs = None
             qwen_next_target_inputs = None
+            qwen_long_event_groups = []
+            qwen_half_event_inputs = None
+            qwen_half_event_target_inputs = None
             qwen_fixed_positions = None
             qwen_prev_fixed_positions = None
             qwen_next_fixed_positions = None
+            qwen_half_event_fixed_positions = None
             has_rnd_prev = None
             has_rnd_next = None
+            has_half_event = None
 
         if qwen_fixed_positions is None:
             raise ValueError("QwenGR00TDynamic35 requires fixed-layout qwen_fixed_positions from the dataloader.")
@@ -467,18 +484,86 @@ class Qwen_GR00T(baseframework):
             event_outputs = self._slice_supervised_tail(event_outputs, event_targets.shape[1], "long event")
             return self._masked_nfp_loss(event_outputs, event_targets, sample_mask)
 
-        prev_nfp_mse_loss, prev_nfp_cosine_loss = compute_event_loss(
-            qwen_prev_image_inputs,
-            qwen_prev_fixed_positions,
-            qwen_prev_target_inputs,
-            has_rnd_prev,
+        def compute_short_event_loss(qwen_event_inputs, qwen_event_positions, qwen_target_inputs, sample_mask):
+            zero_loss = self._zero_loss(last_hidden.device)
+            if qwen_event_inputs is None or qwen_event_positions is None or qwen_target_inputs is None:
+                return zero_loss, zero_loss
+            if sample_mask is not None and not any(bool(flag) for flag in sample_mask):
+                return zero_loss, zero_loss
+
+            target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
+            if target_embeddings is None:
+                return zero_loss, zero_loss
+            event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), qwen_event_inputs["input_ids"].shape[0])
+            event_hidden = self._run_qwen_hidden(
+                qwen_event_inputs,
+                feature_layer_idx,
+                qwen_event_positions,
+                query_supervision={"short": event_targets.shape[1], "long": 0},
+            )
+            event_features = self._slice_query_hidden(
+                event_hidden,
+                qwen_event_inputs,
+                qwen_event_positions,
+                "short_query_start",
+                "short_query_end",
+            ).to(dtype=head_dtype)
+            event_outputs = self.short_future_head(event_features.reshape(-1, event_features.shape[-1]))
+            event_outputs = event_outputs.reshape(event_features.shape[0], event_features.shape[1], -1)
+            event_outputs = self._slice_supervised_tail(event_outputs, event_targets.shape[1], "half event")
+            return self._masked_nfp_loss(event_outputs, event_targets, sample_mask)
+
+        half_event_mse_loss, half_event_cosine_loss = compute_event_loss(
+            qwen_half_event_inputs,
+            qwen_half_event_fixed_positions,
+            qwen_half_event_target_inputs,
+            has_half_event,
         )
-        next_nfp_mse_loss, next_nfp_cosine_loss = compute_event_loss(
-            qwen_next_image_inputs,
-            qwen_next_fixed_positions,
-            qwen_next_target_inputs,
-            has_rnd_next,
-        )
+
+        long_event_loss_records = []
+        if qwen_long_event_groups:
+            prev_nfp_mse_loss = self._zero_loss(last_hidden.device)
+            prev_nfp_cosine_loss = self._zero_loss(last_hidden.device)
+            next_nfp_mse_loss = self._zero_loss(last_hidden.device)
+            next_nfp_cosine_loss = self._zero_loss(last_hidden.device)
+            for group in qwen_long_event_groups:
+                mode = group.get("mode", "event")
+                group_prev_mse, group_prev_cos = compute_event_loss(
+                    group.get("qwen_prev_inputs", None),
+                    group.get("qwen_prev_fixed_positions", None),
+                    group.get("qwen_prev_target_inputs", None),
+                    group.get("has_rnd_prev", None),
+                )
+                group_next_mse, group_next_cos = compute_event_loss(
+                    group.get("qwen_next_inputs", None),
+                    group.get("qwen_next_fixed_positions", None),
+                    group.get("qwen_next_target_inputs", None),
+                    group.get("has_rnd_next", None),
+                )
+                prev_nfp_mse_loss = prev_nfp_mse_loss + group_prev_mse
+                prev_nfp_cosine_loss = prev_nfp_cosine_loss + group_prev_cos
+                next_nfp_mse_loss = next_nfp_mse_loss + group_next_mse
+                next_nfp_cosine_loss = next_nfp_cosine_loss + group_next_cos
+                long_event_loss_records.append((
+                    mode,
+                    group_prev_mse,
+                    group_prev_cos,
+                    group_next_mse,
+                    group_next_cos,
+                ))
+        else:
+            prev_nfp_mse_loss, prev_nfp_cosine_loss = compute_event_loss(
+                qwen_prev_image_inputs,
+                qwen_prev_fixed_positions,
+                qwen_prev_target_inputs,
+                has_rnd_prev,
+            )
+            next_nfp_mse_loss, next_nfp_cosine_loss = compute_event_loss(
+                qwen_next_image_inputs,
+                qwen_next_fixed_positions,
+                qwen_next_target_inputs,
+                has_rnd_next,
+            )
 
         # Step 4: Action Expert Forward and Loss
         with torch.autocast("cuda", dtype=torch.float32):
@@ -529,10 +614,13 @@ class Qwen_GR00T(baseframework):
             loss_dict[f"short_future_loss_{i}"] = short_future_loss
         prev_event_loss_weight = float(getattr(next_frame_cfg, "prev_event_loss_weight", 1.0))
         next_event_loss_weight = float(getattr(next_frame_cfg, "next_event_loss_weight", 1.0))
+        half_event_loss_weight = float(getattr(next_frame_cfg, "half_event_loss_weight", 1.0))
         prev_event_loss = 0.1 * prev_nfp_mse_loss + prev_nfp_cosine_loss
         next_event_loss = 0.1 * next_nfp_mse_loss + next_nfp_cosine_loss
+        half_event_loss = 0.1 * half_event_mse_loss + half_event_cosine_loss
         loss += prev_event_loss_weight * prev_event_loss
         loss += next_event_loss_weight * next_event_loss
+        loss += half_event_loss_weight * half_event_loss
         # Some ranks may sample no prev/next event supervision. Keep the conditional
         # two-query parameters in the graph with zero gradient to avoid ZeRO/DDP
         # waiting for reductions that only exist on a subset of ranks.
@@ -543,6 +631,16 @@ class Qwen_GR00T(baseframework):
         loss_dict["next_nfp_cosine_loss"] = next_nfp_cosine_loss
         loss_dict["prev_event_loss"] = prev_event_loss
         loss_dict["next_event_loss"] = next_event_loss
+        loss_dict["half_event_mse_loss"] = half_event_mse_loss
+        loss_dict["half_event_cosine_loss"] = half_event_cosine_loss
+        loss_dict["half_event_loss"] = half_event_loss
+        for mode, group_prev_mse, group_prev_cos, group_next_mse, group_next_cos in long_event_loss_records:
+            loss_dict[f"{mode}_prev_nfp_mse_loss"] = group_prev_mse
+            loss_dict[f"{mode}_prev_nfp_cosine_loss"] = group_prev_cos
+            loss_dict[f"{mode}_next_nfp_mse_loss"] = group_next_mse
+            loss_dict[f"{mode}_next_nfp_cosine_loss"] = group_next_cos
+            loss_dict[f"{mode}_prev_event_loss"] = 0.1 * group_prev_mse + group_prev_cos
+            loss_dict[f"{mode}_next_event_loss"] = 0.1 * group_next_mse + group_next_cos
         loss_dict["action_loss"] = loss
         return loss_dict
 

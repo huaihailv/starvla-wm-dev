@@ -1,0 +1,1960 @@
+{"atomic_index": 0, "atomic": "sit still with hands on lap"}
+{"atomic_index": 1, "atomic": "pick up and unfold the pants"}
+{"atomic_index": 2, "atomic": "arrange pants flat on bed"}
+{"atomic_index": 3, "atomic": "fold the pants up"}
+{"atomic_index": 4, "atomic": "smooth the folded pants"}
+{"atomic_index": 5, "atomic": "move folded pants aside"}
+{"atomic_index": 6, "atomic": "return to sitting position"}
+{"atomic_index": 7, "atomic": "rest hands on the table"}
+{"atomic_index": 8, "atomic": "move the white and purple book to the center"}
+{"atomic_index": 9, "atomic": "move the black book onto the stack"}
+{"atomic_index": 10, "atomic": "move the thin white book onto the stack"}
+{"atomic_index": 11, "atomic": "move the orange book onto the stack"}
+{"atomic_index": 12, "atomic": "move the brown textbook onto the stack"}
+{"atomic_index": 13, "atomic": "push the stack of books to the right"}
+{"atomic_index": 14, "atomic": "rest arm on table"}
+{"atomic_index": 15, "atomic": "move the white book closer"}
+{"atomic_index": 16, "atomic": "pick up the black book and place it on the stack"}
+{"atomic_index": 17, "atomic": "pick up the green book and place it on the stack"}
+{"atomic_index": 18, "atomic": "pick up the small white book and place it on the stack"}
+{"atomic_index": 19, "atomic": "pick up the orange book and place it on the stack"}
+{"atomic_index": 20, "atomic": "pick up the black notebook"}
+{"atomic_index": 21, "atomic": "pick up the blue book"}
+{"atomic_index": 22, "atomic": "pick up the orange book"}
+{"atomic_index": 23, "atomic": "pick up the white book"}
+{"atomic_index": 24, "atomic": "move the stack of books to the side"}
+{"atomic_index": 25, "atomic": "move the black book closer"}
+{"atomic_index": 26, "atomic": "place the white and green book on the black book"}
+{"atomic_index": 27, "atomic": "place the orange book on the stack"}
+{"atomic_index": 28, "atomic": "place the small white book on the stack"}
+{"atomic_index": 29, "atomic": "place the last book on the stack"}
+{"atomic_index": 30, "atomic": "push the stack of books to the side"}
+{"atomic_index": 31, "atomic": "rest on the bed"}
+{"atomic_index": 32, "atomic": "reach and pull the clothes closer"}
+{"atomic_index": 33, "atomic": "lift and unfold the clothes"}
+{"atomic_index": 34, "atomic": "lay and smooth the clothes on the bed"}
+{"atomic_index": 35, "atomic": "fold and place the clothes aside"}
+{"atomic_index": 36, "atomic": "sit still"}
+{"atomic_index": 37, "atomic": "pull the shoelace"}
+{"atomic_index": 38, "atomic": "tighten the shoelace"}
+{"atomic_index": 39, "atomic": "tie the shoelace"}
+{"atomic_index": 40, "atomic": "tighten the knot"}
+{"atomic_index": 41, "atomic": "stand in front of the shoe rack"}
+{"atomic_index": 42, "atomic": "take beige slippers off the top shelf"}
+{"atomic_index": 43, "atomic": "take white sneakers off the middle shelf"}
+{"atomic_index": 44, "atomic": "take grey slippers off the bottom shelf"}
+{"atomic_index": 45, "atomic": "take white sneakers off the top shelf"}
+{"atomic_index": 46, "atomic": "take blue shoes off the middle shelf"}
+{"atomic_index": 47, "atomic": "place beige slippers on the top shelf"}
+{"atomic_index": 48, "atomic": "place white sneakers on the middle shelf"}
+{"atomic_index": 49, "atomic": "place grey slippers on the top shelf"}
+{"atomic_index": 50, "atomic": "place dark shoes on the bottom shelf"}
+{"atomic_index": 51, "atomic": "place white sneakers on the bottom shelf"}
+{"atomic_index": 52, "atomic": "rest arm on the table"}
+{"atomic_index": 53, "atomic": "pick up the white and purple book"}
+{"atomic_index": 54, "atomic": "pick up the black book"}
+{"atomic_index": 55, "atomic": "pick up the green and white book"}
+{"atomic_index": 56, "atomic": "pick up the white book with illustration"}
+{"atomic_index": 57, "atomic": "move the book on the right"}
+{"atomic_index": 58, "atomic": "pick up the black book and place it"}
+{"atomic_index": 59, "atomic": "pick up the green and white book and stack it"}
+{"atomic_index": 60, "atomic": "pick up the orange book and stack it"}
+{"atomic_index": 61, "atomic": "pick up the small white book and stack it"}
+{"atomic_index": 62, "atomic": "move the white book aside"}
+{"atomic_index": 63, "atomic": "move the tablet aside"}
+{"atomic_index": 64, "atomic": "place the black book on the table"}
+{"atomic_index": 65, "atomic": "stack the brown book"}
+{"atomic_index": 66, "atomic": "stack the red book"}
+{"atomic_index": 67, "atomic": "stack the white book"}
+{"atomic_index": 68, "atomic": "push the stack of books aside"}
+{"atomic_index": 69, "atomic": "pick up the clothes"}
+{"atomic_index": 70, "atomic": "lay the clothes flat on the bed"}
+{"atomic_index": 71, "atomic": "fold the left side of the clothes"}
+{"atomic_index": 72, "atomic": "fold the right side of the clothes"}
+{"atomic_index": 73, "atomic": "fold the bottom of the clothes up"}
+{"atomic_index": 74, "atomic": "fold the top of the clothes down"}
+{"atomic_index": 75, "atomic": "move the folded clothes aside"}
+{"atomic_index": 76, "atomic": "rest hands on the bed"}
+{"atomic_index": 77, "atomic": "sit in front of the shoe"}
+{"atomic_index": 78, "atomic": "pick up and straighten the shoelaces"}
+{"atomic_index": 79, "atomic": "cross the shoelaces"}
+{"atomic_index": 80, "atomic": "make a loop with one lace"}
+{"atomic_index": 81, "atomic": "wrap the other lace around the loop"}
+{"atomic_index": 82, "atomic": "pull the lace through and tighten the bow"}
+{"atomic_index": 83, "atomic": "adjust the bow knot"}
+{"atomic_index": 84, "atomic": "release the shoelaces"}
+{"atomic_index": 85, "atomic": "lie in bed"}
+{"atomic_index": 86, "atomic": "unfold the clothes"}
+{"atomic_index": 87, "atomic": "smooth the clothes on the bed"}
+{"atomic_index": 88, "atomic": "fold the clothes"}
+{"atomic_index": 89, "atomic": "move the clothes aside"}
+{"atomic_index": 90, "atomic": "sit in front of the shoe rack"}
+{"atomic_index": 91, "atomic": "take beige slippers off the rack and place on floor"}
+{"atomic_index": 92, "atomic": "take dark sneakers off the rack and place on floor"}
+{"atomic_index": 93, "atomic": "take grey sneakers off the rack and place on floor"}
+{"atomic_index": 94, "atomic": "take white sneakers off the rack and place on floor"}
+{"atomic_index": 95, "atomic": "take white slippers off the rack and place on floor"}
+{"atomic_index": 96, "atomic": "place dark sneakers on the middle shelf"}
+{"atomic_index": 97, "atomic": "place grey sneakers on the middle shelf"}
+{"atomic_index": 98, "atomic": "place white slippers on the top shelf"}
+{"atomic_index": 99, "atomic": "pick up the grey clothes"}
+{"atomic_index": 100, "atomic": "spread the clothes flat on the bed"}
+{"atomic_index": 101, "atomic": "move the folded clothes to the side"}
+{"atomic_index": 102, "atomic": "pick up the black book and place it in front"}
+{"atomic_index": 103, "atomic": "pick up the blue book and stack it"}
+{"atomic_index": 104, "atomic": "pick up the brown book and stack it"}
+{"atomic_index": 105, "atomic": "pick up the white book and stack it"}
+{"atomic_index": 106, "atomic": "take down the blue sneakers from the rack"}
+{"atomic_index": 107, "atomic": "take down the white sneakers from the rack"}
+{"atomic_index": 108, "atomic": "take down the white slippers from the rack"}
+{"atomic_index": 109, "atomic": "take down the grey shoes from the rack"}
+{"atomic_index": 110, "atomic": "take down the beige slippers from the rack"}
+{"atomic_index": 111, "atomic": "place the blue sneakers on the rack"}
+{"atomic_index": 112, "atomic": "place the white sneakers on the rack"}
+{"atomic_index": 113, "atomic": "place the white slippers on the rack"}
+{"atomic_index": 114, "atomic": "place the grey shoes on the rack"}
+{"atomic_index": 115, "atomic": "place the beige slippers on the rack"}
+{"atomic_index": 116, "atomic": "rest after organizing shoes"}
+{"atomic_index": 117, "atomic": "lie on the bed"}
+{"atomic_index": 118, "atomic": "reach for and pick up the grey cardigan"}
+{"atomic_index": 119, "atomic": "unfold and spread the cardigan"}
+{"atomic_index": 120, "atomic": "smooth the cardigan"}
+{"atomic_index": 121, "atomic": "fold the cardigan"}
+{"atomic_index": 122, "atomic": "place the cardigan aside"}
+{"atomic_index": 123, "atomic": "pick up the striped garment"}
+{"atomic_index": 124, "atomic": "spread the garment on the bed"}
+{"atomic_index": 125, "atomic": "smooth and align the garment"}
+{"atomic_index": 126, "atomic": "fold the garment"}
+{"atomic_index": 127, "atomic": "place the garment on the pile"}
+{"atomic_index": 128, "atomic": "rest hand on the bed"}
+{"atomic_index": 129, "atomic": "take down the beige slippers"}
+{"atomic_index": 130, "atomic": "take down the white sneakers"}
+{"atomic_index": 131, "atomic": "take down the grey sneakers"}
+{"atomic_index": 132, "atomic": "take down the dark sneakers"}
+{"atomic_index": 133, "atomic": "take down the white slippers"}
+{"atomic_index": 134, "atomic": "put the beige slippers on the rack"}
+{"atomic_index": 135, "atomic": "put the white sneakers on the rack"}
+{"atomic_index": 136, "atomic": "put the dark sneakers on the rack"}
+{"atomic_index": 137, "atomic": "put the grey sneakers on the rack"}
+{"atomic_index": 138, "atomic": "put the white slippers on the rack"}
+{"atomic_index": 139, "atomic": "finish organizing shoes"}
+{"atomic_index": 140, "atomic": "remove beige slippers from the top shelf"}
+{"atomic_index": 141, "atomic": "remove white sneakers from the middle shelf"}
+{"atomic_index": 142, "atomic": "remove grey sneakers from the middle shelf"}
+{"atomic_index": 143, "atomic": "remove blue sneakers from the bottom shelf"}
+{"atomic_index": 144, "atomic": "remove white slippers from the top shelf"}
+{"atomic_index": 145, "atomic": "place blue sneakers on the bottom shelf"}
+{"atomic_index": 146, "atomic": "stand in front of the organized shoe rack"}
+{"atomic_index": 147, "atomic": "rest hand on the table"}
+{"atomic_index": 148, "atomic": "pick up and place the purple book"}
+{"atomic_index": 149, "atomic": "pick up and place the black book"}
+{"atomic_index": 150, "atomic": "pick up and place the green book"}
+{"atomic_index": 151, "atomic": "pick up and place the small white book"}
+{"atomic_index": 152, "atomic": "pick up and place the orange book and push the stack aside"}
+{"atomic_index": 153, "atomic": "pick up the striped clothes"}
+{"atomic_index": 154, "atomic": "unfold and spread the clothes on the bed"}
+{"atomic_index": 155, "atomic": "move the black book"}
+{"atomic_index": 156, "atomic": "place the blue book on the black book"}
+{"atomic_index": 157, "atomic": "place the white book on the stack"}
+{"atomic_index": 158, "atomic": "place the brown book on the stack"}
+{"atomic_index": 159, "atomic": "lift and straighten the clothes"}
+{"atomic_index": 160, "atomic": "place the folded clothes aside"}
+{"atomic_index": 161, "atomic": "spread the clothes on the bed"}
+{"atomic_index": 162, "atomic": "fold the bottom of the clothes"}
+{"atomic_index": 163, "atomic": "fold the clothes in half"}
+{"atomic_index": 164, "atomic": "take beige slippers off the rack"}
+{"atomic_index": 165, "atomic": "take white shoes off the rack"}
+{"atomic_index": 166, "atomic": "take grey shoes off the rack"}
+{"atomic_index": 167, "atomic": "take white slippers off the rack"}
+{"atomic_index": 168, "atomic": "arrange shoes on the floor"}
+{"atomic_index": 169, "atomic": "place beige slippers on the rack"}
+{"atomic_index": 170, "atomic": "place white shoes on the rack"}
+{"atomic_index": 171, "atomic": "place dark shoes on the rack"}
+{"atomic_index": 172, "atomic": "place white slippers on the rack"}
+{"atomic_index": 173, "atomic": "hold the shoelaces"}
+{"atomic_index": 174, "atomic": "tie a knot"}
+{"atomic_index": 175, "atomic": "tighten the shoelaces"}
+{"atomic_index": 176, "atomic": "rest in bed"}
+{"atomic_index": 177, "atomic": "smooth out the clothes"}
+{"atomic_index": 178, "atomic": "pick up the shoelaces"}
+{"atomic_index": 179, "atomic": "tie the base knot"}
+{"atomic_index": 180, "atomic": "make loops"}
+{"atomic_index": 181, "atomic": "tie the bow"}
+{"atomic_index": 182, "atomic": "release the shoe"}
+{"atomic_index": 183, "atomic": "sit on the chair"}
+{"atomic_index": 184, "atomic": "pick up and unfold the black pants"}
+{"atomic_index": 185, "atomic": "smooth the black pants on the bed"}
+{"atomic_index": 186, "atomic": "fold the black pants"}
+{"atomic_index": 187, "atomic": "move the folded pants to the side"}
+{"atomic_index": 188, "atomic": "pick up and unfold the clothes"}
+{"atomic_index": 189, "atomic": "wait in front of shoe rack"}
+{"atomic_index": 190, "atomic": "take beige slippers off rack"}
+{"atomic_index": 191, "atomic": "take grey shoes off rack"}
+{"atomic_index": 192, "atomic": "take white shoes off rack"}
+{"atomic_index": 193, "atomic": "take blue shoes off rack"}
+{"atomic_index": 194, "atomic": "take white slippers off rack"}
+{"atomic_index": 195, "atomic": "adjust shoes on floor"}
+{"atomic_index": 196, "atomic": "put beige slippers on rack"}
+{"atomic_index": 197, "atomic": "put grey shoes on rack"}
+{"atomic_index": 198, "atomic": "put white shoes on rack"}
+{"atomic_index": 199, "atomic": "put blue shoes on rack"}
+{"atomic_index": 200, "atomic": "put white slippers on rack"}
+{"atomic_index": 201, "atomic": "wait"}
+{"atomic_index": 202, "atomic": "pick up and spread the clothes"}
+{"atomic_index": 203, "atomic": "reach for and pick up the clothes"}
+{"atomic_index": 204, "atomic": "shake out the clothes"}
+{"atomic_index": 205, "atomic": "place the clothes on the bed"}
+{"atomic_index": 206, "atomic": "fold the side of the clothes"}
+{"atomic_index": 207, "atomic": "smooth and adjust the clothes"}
+{"atomic_index": 208, "atomic": "fold the clothes up"}
+{"atomic_index": 209, "atomic": "return to resting position"}
+{"atomic_index": 210, "atomic": "align the clothes"}
+{"atomic_index": 211, "atomic": "lay the clothes on the bed"}
+{"atomic_index": 212, "atomic": "place the clothes aside"}
+{"atomic_index": 213, "atomic": "pick up and place the white book"}
+{"atomic_index": 214, "atomic": "pick up and stack the black book"}
+{"atomic_index": 215, "atomic": "pick up and stack the green book"}
+{"atomic_index": 216, "atomic": "pick up and stack the orange book"}
+{"atomic_index": 217, "atomic": "pick up and stack the small white book"}
+{"atomic_index": 218, "atomic": "return arm to resting position"}
+{"atomic_index": 219, "atomic": "rest hands on table"}
+{"atomic_index": 220, "atomic": "pick up the small white book"}
+{"atomic_index": 221, "atomic": "move the stack of books to the right"}
+{"atomic_index": 222, "atomic": "rest hands on legs"}
+{"atomic_index": 223, "atomic": "reach for the shoelace"}
+{"atomic_index": 224, "atomic": "pull the shoelace straight"}
+{"atomic_index": 225, "atomic": "cross laces and tie initial knot"}
+{"atomic_index": 226, "atomic": "form loops and tie bow"}
+{"atomic_index": 227, "atomic": "tighten the bow"}
+{"atomic_index": 228, "atomic": "return hands to legs"}
+{"atomic_index": 229, "atomic": "remove beige slippers from the shoe rack"}
+{"atomic_index": 230, "atomic": "remove blue sneakers from the shoe rack"}
+{"atomic_index": 231, "atomic": "remove white sneakers from the shoe rack"}
+{"atomic_index": 232, "atomic": "remove grey sneakers from the shoe rack"}
+{"atomic_index": 233, "atomic": "remove white slides from the shoe rack"}
+{"atomic_index": 234, "atomic": "pick up beige slippers from the floor"}
+{"atomic_index": 235, "atomic": "place beige slippers on the shoe rack"}
+{"atomic_index": 236, "atomic": "place white slides on the shoe rack"}
+{"atomic_index": 237, "atomic": "place blue sneakers on the shoe rack"}
+{"atomic_index": 238, "atomic": "place white sneakers on the shoe rack"}
+{"atomic_index": 239, "atomic": "place grey sneakers on the shoe rack"}
+{"atomic_index": 240, "atomic": "stand up and observe the shoe rack"}
+{"atomic_index": 241, "atomic": "pick up the white and purple book and place it in front"}
+{"atomic_index": 242, "atomic": "pick up the light blue book and place it on the stack"}
+{"atomic_index": 243, "atomic": "pick up the white illustrated book and place it on the stack"}
+{"atomic_index": 244, "atomic": "pull the white book closer"}
+{"atomic_index": 245, "atomic": "stack the black book"}
+{"atomic_index": 246, "atomic": "stack the green book"}
+{"atomic_index": 247, "atomic": "stack the small white booklet"}
+{"atomic_index": 248, "atomic": "stack the orange book"}
+{"atomic_index": 249, "atomic": "move the white book to the stacking position"}
+{"atomic_index": 250, "atomic": "place the black book on the stack"}
+{"atomic_index": 251, "atomic": "place the green book on the stack"}
+{"atomic_index": 252, "atomic": "place the white illustrated book on the stack"}
+{"atomic_index": 253, "atomic": "take white slippers off the rack and place on the floor"}
+{"atomic_index": 254, "atomic": "take brown slippers off the rack and place on the floor"}
+{"atomic_index": 255, "atomic": "take white sneakers off the rack and place on the floor"}
+{"atomic_index": 256, "atomic": "take dark shoes off the rack and place on the floor"}
+{"atomic_index": 257, "atomic": "pick up white slippers from the floor and place on the rack"}
+{"atomic_index": 258, "atomic": "pick up brown slippers from the floor and place on the rack"}
+{"atomic_index": 259, "atomic": "pick up white sneakers from the floor and place on the rack"}
+{"atomic_index": 260, "atomic": "pick up dark shoes from the floor and place on the rack"}
+{"atomic_index": 261, "atomic": "pick up the grey shirt"}
+{"atomic_index": 262, "atomic": "spread the grey shirt on the bed"}
+{"atomic_index": 263, "atomic": "smooth the grey shirt"}
+{"atomic_index": 264, "atomic": "fold the grey shirt"}
+{"atomic_index": 265, "atomic": "move the folded shirt aside"}
+{"atomic_index": 266, "atomic": "reach for and pick up the grey clothes"}
+{"atomic_index": 267, "atomic": "spread and flatten the clothes on the bed"}
+{"atomic_index": 268, "atomic": "sit on the floor"}
+{"atomic_index": 269, "atomic": "pick up the jeans"}
+{"atomic_index": 270, "atomic": "spread and smooth the jeans on the bed"}
+{"atomic_index": 271, "atomic": "fold the jeans lengthwise"}
+{"atomic_index": 272, "atomic": "fold the bottom of the jeans up"}
+{"atomic_index": 273, "atomic": "fold the jeans again"}
+{"atomic_index": 274, "atomic": "place the folded jeans on the pile"}
+{"atomic_index": 275, "atomic": "pull a book closer"}
+{"atomic_index": 276, "atomic": "move a black book"}
+{"atomic_index": 277, "atomic": "move an orange book"}
+{"atomic_index": 278, "atomic": "pick up a small white book"}
+{"atomic_index": 279, "atomic": "rest hands on knees"}
+{"atomic_index": 280, "atomic": "pick up and straighten shoelaces"}
+{"atomic_index": 281, "atomic": "cross the laces"}
+{"atomic_index": 282, "atomic": "tuck and pull the starting knot tight"}
+{"atomic_index": 283, "atomic": "form a loop with one lace"}
+{"atomic_index": 284, "atomic": "wrap the other lace and pull through"}
+{"atomic_index": 285, "atomic": "release laces and rest hands"}
+{"atomic_index": 286, "atomic": "pick up the blue book and place it on the stack"}
+{"atomic_index": 287, "atomic": "pull the black book closer"}
+{"atomic_index": 288, "atomic": "pull the green book closer"}
+{"atomic_index": 289, "atomic": "pull the white booklet closer"}
+{"atomic_index": 290, "atomic": "pull the orange book closer"}
+{"atomic_index": 291, "atomic": "pull the shoelaces tight"}
+{"atomic_index": 292, "atomic": "cross the laces to make a base knot"}
+{"atomic_index": 293, "atomic": "form a loop with the left lace"}
+{"atomic_index": 294, "atomic": "wrap the right lace around and pull through"}
+{"atomic_index": 295, "atomic": "adjust the bow"}
+{"atomic_index": 296, "atomic": "take dark sneakers off the rack"}
+{"atomic_index": 297, "atomic": "take white sneakers off the rack"}
+{"atomic_index": 298, "atomic": "take blue sneakers off the rack"}
+{"atomic_index": 299, "atomic": "put beige slippers on the top shelf"}
+{"atomic_index": 300, "atomic": "put white slippers on the top shelf"}
+{"atomic_index": 301, "atomic": "put blue sneakers on the middle shelf"}
+{"atomic_index": 302, "atomic": "put white sneakers on the middle shelf"}
+{"atomic_index": 303, "atomic": "put dark sneakers on the bottom shelf"}
+{"atomic_index": 304, "atomic": "remove beige slippers from the rack"}
+{"atomic_index": 305, "atomic": "remove blue sneakers from the rack"}
+{"atomic_index": 306, "atomic": "remove grey sneakers from the rack"}
+{"atomic_index": 307, "atomic": "remove white slides from the rack"}
+{"atomic_index": 308, "atomic": "remove white sneakers from the rack"}
+{"atomic_index": 309, "atomic": "place blue sneakers on the rack"}
+{"atomic_index": 310, "atomic": "place grey sneakers on the rack"}
+{"atomic_index": 311, "atomic": "place white slides on the rack"}
+{"atomic_index": 312, "atomic": "place white sneakers on the rack"}
+{"atomic_index": 313, "atomic": "reach for the clothes"}
+{"atomic_index": 314, "atomic": "lift and shake the clothes"}
+{"atomic_index": 315, "atomic": "lay the clothes flat"}
+{"atomic_index": 316, "atomic": "take beige slippers off the shoe rack"}
+{"atomic_index": 317, "atomic": "take blue sneakers off the shoe rack"}
+{"atomic_index": 318, "atomic": "take white slippers off the shoe rack"}
+{"atomic_index": 319, "atomic": "take white sneakers off the shoe rack"}
+{"atomic_index": 320, "atomic": "take grey sneakers off the shoe rack"}
+{"atomic_index": 321, "atomic": "put beige slippers on the shoe rack"}
+{"atomic_index": 322, "atomic": "put blue sneakers on the shoe rack"}
+{"atomic_index": 323, "atomic": "put white slippers on the shoe rack"}
+{"atomic_index": 324, "atomic": "put white sneakers on the shoe rack"}
+{"atomic_index": 325, "atomic": "put grey sneakers on the shoe rack"}
+{"atomic_index": 326, "atomic": "pull the shoelaces"}
+{"atomic_index": 327, "atomic": "make loops with shoelaces"}
+{"atomic_index": 328, "atomic": "tie the bow knot"}
+{"atomic_index": 329, "atomic": "stand by the bed"}
+{"atomic_index": 330, "atomic": "pick up the jeans and spread them on the bed"}
+{"atomic_index": 331, "atomic": "smooth out the jeans"}
+{"atomic_index": 332, "atomic": "fold the jeans in half lengthwise"}
+{"atomic_index": 333, "atomic": "fold the jeans in half widthwise and move aside"}
+{"atomic_index": 334, "atomic": "move the purple and white book"}
+{"atomic_index": 335, "atomic": "move the green and blue book"}
+{"atomic_index": 336, "atomic": "move the orange book"}
+{"atomic_index": 337, "atomic": "move the small white book"}
+{"atomic_index": 338, "atomic": "align the books into a stack"}
+{"atomic_index": 339, "atomic": "pull the purple book closer"}
+{"atomic_index": 340, "atomic": "pick up the black book and place it on the purple book"}
+{"atomic_index": 341, "atomic": "pick up the white book and place it on the stack"}
+{"atomic_index": 342, "atomic": "push the stack of books to the side and rest hand"}
+{"atomic_index": 343, "atomic": "take brown slippers from the shoe rack"}
+{"atomic_index": 344, "atomic": "take white slippers from the shoe rack"}
+{"atomic_index": 345, "atomic": "take white sneakers from the shoe rack"}
+{"atomic_index": 346, "atomic": "take black sneakers from the shoe rack"}
+{"atomic_index": 347, "atomic": "take grey shoes from the shoe rack"}
+{"atomic_index": 348, "atomic": "place brown slippers on the shoe rack"}
+{"atomic_index": 349, "atomic": "place white slippers on the shoe rack"}
+{"atomic_index": 350, "atomic": "place black sneakers on the shoe rack"}
+{"atomic_index": 351, "atomic": "place grey shoes on the shoe rack"}
+{"atomic_index": 352, "atomic": "smooth the clothes"}
+{"atomic_index": 353, "atomic": "pick up white sneakers from the shoe rack and place them on the floor"}
+{"atomic_index": 354, "atomic": "pick up beige slippers from the shoe rack and place them on the floor"}
+{"atomic_index": 355, "atomic": "pick up blue sneakers from the shoe rack and place them on the floor"}
+{"atomic_index": 356, "atomic": "pick up grey sneakers from the shoe rack and place them on the floor"}
+{"atomic_index": 357, "atomic": "pick up white slippers from the shoe rack and place them on the floor"}
+{"atomic_index": 358, "atomic": "pick up beige slippers from the floor and place them on the shoe rack"}
+{"atomic_index": 359, "atomic": "pick up white slippers from the floor and place them on the shoe rack"}
+{"atomic_index": 360, "atomic": "pick up blue sneakers from the floor and place them on the shoe rack"}
+{"atomic_index": 361, "atomic": "pick up grey sneakers from the floor and place them on the shoe rack"}
+{"atomic_index": 362, "atomic": "pick up white sneakers from the floor and place them on the shoe rack"}
+{"atomic_index": 363, "atomic": "pick up and place the phone"}
+{"atomic_index": 364, "atomic": "place the folded shirt aside"}
+{"atomic_index": 365, "atomic": "take beige slippers from shoe rack"}
+{"atomic_index": 366, "atomic": "take black sneakers from shoe rack"}
+{"atomic_index": 367, "atomic": "take white shoes from shoe rack"}
+{"atomic_index": 368, "atomic": "take grey slippers from shoe rack"}
+{"atomic_index": 369, "atomic": "take blue shoes from shoe rack"}
+{"atomic_index": 370, "atomic": "place beige slippers on shoe rack"}
+{"atomic_index": 371, "atomic": "place white shoes on shoe rack"}
+{"atomic_index": 372, "atomic": "place black sneakers on shoe rack"}
+{"atomic_index": 373, "atomic": "place grey slippers on shoe rack"}
+{"atomic_index": 374, "atomic": "place blue shoes on shoe rack"}
+{"atomic_index": 375, "atomic": "rest"}
+{"atomic_index": 376, "atomic": "remove beige slippers from the rack and place on the floor"}
+{"atomic_index": 377, "atomic": "remove white shoes from the rack and place on the floor"}
+{"atomic_index": 378, "atomic": "remove grey shoes from the rack and place on the floor"}
+{"atomic_index": 379, "atomic": "remove black sneakers from the rack and place on the floor"}
+{"atomic_index": 380, "atomic": "remove white slippers from the rack and place on the floor"}
+{"atomic_index": 381, "atomic": "pause and observe the shoes on the floor"}
+{"atomic_index": 382, "atomic": "pick up beige slippers and place on the top shelf"}
+{"atomic_index": 383, "atomic": "pick up white shoes and place on the middle shelf"}
+{"atomic_index": 384, "atomic": "pick up grey shoes and place on the bottom shelf"}
+{"atomic_index": 385, "atomic": "pick up black sneakers and place on the bottom shelf"}
+{"atomic_index": 386, "atomic": "pick up white slippers and place on the top shelf"}
+{"atomic_index": 387, "atomic": "sit back and finish organizing"}
+{"atomic_index": 388, "atomic": "fold the sides of the clothes"}
+{"atomic_index": 389, "atomic": "put the clothes aside"}
+{"atomic_index": 390, "atomic": "sit in front of the table"}
+{"atomic_index": 391, "atomic": "tie the initial knot"}
+{"atomic_index": 392, "atomic": "rest hands on lap"}
+{"atomic_index": 393, "atomic": "cross laces and tie base knot"}
+{"atomic_index": 394, "atomic": "wrap and pull to form bow"}
+{"atomic_index": 395, "atomic": "tighten the bow knot"}
+{"atomic_index": 396, "atomic": "adjust the bow loops"}
+{"atomic_index": 397, "atomic": "release shoe and rest hands"}
+{"atomic_index": 398, "atomic": "sit with hands on legs"}
+{"atomic_index": 399, "atomic": "cross the shoelaces to make a base knot"}
+{"atomic_index": 400, "atomic": "make a loop and wrap the other lace around"}
+{"atomic_index": 401, "atomic": "pull the loop through to form a bow"}
+{"atomic_index": 402, "atomic": "tighten and adjust the bow knot"}
+{"atomic_index": 403, "atomic": "release the shoelaces and rest hands"}
+{"atomic_index": 404, "atomic": "hold the iron"}
+{"atomic_index": 405, "atomic": "pick up the cable"}
+{"atomic_index": 406, "atomic": "wrap the cable around the iron"}
+{"atomic_index": 407, "atomic": "secure the plug"}
+{"atomic_index": 408, "atomic": "hold the wrapped iron"}
+{"atomic_index": 409, "atomic": "pull the shoelaces straight"}
+{"atomic_index": 410, "atomic": "adjust laces near the shoe"}
+{"atomic_index": 411, "atomic": "pull the laces tight"}
+{"atomic_index": 412, "atomic": "make a loop with the lace"}
+{"atomic_index": 413, "atomic": "rest arm on the desk"}
+{"atomic_index": 414, "atomic": "reach for the books"}
+{"atomic_index": 415, "atomic": "move the green book"}
+{"atomic_index": 416, "atomic": "move the small white booklet"}
+{"atomic_index": 417, "atomic": "return arm to the desk"}
+{"atomic_index": 418, "atomic": "wrap the other lace around"}
+{"atomic_index": 419, "atomic": "pull the loop through and tighten"}
+{"atomic_index": 420, "atomic": "adjust the knot"}
+{"atomic_index": 421, "atomic": "pull the loose ends"}
+{"atomic_index": 422, "atomic": "wait in front of the shoe rack"}
+{"atomic_index": 423, "atomic": "take beige slippers from the rack and place on floor"}
+{"atomic_index": 424, "atomic": "take dark sneakers from the rack and place on floor"}
+{"atomic_index": 425, "atomic": "take white sneakers from the rack and place on floor"}
+{"atomic_index": 426, "atomic": "take grey shoes from the rack and place on floor"}
+{"atomic_index": 427, "atomic": "take white slippers from the rack and place on floor"}
+{"atomic_index": 428, "atomic": "pick up beige slippers from floor and place on rack"}
+{"atomic_index": 429, "atomic": "pick up dark sneakers from floor and place on rack"}
+{"atomic_index": 430, "atomic": "pick up white sneakers from floor and place on rack"}
+{"atomic_index": 431, "atomic": "pick up grey shoes from floor and place on rack"}
+{"atomic_index": 432, "atomic": "pick up white slippers from floor and place on rack"}
+{"atomic_index": 433, "atomic": "pick up the black pants"}
+{"atomic_index": 434, "atomic": "spread the pants on the bed"}
+{"atomic_index": 435, "atomic": "straighten the pants"}
+{"atomic_index": 436, "atomic": "fold the pants"}
+{"atomic_index": 437, "atomic": "rest hand on table"}
+{"atomic_index": 438, "atomic": "stack the small booklet"}
+{"atomic_index": 439, "atomic": "rest hand on the desk"}
+{"atomic_index": 440, "atomic": "pick up and place the book with purple text"}
+{"atomic_index": 441, "atomic": "pick up and place the orange book"}
+{"atomic_index": 442, "atomic": "return hand to resting position on the desk"}
+{"atomic_index": 443, "atomic": "pick up a grey shirt from the pile"}
+{"atomic_index": 444, "atomic": "spread the shirt on the bed"}
+{"atomic_index": 445, "atomic": "smooth out the shirt"}
+{"atomic_index": 446, "atomic": "fold the left side of the shirt"}
+{"atomic_index": 447, "atomic": "fold the right side of the shirt"}
+{"atomic_index": 448, "atomic": "fold the bottom of the shirt up"}
+{"atomic_index": 449, "atomic": "wait in front of the door"}
+{"atomic_index": 450, "atomic": "pick up slippers from the top shelf"}
+{"atomic_index": 451, "atomic": "pick up shoes from the middle shelf"}
+{"atomic_index": 452, "atomic": "pick up white shoes from the middle shelf"}
+{"atomic_index": 453, "atomic": "pick up shoes from the top shelf"}
+{"atomic_index": 454, "atomic": "pick up slippers from the bottom shelf"}
+{"atomic_index": 455, "atomic": "place slippers on the top shelf"}
+{"atomic_index": 456, "atomic": "place shoes on the middle shelf"}
+{"atomic_index": 457, "atomic": "place white shoes on the bottom shelf"}
+{"atomic_index": 458, "atomic": "place shoes on the bottom shelf"}
+{"atomic_index": 459, "atomic": "take beige slippers off the rack and place on the floor"}
+{"atomic_index": 460, "atomic": "take dark sneakers off the rack and place on the floor"}
+{"atomic_index": 461, "atomic": "take white slides off the rack and place on the floor"}
+{"atomic_index": 462, "atomic": "take grey shoes off the rack and place on the floor"}
+{"atomic_index": 463, "atomic": "place dark sneakers on the bottom shelf"}
+{"atomic_index": 464, "atomic": "place white slides on the top shelf"}
+{"atomic_index": 465, "atomic": "place grey shoes on the bottom shelf"}
+{"atomic_index": 466, "atomic": "stand still"}
+{"atomic_index": 467, "atomic": "sit in front of the bed"}
+{"atomic_index": 468, "atomic": "reach for the pants"}
+{"atomic_index": 469, "atomic": "unfold the pants"}
+{"atomic_index": 470, "atomic": "smooth the pants"}
+{"atomic_index": 471, "atomic": "fold the pants lengthwise"}
+{"atomic_index": 472, "atomic": "place the pants on the pile"}
+{"atomic_index": 473, "atomic": "sit back"}
+{"atomic_index": 474, "atomic": "sit by the bed"}
+{"atomic_index": 475, "atomic": "lay the jeans flat on the bed"}
+{"atomic_index": 476, "atomic": "fold one leg of the jeans over"}
+{"atomic_index": 477, "atomic": "fold the jeans in half"}
+{"atomic_index": 478, "atomic": "move the folded jeans aside"}
+{"atomic_index": 479, "atomic": "adjust the shoelaces"}
+{"atomic_index": 480, "atomic": "make a loop and wrap the lace"}
+{"atomic_index": 481, "atomic": "pull the loop through to form the bow"}
+{"atomic_index": 482, "atomic": "take another pair of white sneakers from the shoe rack"}
+{"atomic_index": 483, "atomic": "take blue shoes from the shoe rack"}
+{"atomic_index": 484, "atomic": "place another pair of white sneakers on the shoe rack"}
+{"atomic_index": 485, "atomic": "place blue shoes on the shoe rack"}
+{"atomic_index": 486, "atomic": "sit on the floor in front of the bed"}
+{"atomic_index": 487, "atomic": "pick up the black pants from the bed"}
+{"atomic_index": 488, "atomic": "spread the pants flat on the bed"}
+{"atomic_index": 489, "atomic": "fold the bottom of the pants up"}
+{"atomic_index": 490, "atomic": "fold the pants again into a bundle"}
+{"atomic_index": 491, "atomic": "move the folded pants to the side of the bed"}
+{"atomic_index": 492, "atomic": "return to sitting position on the floor"}
+{"atomic_index": 493, "atomic": "sit with hands on lap"}
+{"atomic_index": 494, "atomic": "pick up the black clothes and spread them on the bed"}
+{"atomic_index": 495, "atomic": "fold the black clothes lengthwise"}
+{"atomic_index": 496, "atomic": "fold the black clothes into a rectangle"}
+{"atomic_index": 497, "atomic": "place the folded clothes on the stack"}
+{"atomic_index": 498, "atomic": "return hands to lap and sit still"}
+{"atomic_index": 499, "atomic": "pick up the striped shirt"}
+{"atomic_index": 500, "atomic": "shake out the shirt"}
+{"atomic_index": 501, "atomic": "hold the shoe"}
+{"atomic_index": 502, "atomic": "wrap the other lace and pull through to make a bow"}
+{"atomic_index": 503, "atomic": "place grey shoes on the rack"}
+{"atomic_index": 504, "atomic": "tie a knot with the shoelaces"}
+{"atomic_index": 505, "atomic": "tie a bow with the shoelaces"}
+{"atomic_index": 506, "atomic": "return hands to lap"}
+{"atomic_index": 507, "atomic": "smooth out the pants on the bed"}
+{"atomic_index": 508, "atomic": "move the folded pants aside"}
+{"atomic_index": 509, "atomic": "position the purple book"}
+{"atomic_index": 510, "atomic": "place the black book on the purple book"}
+{"atomic_index": 511, "atomic": "place the orange book on the black book"}
+{"atomic_index": 512, "atomic": "align the stack of books"}
+{"atomic_index": 513, "atomic": "take white slides off the rack"}
+{"atomic_index": 514, "atomic": "take remaining shoes off the rack and arrange on floor"}
+{"atomic_index": 515, "atomic": "place grey sneakers on the bottom shelf"}
+{"atomic_index": 516, "atomic": "finish organizing the shoes"}
+{"atomic_index": 517, "atomic": "observe the shoe"}
+{"atomic_index": 518, "atomic": "pull the initial knot tight"}
+{"atomic_index": 519, "atomic": "form loops with the laces"}
+{"atomic_index": 520, "atomic": "release laces and rest"}
+{"atomic_index": 521, "atomic": "lie back on the bed"}
+{"atomic_index": 522, "atomic": "stand in front of shoe rack"}
+{"atomic_index": 523, "atomic": "remove beige shoes from rack and place on floor"}
+{"atomic_index": 524, "atomic": "remove black shoes from rack and place on floor"}
+{"atomic_index": 525, "atomic": "remove white shoes from rack and place on floor"}
+{"atomic_index": 526, "atomic": "remove grey shoes from rack and place on floor"}
+{"atomic_index": 527, "atomic": "remove slippers from rack and place on floor"}
+{"atomic_index": 528, "atomic": "arrange shoes on floor"}
+{"atomic_index": 529, "atomic": "place beige shoes on rack"}
+{"atomic_index": 530, "atomic": "place black shoes on rack"}
+{"atomic_index": 531, "atomic": "place white shoes on rack"}
+{"atomic_index": 532, "atomic": "place grey shoes on rack"}
+{"atomic_index": 533, "atomic": "place slippers on rack"}
+{"atomic_index": 534, "atomic": "remove dark sneakers from the rack"}
+{"atomic_index": 535, "atomic": "remove blue slippers from the rack"}
+{"atomic_index": 536, "atomic": "place white sneakers on the top shelf"}
+{"atomic_index": 537, "atomic": "place blue slippers on the bottom shelf"}
+{"atomic_index": 538, "atomic": "fold one leg of the pants"}
+{"atomic_index": 539, "atomic": "fold the other leg of the pants"}
+{"atomic_index": 540, "atomic": "fold the pants in half"}
+{"atomic_index": 541, "atomic": "reach for the striped shirt"}
+{"atomic_index": 542, "atomic": "spread the shirt flat on the bed"}
+{"atomic_index": 543, "atomic": "fold the shirt in half again"}
+{"atomic_index": 544, "atomic": "push the folded shirt aside"}
+{"atomic_index": 545, "atomic": "lie back down"}
+{"atomic_index": 546, "atomic": "align and push the stack of books"}
+{"atomic_index": 547, "atomic": "take the beige slippers off the shoe rack"}
+{"atomic_index": 548, "atomic": "take the grey sneakers off the shoe rack"}
+{"atomic_index": 549, "atomic": "take the dark sneakers off the shoe rack"}
+{"atomic_index": 550, "atomic": "take the white sneakers off the shoe rack"}
+{"atomic_index": 551, "atomic": "take the white slippers off the shoe rack"}
+{"atomic_index": 552, "atomic": "place the beige slippers on the shoe rack"}
+{"atomic_index": 553, "atomic": "place the grey sneakers on the shoe rack"}
+{"atomic_index": 554, "atomic": "place the dark sneakers on the shoe rack"}
+{"atomic_index": 555, "atomic": "place the white sneakers on the shoe rack"}
+{"atomic_index": 556, "atomic": "place the white slippers on the shoe rack"}
+{"atomic_index": 557, "atomic": "make a loop"}
+{"atomic_index": 558, "atomic": "wrap the lace around"}
+{"atomic_index": 559, "atomic": "pick up and place the white booklet"}
+{"atomic_index": 560, "atomic": "pick up and stack the blue book"}
+{"atomic_index": 561, "atomic": "reach for the clothes on the bed"}
+{"atomic_index": 562, "atomic": "pick up and spread the grey shirt"}
+{"atomic_index": 563, "atomic": "lay the shirt flat and smooth it"}
+{"atomic_index": 564, "atomic": "reach for the grey pants"}
+{"atomic_index": 565, "atomic": "fold one side of the clothes"}
+{"atomic_index": 566, "atomic": "fold the other side of the clothes"}
+{"atomic_index": 567, "atomic": "adjust the folded clothes"}
+{"atomic_index": 568, "atomic": "lie on the bed quietly"}
+{"atomic_index": 569, "atomic": "pick up the grey clothes and unfold them"}
+{"atomic_index": 570, "atomic": "fold one side of the clothes inward"}
+{"atomic_index": 571, "atomic": "fold the other side of the clothes inward"}
+{"atomic_index": 572, "atomic": "fold the bottom of the clothes upward"}
+{"atomic_index": 573, "atomic": "fold the clothes again to make a compact bundle"}
+{"atomic_index": 574, "atomic": "rest hand on bed"}
+{"atomic_index": 575, "atomic": "return hand to bed"}
+{"atomic_index": 576, "atomic": "tie the cross knot"}
+{"atomic_index": 577, "atomic": "position the first book"}
+{"atomic_index": 578, "atomic": "place the light blue book on the stack"}
+{"atomic_index": 579, "atomic": "remove shoes from the shoe rack"}
+{"atomic_index": 580, "atomic": "place shoes on the shoe rack"}
+{"atomic_index": 581, "atomic": "take white slippers from the top shelf"}
+{"atomic_index": 582, "atomic": "take white sneakers from the middle shelf"}
+{"atomic_index": 583, "atomic": "take blue shoes from the middle shelf"}
+{"atomic_index": 584, "atomic": "take shoes from the bottom shelf"}
+{"atomic_index": 585, "atomic": "place blue shoes on the middle shelf"}
+{"atomic_index": 586, "atomic": "place white slippers on the bottom shelf"}
+{"atomic_index": 587, "atomic": "fold the sleeves"}
+{"atomic_index": 588, "atomic": "fold the bottom up"}
+{"atomic_index": 589, "atomic": "fold the top down"}
+{"atomic_index": 590, "atomic": "untie the shoelaces"}
+{"atomic_index": 591, "atomic": "pull laces straight"}
+{"atomic_index": 592, "atomic": "form loops for bow"}
+{"atomic_index": 593, "atomic": "pull loops to tighten bow"}
+{"atomic_index": 594, "atomic": "pull lace ends to tighten knot"}
+{"atomic_index": 595, "atomic": "make loops and tie the bow"}
+{"atomic_index": 596, "atomic": "tighten and adjust the bow"}
+{"atomic_index": 597, "atomic": "move the black book aside"}
+{"atomic_index": 598, "atomic": "place the orange book on the table"}
+{"atomic_index": 599, "atomic": "stack the white book on the orange book"}
+{"atomic_index": 600, "atomic": "pick up the white book and place it in front"}
+{"atomic_index": 601, "atomic": "pick up the black book and stack it"}
+{"atomic_index": 602, "atomic": "pick up the green book and stack it"}
+{"atomic_index": 603, "atomic": "return hand to resting position"}
+{"atomic_index": 604, "atomic": "pick up and move the black book"}
+{"atomic_index": 605, "atomic": "pick up the red book and stack it"}
+{"atomic_index": 606, "atomic": "pick up the white booklet and stack it"}
+{"atomic_index": 607, "atomic": "pull shoelaces to tighten shoe"}
+{"atomic_index": 608, "atomic": "tie a base knot"}
+{"atomic_index": 609, "atomic": "tie a bow knot"}
+{"atomic_index": 610, "atomic": "pick up the shoelace"}
+{"atomic_index": 611, "atomic": "make a loop with the shoelace"}
+{"atomic_index": 612, "atomic": "reach for the shoelaces"}
+{"atomic_index": 613, "atomic": "pick up the shoe and pull laces"}
+{"atomic_index": 614, "atomic": "tie a bow"}
+{"atomic_index": 615, "atomic": "fold the clothes into a bundle"}
+{"atomic_index": 616, "atomic": "sit on the sofa"}
+{"atomic_index": 617, "atomic": "make loops with the shoelaces"}
+{"atomic_index": 618, "atomic": "place the folded garment aside"}
+{"atomic_index": 619, "atomic": "pick up and unfold the grey garment"}
+{"atomic_index": 620, "atomic": "shake out the garment"}
+{"atomic_index": 621, "atomic": "lay the garment flat on the bed"}
+{"atomic_index": 622, "atomic": "fold the left side of the garment"}
+{"atomic_index": 623, "atomic": "fold the right side of the garment"}
+{"atomic_index": 624, "atomic": "fold the bottom of the garment up"}
+{"atomic_index": 625, "atomic": "move the folded garment aside"}
+{"atomic_index": 626, "atomic": "rest arm on desk"}
+{"atomic_index": 627, "atomic": "place a book on the desk"}
+{"atomic_index": 628, "atomic": "pick up the black clothes"}
+{"atomic_index": 629, "atomic": "spread the black clothes on the bed"}
+{"atomic_index": 630, "atomic": "fold the black clothes"}
+{"atomic_index": 631, "atomic": "take beige slippers from the shoe rack"}
+{"atomic_index": 632, "atomic": "take grey sneakers from the shoe rack"}
+{"atomic_index": 633, "atomic": "take grey slippers from the shoe rack"}
+{"atomic_index": 634, "atomic": "take white shoes from the shoe rack"}
+{"atomic_index": 635, "atomic": "put grey slippers on the shoe rack"}
+{"atomic_index": 636, "atomic": "put white shoes on the shoe rack"}
+{"atomic_index": 637, "atomic": "pick up a book and place it on the table"}
+{"atomic_index": 638, "atomic": "reach for the grey clothes"}
+{"atomic_index": 639, "atomic": "lift and align the clothes"}
+{"atomic_index": 640, "atomic": "place the folded clothes on the pile"}
+{"atomic_index": 641, "atomic": "reach for and move the black book closer"}
+{"atomic_index": 642, "atomic": "take blue shoes off the rack"}
+{"atomic_index": 643, "atomic": "take silver shoes off the rack"}
+{"atomic_index": 644, "atomic": "place silver shoes on the bottom shelf"}
+{"atomic_index": 645, "atomic": "adjust camera and wait"}
+{"atomic_index": 646, "atomic": "lay the jeans on the bed"}
+{"atomic_index": 647, "atomic": "fold the legs together"}
+{"atomic_index": 648, "atomic": "fold the jeans up"}
+{"atomic_index": 649, "atomic": "move the purple book to the stacking area"}
+{"atomic_index": 650, "atomic": "pull the lace through the hole"}
+{"atomic_index": 651, "atomic": "unfold the black pants"}
+{"atomic_index": 652, "atomic": "fold one leg of the pants over the other"}
+{"atomic_index": 653, "atomic": "fold the top of the pants down"}
+{"atomic_index": 654, "atomic": "move a book closer to the center"}
+{"atomic_index": 655, "atomic": "place a black book on the stack"}
+{"atomic_index": 656, "atomic": "place a blue book on the stack"}
+{"atomic_index": 657, "atomic": "place an orange book on the stack"}
+{"atomic_index": 658, "atomic": "place a white book on the stack"}
+{"atomic_index": 659, "atomic": "remove shoes from the rack"}
+{"atomic_index": 660, "atomic": "align shoes on the floor"}
+{"atomic_index": 661, "atomic": "place shoes onto the rack"}
+{"atomic_index": 662, "atomic": "sit in front of the organized shoe rack"}
+{"atomic_index": 663, "atomic": "take the beige slippers off the rack"}
+{"atomic_index": 664, "atomic": "take the black sneakers off the rack"}
+{"atomic_index": 665, "atomic": "take the blue shoes off the rack"}
+{"atomic_index": 666, "atomic": "take the white sneakers off the rack"}
+{"atomic_index": 667, "atomic": "take the white slippers off the rack"}
+{"atomic_index": 668, "atomic": "place the black sneakers on the rack"}
+{"atomic_index": 669, "atomic": "place the blue shoes on the rack"}
+{"atomic_index": 670, "atomic": "unfold the shirt"}
+{"atomic_index": 671, "atomic": "lay the shirt flat"}
+{"atomic_index": 672, "atomic": "fold the left side"}
+{"atomic_index": 673, "atomic": "fold the right side"}
+{"atomic_index": 674, "atomic": "pick up and unfold the jeans"}
+{"atomic_index": 675, "atomic": "straighten and align the jeans legs"}
+{"atomic_index": 676, "atomic": "stack the black book on the white book"}
+{"atomic_index": 677, "atomic": "stack the green book on the pile"}
+{"atomic_index": 678, "atomic": "stack the orange book on the pile"}
+{"atomic_index": 679, "atomic": "stack the small white book on the pile"}
+{"atomic_index": 680, "atomic": "adjust the shoe fit"}
+{"atomic_index": 681, "atomic": "form loops with the shoelaces"}
+{"atomic_index": 682, "atomic": "pull the shoelaces taut"}
+{"atomic_index": 683, "atomic": "make loops with the laces"}
+{"atomic_index": 684, "atomic": "tie and tighten the bow"}
+{"atomic_index": 685, "atomic": "pick up the light blue book"}
+{"atomic_index": 686, "atomic": "pick up the black book and place it on the table"}
+{"atomic_index": 687, "atomic": "take blue shoes and beige slippers from the top shelf"}
+{"atomic_index": 688, "atomic": "take white sneakers and white slippers from the top shelf"}
+{"atomic_index": 689, "atomic": "take grey slippers from the middle shelf"}
+{"atomic_index": 690, "atomic": "pick up white slippers from the rack and place on the floor"}
+{"atomic_index": 691, "atomic": "pick up white sneakers from the rack and place on the floor"}
+{"atomic_index": 692, "atomic": "pick up brown slippers from the rack and place on the floor"}
+{"atomic_index": 693, "atomic": "pick up grey sneakers from the rack and place on the floor"}
+{"atomic_index": 694, "atomic": "pick up blue shoes from the rack and place on the floor"}
+{"atomic_index": 695, "atomic": "pick up grey sneakers from the floor and place on the rack"}
+{"atomic_index": 696, "atomic": "pick up blue shoes from the floor and place on the rack"}
+{"atomic_index": 697, "atomic": "rest hands on the desk"}
+{"atomic_index": 698, "atomic": "pick up the white book and place it"}
+{"atomic_index": 699, "atomic": "reach for and pull the clothes closer"}
+{"atomic_index": 700, "atomic": "align the clothes on the lap"}
+{"atomic_index": 701, "atomic": "put hands back on legs"}
+{"atomic_index": 702, "atomic": "remove brown slippers from the shoe rack"}
+{"atomic_index": 703, "atomic": "remove white slippers from the shoe rack"}
+{"atomic_index": 704, "atomic": "lay the pants flat on the bed"}
+{"atomic_index": 705, "atomic": "fold the pants into a rectangle"}
+{"atomic_index": 706, "atomic": "fold the shirt"}
+{"atomic_index": 707, "atomic": "move the shirt to the pile"}
+{"atomic_index": 708, "atomic": "stand beside the bed"}
+{"atomic_index": 709, "atomic": "align and smooth the pants"}
+{"atomic_index": 710, "atomic": "fold the pants into a square and smooth"}
+{"atomic_index": 711, "atomic": "take shoes from the top shelf of the rack"}
+{"atomic_index": 712, "atomic": "take black sneakers from the middle shelf of the rack"}
+{"atomic_index": 713, "atomic": "take grey sneakers from the middle shelf of the rack"}
+{"atomic_index": 714, "atomic": "take shoes from the bottom shelf of the rack"}
+{"atomic_index": 715, "atomic": "arrange the shoes on the floor"}
+{"atomic_index": 716, "atomic": "place the beige slippers on the top shelf"}
+{"atomic_index": 717, "atomic": "place the black sneakers on the middle shelf"}
+{"atomic_index": 718, "atomic": "place the white sneakers on the bottom shelf"}
+{"atomic_index": 719, "atomic": "place the white slippers on the top shelf"}
+{"atomic_index": 720, "atomic": "pick up and unfold the blanket"}
+{"atomic_index": 721, "atomic": "lay the blanket flat on the bed"}
+{"atomic_index": 722, "atomic": "fold the blanket"}
+{"atomic_index": 723, "atomic": "move the folded blanket to the side"}
+{"atomic_index": 724, "atomic": "spread out the clothes"}
+{"atomic_index": 725, "atomic": "fold the clothes upwards"}
+{"atomic_index": 726, "atomic": "move the folded clothes"}
+{"atomic_index": 727, "atomic": "take grey sneakers off the rack"}
+{"atomic_index": 728, "atomic": "stand and observe the organized shoes"}
+{"atomic_index": 729, "atomic": "tie the loops"}
+{"atomic_index": 730, "atomic": "rest hands"}
+{"atomic_index": 731, "atomic": "move the light blue book closer"}
+{"atomic_index": 732, "atomic": "move the orange book closer"}
+{"atomic_index": 733, "atomic": "remove brown slippers from the rack"}
+{"atomic_index": 734, "atomic": "remove black sneakers from the rack"}
+{"atomic_index": 735, "atomic": "remove white slippers from the rack"}
+{"atomic_index": 736, "atomic": "place brown slippers on the rack"}
+{"atomic_index": 737, "atomic": "place black sneakers on the rack"}
+{"atomic_index": 738, "atomic": "sit back and rest"}
+{"atomic_index": 739, "atomic": "lift and align the shirt"}
+{"atomic_index": 740, "atomic": "unfold and lay the clothes flat"}
+{"atomic_index": 741, "atomic": "take white slides from the shoe rack"}
+{"atomic_index": 742, "atomic": "tighten the shoelace knot"}
+{"atomic_index": 743, "atomic": "take brown slippers off the rack"}
+{"atomic_index": 744, "atomic": "sit and look at the shoe"}
+{"atomic_index": 745, "atomic": "tie the initial cross knot"}
+{"atomic_index": 746, "atomic": "form the bow knot"}
+{"atomic_index": 747, "atomic": "put hands down"}
+{"atomic_index": 748, "atomic": "lift and spread the clothes"}
+{"atomic_index": 749, "atomic": "move the purple book"}
+{"atomic_index": 750, "atomic": "align the books"}
+{"atomic_index": 751, "atomic": "take a pair of beige slippers from the rack and place on the floor"}
+{"atomic_index": 752, "atomic": "take a pair of dark sneakers from the rack and place on the floor"}
+{"atomic_index": 753, "atomic": "take a pair of grey sneakers from the rack and place on the floor"}
+{"atomic_index": 754, "atomic": "take a pair of white slippers from the rack and place on the floor"}
+{"atomic_index": 755, "atomic": "take a pair of white shoes from the rack and place on the floor"}
+{"atomic_index": 756, "atomic": "pick up the beige slippers from the floor and place on the rack"}
+{"atomic_index": 757, "atomic": "pick up the dark sneakers from the floor and place on the rack"}
+{"atomic_index": 758, "atomic": "pick up the grey sneakers from the floor and place on the rack"}
+{"atomic_index": 759, "atomic": "pick up the white slippers from the floor and place on the rack"}
+{"atomic_index": 760, "atomic": "pick up the white shoes from the floor and place on the rack"}
+{"atomic_index": 761, "atomic": "thread the lace through the eyelet"}
+{"atomic_index": 762, "atomic": "tie the shoelaces"}
+{"atomic_index": 763, "atomic": "take a pair of slippers from the top shelf and place on the floor"}
+{"atomic_index": 764, "atomic": "take a pair of white sneakers from the middle shelf and place on the floor"}
+{"atomic_index": 765, "atomic": "take a pair of white shoes from the top shelf and place on the floor"}
+{"atomic_index": 766, "atomic": "take a pair of beige slippers from the bottom shelf and place on the floor"}
+{"atomic_index": 767, "atomic": "take a pair of blue shoes from the bottom shelf and place on the floor"}
+{"atomic_index": 768, "atomic": "pick up the blue shoes from the floor and place on the bottom shelf"}
+{"atomic_index": 769, "atomic": "pick up the white sneakers from the floor and place on the middle shelf"}
+{"atomic_index": 770, "atomic": "pick up the white slippers from the floor and place on the top shelf"}
+{"atomic_index": 771, "atomic": "pick up the beige slippers from the floor and place on the top shelf"}
+{"atomic_index": 772, "atomic": "pick up the white shoes from the floor and place on the bottom shelf"}
+{"atomic_index": 773, "atomic": "sit back and observe the organized shoes"}
+{"atomic_index": 774, "atomic": "take blue sneakers off the top shelf and place on the floor"}
+{"atomic_index": 775, "atomic": "take beige slippers off the top shelf and place on the floor"}
+{"atomic_index": 776, "atomic": "take white sneakers off the top shelf and place on the floor"}
+{"atomic_index": 777, "atomic": "take white slippers off the middle shelf and place on the floor"}
+{"atomic_index": 778, "atomic": "take blue shoes off the middle shelf and place on the floor"}
+{"atomic_index": 779, "atomic": "take shoes off the bottom shelf and place on the floor"}
+{"atomic_index": 780, "atomic": "place blue sneakers on the middle shelf"}
+{"atomic_index": 781, "atomic": "place blue shoes on the bottom shelf"}
+{"atomic_index": 782, "atomic": "place the black book"}
+{"atomic_index": 783, "atomic": "stack the blue book"}
+{"atomic_index": 784, "atomic": "pick up and spread the pants"}
+{"atomic_index": 785, "atomic": "press the folded pants"}
+{"atomic_index": 786, "atomic": "thread the shoelace into the shoe"}
+{"atomic_index": 787, "atomic": "sit near the shoe rack"}
+{"atomic_index": 788, "atomic": "remove brown slippers from the top shelf"}
+{"atomic_index": 789, "atomic": "remove grey slippers from the middle shelf"}
+{"atomic_index": 790, "atomic": "remove dark sneakers from the bottom shelf"}
+{"atomic_index": 791, "atomic": "remove grey sneakers from the bottom shelf"}
+{"atomic_index": 792, "atomic": "place brown slippers on the top shelf"}
+{"atomic_index": 793, "atomic": "pick up the thick orange book and stack it"}
+{"atomic_index": 794, "atomic": "remove the beige slippers from the rack and place them on the floor"}
+{"atomic_index": 795, "atomic": "remove the grey shoes from the rack and place them on the floor"}
+{"atomic_index": 796, "atomic": "remove the white slippers from the rack and place them on the floor"}
+{"atomic_index": 797, "atomic": "remove the white sneakers from the rack and place them on the floor"}
+{"atomic_index": 798, "atomic": "remove the dark shoes from the rack and place them on the floor"}
+{"atomic_index": 799, "atomic": "wait and observe the shoes on the floor"}
+{"atomic_index": 800, "atomic": "pick up the beige slippers from the floor and place them on the top shelf"}
+{"atomic_index": 801, "atomic": "pick up the grey shoes from the floor and place them on the middle shelf"}
+{"atomic_index": 802, "atomic": "pick up the white slippers from the floor and place them on the top shelf"}
+{"atomic_index": 803, "atomic": "pick up the white sneakers from the floor and place them on the middle shelf"}
+{"atomic_index": 804, "atomic": "pick up the dark shoes from the floor and place them on the bottom shelf"}
+{"atomic_index": 805, "atomic": "stand still after organizing the shoes"}
+{"atomic_index": 806, "atomic": "adjust the shoelace"}
+{"atomic_index": 807, "atomic": "tie a starting knot"}
+{"atomic_index": 808, "atomic": "tighten the base knot"}
+{"atomic_index": 809, "atomic": "wrap the lace"}
+{"atomic_index": 810, "atomic": "shake out the jeans"}
+{"atomic_index": 811, "atomic": "align the jeans on the bed"}
+{"atomic_index": 812, "atomic": "fold the jeans into a square"}
+{"atomic_index": 813, "atomic": "place the folded jeans aside"}
+{"atomic_index": 814, "atomic": "put the folded clothes aside"}
+{"atomic_index": 815, "atomic": "pick up the white and purple book and place it on the table"}
+{"atomic_index": 816, "atomic": "thread the shoelace through the eyelet"}
+{"atomic_index": 817, "atomic": "tie a knot with the shoelace"}
+{"atomic_index": 818, "atomic": "straighten the shoelaces"}
+{"atomic_index": 819, "atomic": "put white spoon in bowl"}
+{"atomic_index": 820, "atomic": "put ladle in bowl"}
+{"atomic_index": 821, "atomic": "put strainer in bowl"}
+{"atomic_index": 822, "atomic": "put chopsticks in holder"}
+{"atomic_index": 823, "atomic": "put spoon in bowl"}
+{"atomic_index": 824, "atomic": "hold the empty blue box"}
+{"atomic_index": 825, "atomic": "pick up items from the table and place them into the box"}
+{"atomic_index": 826, "atomic": "hold the blue box containing the items"}
+{"atomic_index": 827, "atomic": "pick up chopsticks and place in holder"}
+{"atomic_index": 828, "atomic": "pick up spoon and place in bowl"}
+{"atomic_index": 829, "atomic": "pick up chopstick and place in holder"}
+{"atomic_index": 830, "atomic": "wait at the table"}
+{"atomic_index": 831, "atomic": "stack the center blue plate"}
+{"atomic_index": 832, "atomic": "stack the beige plate"}
+{"atomic_index": 833, "atomic": "stack the bottom right white plate"}
+{"atomic_index": 834, "atomic": "stack the left white plate"}
+{"atomic_index": 835, "atomic": "stack the small bowl"}
+{"atomic_index": 836, "atomic": "rest hands after stacking"}
+{"atomic_index": 837, "atomic": "stack the blue plate"}
+{"atomic_index": 838, "atomic": "stack the bottom white plate"}
+{"atomic_index": 839, "atomic": "stack the right white plate"}
+{"atomic_index": 840, "atomic": "rest hand near the container"}
+{"atomic_index": 841, "atomic": "take out the orange box"}
+{"atomic_index": 842, "atomic": "take out the blue box"}
+{"atomic_index": 843, "atomic": "take out the white bottle"}
+{"atomic_index": 844, "atomic": "take out the green box"}
+{"atomic_index": 845, "atomic": "take out the flat box"}
+{"atomic_index": 846, "atomic": "arrange the items on the table"}
+{"atomic_index": 847, "atomic": "take out the red box"}
+{"atomic_index": 848, "atomic": "take out the white box"}
+{"atomic_index": 849, "atomic": "take out the yellow box"}
+{"atomic_index": 850, "atomic": "pick up the white ladle and place it in the bowl"}
+{"atomic_index": 851, "atomic": "pick up the metal spoon and place it in the bowl"}
+{"atomic_index": 852, "atomic": "pick up a pair of chopsticks and place them in the holder"}
+{"atomic_index": 853, "atomic": "pick up another pair of chopsticks and place them in the holder"}
+{"atomic_index": 854, "atomic": "pick up the last pair of chopsticks and place them in the holder"}
+{"atomic_index": 855, "atomic": "pick up the remaining spoon and place it in the bowl"}
+{"atomic_index": 856, "atomic": "pick up a pen and place it in the basket"}
+{"atomic_index": 857, "atomic": "pick up another pen and place it in the basket"}
+{"atomic_index": 858, "atomic": "pick up a white correction pen and place it in the basket"}
+{"atomic_index": 859, "atomic": "pick up the tape and stapler and place them in the basket"}
+{"atomic_index": 860, "atomic": "pick up the calculator and place it in the basket"}
+{"atomic_index": 861, "atomic": "prepare to stack the dishes"}
+{"atomic_index": 862, "atomic": "stack the blue plate on the beige plate"}
+{"atomic_index": 863, "atomic": "stack the white plate on the blue plate"}
+{"atomic_index": 864, "atomic": "stack the other white plate on the stack"}
+{"atomic_index": 865, "atomic": "stack the small bowl on the stack"}
+{"atomic_index": 866, "atomic": "put pens into the cup"}
+{"atomic_index": 867, "atomic": "put calculator into the basket"}
+{"atomic_index": 868, "atomic": "put tape into the basket"}
+{"atomic_index": 869, "atomic": "sit at the desk"}
+{"atomic_index": 870, "atomic": "pick up the calculator and put it in the basket"}
+{"atomic_index": 871, "atomic": "pick up the tape and put it in the basket"}
+{"atomic_index": 872, "atomic": "pick up the correction tape and put it in the basket"}
+{"atomic_index": 873, "atomic": "pick up the eraser and put it in the basket"}
+{"atomic_index": 874, "atomic": "pick up a pen and put it in the cup"}
+{"atomic_index": 875, "atomic": "pick up another pen and put it in the cup"}
+{"atomic_index": 876, "atomic": "pick up the last pen and put it in the cup"}
+{"atomic_index": 877, "atomic": "move the cup and basket"}
+{"atomic_index": 878, "atomic": "sit at the table observing the dishes"}
+{"atomic_index": 879, "atomic": "stack the blue plate onto the beige plate"}
+{"atomic_index": 880, "atomic": "stack the second blue plate onto the pile"}
+{"atomic_index": 881, "atomic": "stack the white bowl onto the pile"}
+{"atomic_index": 882, "atomic": "stack the second white bowl onto the pile"}
+{"atomic_index": 883, "atomic": "stack the small cup onto the pile"}
+{"atomic_index": 884, "atomic": "rest hands after finishing stacking"}
+{"atomic_index": 885, "atomic": "stand at the counter"}
+{"atomic_index": 886, "atomic": "move the blue plate to the center"}
+{"atomic_index": 887, "atomic": "stack the white plate"}
+{"atomic_index": 888, "atomic": "stack the first small bowl"}
+{"atomic_index": 889, "atomic": "stack the second small bowl"}
+{"atomic_index": 890, "atomic": "stand at the sink"}
+{"atomic_index": 891, "atomic": "move the blue plate"}
+{"atomic_index": 892, "atomic": "stack the second white plate"}
+{"atomic_index": 893, "atomic": "hold the blue box"}
+{"atomic_index": 894, "atomic": "move items on the table"}
+{"atomic_index": 895, "atomic": "place the tape into the box"}
+{"atomic_index": 896, "atomic": "place the white object into the box"}
+{"atomic_index": 897, "atomic": "place the scissors into the box"}
+{"atomic_index": 898, "atomic": "place the tool into the box"}
+{"atomic_index": 899, "atomic": "pick up a third pen and place it in the basket"}
+{"atomic_index": 900, "atomic": "pick up the pencil case and place it in the basket"}
+{"atomic_index": 901, "atomic": "pick up the calculator and tape and place them in the basket"}
+{"atomic_index": 902, "atomic": "pick up the white object and place it in the basket"}
+{"atomic_index": 903, "atomic": "put the spoon into the bowl"}
+{"atomic_index": 904, "atomic": "put the ladle into the bowl"}
+{"atomic_index": 905, "atomic": "put the chopsticks into the container"}
+{"atomic_index": 906, "atomic": "put the serving spoon into the bowl"}
+{"atomic_index": 907, "atomic": "stack the white bowl"}
+{"atomic_index": 908, "atomic": "rest hands on counter"}
+{"atomic_index": 909, "atomic": "fold the pants upwards"}
+{"atomic_index": 910, "atomic": "place the folded pants on the pile"}
+{"atomic_index": 911, "atomic": "sit back on the floor"}
+{"atomic_index": 912, "atomic": "pick up and stack the blue plate"}
+{"atomic_index": 913, "atomic": "pick up and stack the beige plate"}
+{"atomic_index": 914, "atomic": "pick up and stack the large metal bowl"}
+{"atomic_index": 915, "atomic": "pick up and stack the small metal bowl"}
+{"atomic_index": 916, "atomic": "pick up and stack the white cup"}
+{"atomic_index": 917, "atomic": "put the calculator into the basket"}
+{"atomic_index": 918, "atomic": "put the tape into the basket"}
+{"atomic_index": 919, "atomic": "put a pen into the cup"}
+{"atomic_index": 920, "atomic": "put a marker into the cup"}
+{"atomic_index": 921, "atomic": "turn head to the right"}
+{"atomic_index": 922, "atomic": "pick up a stick and place it in the cup"}
+{"atomic_index": 923, "atomic": "adjust the phone and calculator"}
+{"atomic_index": 924, "atomic": "arrange pens in the cup"}
+{"atomic_index": 925, "atomic": "touch the tape"}
+{"atomic_index": 926, "atomic": "pick up a red marker and place it in the cup"}
+{"atomic_index": 927, "atomic": "pick up the tape and phone and place them in the basket"}
+{"atomic_index": 928, "atomic": "put a pen into the basket"}
+{"atomic_index": 929, "atomic": "put another pen into the basket"}
+{"atomic_index": 930, "atomic": "put the pencil case and small box into the basket"}
+{"atomic_index": 931, "atomic": "put the calculator and tape into the basket"}
+{"atomic_index": 932, "atomic": "rest hands on the cleared desk"}
+{"atomic_index": 933, "atomic": "pick up a spoon and place it in the bowl"}
+{"atomic_index": 934, "atomic": "pick up chopsticks and place them in the basket"}
+{"atomic_index": 935, "atomic": "pick up a ladle and place it in the basket"}
+{"atomic_index": 936, "atomic": "sit still in front of the table"}
+{"atomic_index": 937, "atomic": "pick up and stack the white bowl"}
+{"atomic_index": 938, "atomic": "pick up and stack the small bowl"}
+{"atomic_index": 939, "atomic": "sit still with hands resting"}
+{"atomic_index": 940, "atomic": "pick up the black pen"}
+{"atomic_index": 941, "atomic": "place the black pen in the container"}
+{"atomic_index": 942, "atomic": "pick up the small brown object"}
+{"atomic_index": 943, "atomic": "place the small brown object in the container"}
+{"atomic_index": 944, "atomic": "pick up the white compact"}
+{"atomic_index": 945, "atomic": "place the white compact in the container"}
+{"atomic_index": 946, "atomic": "pick up the remote control"}
+{"atomic_index": 947, "atomic": "pick up the white bottle"}
+{"atomic_index": 948, "atomic": "place the white bottle in the container"}
+{"atomic_index": 949, "atomic": "pick up the small white jar"}
+{"atomic_index": 950, "atomic": "place the small white jar in the container"}
+{"atomic_index": 951, "atomic": "rest hand near container"}
+{"atomic_index": 952, "atomic": "take out medicine boxes"}
+{"atomic_index": 953, "atomic": "take out yellow box"}
+{"atomic_index": 954, "atomic": "take out red box"}
+{"atomic_index": 955, "atomic": "take out white bottle"}
+{"atomic_index": 956, "atomic": "take out blue box"}
+{"atomic_index": 957, "atomic": "pick up the gold tool"}
+{"atomic_index": 958, "atomic": "place the gold tool in the box"}
+{"atomic_index": 959, "atomic": "pick up the scissors"}
+{"atomic_index": 960, "atomic": "place the scissors in the box"}
+{"atomic_index": 961, "atomic": "move the white item to the side tray"}
+{"atomic_index": 962, "atomic": "move the purple packet to the side tray"}
+{"atomic_index": 963, "atomic": "move the yellow packet to the side tray"}
+{"atomic_index": 964, "atomic": "move the white packet to the side tray"}
+{"atomic_index": 965, "atomic": "pick up the tape"}
+{"atomic_index": 966, "atomic": "place the tape in the box"}
+{"atomic_index": 967, "atomic": "reach for and pick up the dark clothing"}
+{"atomic_index": 968, "atomic": "spread the clothing flat on the bed"}
+{"atomic_index": 969, "atomic": "fold the clothing lengthwise"}
+{"atomic_index": 970, "atomic": "fold the clothing into a compact rectangle"}
+{"atomic_index": 971, "atomic": "move the folded clothing aside and return to resting position"}
+{"atomic_index": 972, "atomic": "place the small packet in the box"}
+{"atomic_index": 973, "atomic": "place the red packet in the box"}
+{"atomic_index": 974, "atomic": "place the black pen in the box"}
+{"atomic_index": 975, "atomic": "place the silver tool in the box"}
+{"atomic_index": 976, "atomic": "move the blue packet to the tray"}
+{"atomic_index": 977, "atomic": "pick up a pen and put it in the pen holder"}
+{"atomic_index": 978, "atomic": "pick up another pen and put it in the pen holder"}
+{"atomic_index": 979, "atomic": "pick up a third pen and put it in the pen holder"}
+{"atomic_index": 980, "atomic": "pick up the white object and put it in the basket"}
+{"atomic_index": 981, "atomic": "rest hands at the table"}
+{"atomic_index": 982, "atomic": "pick up the screwdriver"}
+{"atomic_index": 983, "atomic": "place the screwdriver into the box"}
+{"atomic_index": 984, "atomic": "take out blue and red boxes from tray"}
+{"atomic_index": 985, "atomic": "take out green box from tray"}
+{"atomic_index": 986, "atomic": "take out white packet from tray"}
+{"atomic_index": 987, "atomic": "take out yellow box from tray"}
+{"atomic_index": 988, "atomic": "take out small bottle from tray"}
+{"atomic_index": 989, "atomic": "smooth the jeans"}
+{"atomic_index": 990, "atomic": "fold the jeans widthwise"}
+{"atomic_index": 991, "atomic": "fold the pants in half lengthwise"}
+{"atomic_index": 992, "atomic": "fold the pants in half widthwise"}
+{"atomic_index": 993, "atomic": "move the pants to the pile"}
+{"atomic_index": 994, "atomic": "return hands to resting position"}
+{"atomic_index": 995, "atomic": "stack the second white bowl"}
+{"atomic_index": 996, "atomic": "stack the first blue plate"}
+{"atomic_index": 997, "atomic": "stack the second blue plate"}
+{"atomic_index": 998, "atomic": "stack the first metal bowl"}
+{"atomic_index": 999, "atomic": "stack the second metal bowl"}
+{"atomic_index": 1000, "atomic": "stack the white cup"}
+{"atomic_index": 1001, "atomic": "hold the cup with the right hand"}
+{"atomic_index": 1002, "atomic": "pick up the marker and put it in the cup"}
+{"atomic_index": 1003, "atomic": "pick up the tape and glasses case and put them in the basket"}
+{"atomic_index": 1004, "atomic": "pick up the calculator and small box and put them in the basket"}
+{"atomic_index": 1005, "atomic": "pick up the beige plate and place it on the blue plate"}
+{"atomic_index": 1006, "atomic": "pick up the blue plate and place it on the stack"}
+{"atomic_index": 1007, "atomic": "pick up the white plate and place it on the stack"}
+{"atomic_index": 1008, "atomic": "pick up the small bowl and place it on the stack"}
+{"atomic_index": 1009, "atomic": "rest hand near the stacked plates"}
+{"atomic_index": 1010, "atomic": "stand at the kitchen counter"}
+{"atomic_index": 1011, "atomic": "move the beige plate to the center"}
+{"atomic_index": 1012, "atomic": "stack the small white bowl on the white plate"}
+{"atomic_index": 1013, "atomic": "adjust the stack of dishes"}
+{"atomic_index": 1014, "atomic": "rest hand on the counter"}
+{"atomic_index": 1015, "atomic": "wait at the sink"}
+{"atomic_index": 1016, "atomic": "stack the small cup"}
+{"atomic_index": 1017, "atomic": "rest hands on the counter"}
+{"atomic_index": 1018, "atomic": "pick up black tool and place in container"}
+{"atomic_index": 1019, "atomic": "pick up makeup brush and place in container"}
+{"atomic_index": 1020, "atomic": "pick up small bottle and place in container"}
+{"atomic_index": 1021, "atomic": "pick up pink sponge and place in container"}
+{"atomic_index": 1022, "atomic": "pick up small items and place in container"}
+{"atomic_index": 1023, "atomic": "pick up brush and place in container"}
+{"atomic_index": 1024, "atomic": "put calculator and case into the basket"}
+{"atomic_index": 1025, "atomic": "put black pen into the cup"}
+{"atomic_index": 1026, "atomic": "put ruler into the cup"}
+{"atomic_index": 1027, "atomic": "put silver pen into the cup"}
+{"atomic_index": 1028, "atomic": "put red pen into the basket"}
+{"atomic_index": 1029, "atomic": "pick up and put down small red object"}
+{"atomic_index": 1030, "atomic": "move white container"}
+{"atomic_index": 1031, "atomic": "reach for and grasp scissors"}
+{"atomic_index": 1032, "atomic": "place scissors in blue box"}
+{"atomic_index": 1033, "atomic": "pick up tape roll"}
+{"atomic_index": 1034, "atomic": "place tape roll in blue box"}
+{"atomic_index": 1035, "atomic": "stack the white bowl with the small bowl"}
+{"atomic_index": 1036, "atomic": "pick up the strainer and place it in the bowl"}
+{"atomic_index": 1037, "atomic": "pick up the white spoon and place it in the bowl"}
+{"atomic_index": 1038, "atomic": "pick up the chopsticks and place them in the container"}
+{"atomic_index": 1039, "atomic": "pick up the metal spoon and place it in the container"}
+{"atomic_index": 1040, "atomic": "pick up the spoon and place it in the bowl"}
+{"atomic_index": 1041, "atomic": "reach for items on the table"}
+{"atomic_index": 1042, "atomic": "place the pen into the box"}
+{"atomic_index": 1043, "atomic": "hold the box with items"}
+{"atomic_index": 1044, "atomic": "pick up small tools from the table"}
+{"atomic_index": 1045, "atomic": "place the small tools into the box"}
+{"atomic_index": 1046, "atomic": "pick up scissors and place into the box"}
+{"atomic_index": 1047, "atomic": "pick up tape and place into the box"}
+{"atomic_index": 1048, "atomic": "hold the box with the tools"}
+{"atomic_index": 1049, "atomic": "place spoon in bowl"}
+{"atomic_index": 1050, "atomic": "place chopsticks in holder"}
+{"atomic_index": 1051, "atomic": "pick up a white pen and place it in the cup"}
+{"atomic_index": 1052, "atomic": "pick up a black pen and place it in the cup"}
+{"atomic_index": 1053, "atomic": "pick up a pink item and place it in the cup"}
+{"atomic_index": 1054, "atomic": "pick up the tape and place it in the basket"}
+{"atomic_index": 1055, "atomic": "straighten the shoelace"}
+{"atomic_index": 1056, "atomic": "reach for and pick up the dark garment"}
+{"atomic_index": 1057, "atomic": "spread and smooth the garment on the bed"}
+{"atomic_index": 1058, "atomic": "fold the garment in half"}
+{"atomic_index": 1059, "atomic": "fold the garment again"}
+{"atomic_index": 1060, "atomic": "move the folded garment to the side"}
+{"atomic_index": 1061, "atomic": "thread the shoelace"}
+{"atomic_index": 1062, "atomic": "tighten and release the knot"}
+{"atomic_index": 1063, "atomic": "place hands on lap"}
+{"atomic_index": 1064, "atomic": "pick up the purple book"}
+{"atomic_index": 1065, "atomic": "pick up the garment"}
+{"atomic_index": 1066, "atomic": "unfold the garment"}
+{"atomic_index": 1067, "atomic": "smooth the garment"}
+{"atomic_index": 1068, "atomic": "take brown slippers from the top shelf"}
+{"atomic_index": 1069, "atomic": "take white slippers from the middle shelf"}
+{"atomic_index": 1070, "atomic": "take dark sneakers from the bottom shelf"}
+{"atomic_index": 1071, "atomic": "place white slippers on the middle shelf"}
+{"atomic_index": 1072, "atomic": "move the first book to the center"}
+{"atomic_index": 1073, "atomic": "stack the second book"}
+{"atomic_index": 1074, "atomic": "stack the third book"}
+{"atomic_index": 1075, "atomic": "stack the fourth book"}
+{"atomic_index": 1076, "atomic": "stack the fifth book"}
+{"atomic_index": 1077, "atomic": "return hand to the table"}
+{"atomic_index": 1078, "atomic": "move the white book to the front"}
+{"atomic_index": 1079, "atomic": "place the black book on top"}
+{"atomic_index": 1080, "atomic": "place the green book on top"}
+{"atomic_index": 1081, "atomic": "place the small white book on top"}
+{"atomic_index": 1082, "atomic": "place the orange book on top"}
+{"atomic_index": 1083, "atomic": "remove grey shoes from the rack"}
+{"atomic_index": 1084, "atomic": "remove sneakers from the rack"}
+{"atomic_index": 1085, "atomic": "place sneakers on the rack"}
+{"atomic_index": 1086, "atomic": "sit quietly in front of the bed"}
+{"atomic_index": 1087, "atomic": "pick up the jeans from the bed"}
+{"atomic_index": 1088, "atomic": "straighten the jeans and lay them on the bed"}
+{"atomic_index": 1089, "atomic": "smooth out the jeans on the bed"}
+{"atomic_index": 1090, "atomic": "fold the jeans again into a rectangle"}
+{"atomic_index": 1091, "atomic": "move the folded jeans aside and return to resting position"}
+{"atomic_index": 1092, "atomic": "take out the yellow medicine box"}
+{"atomic_index": 1093, "atomic": "take out the orange medicine box"}
+{"atomic_index": 1094, "atomic": "take out the blue medicine box"}
+{"atomic_index": 1095, "atomic": "arrange the medicine boxes"}
+{"atomic_index": 1096, "atomic": "take out the white medicine bottle"}
+{"atomic_index": 1097, "atomic": "arrange the medicines on the table"}
+{"atomic_index": 1098, "atomic": "take out the green medicine box"}
+{"atomic_index": 1099, "atomic": "rest hand near the empty container"}
+{"atomic_index": 1100, "atomic": "rest hand on desk"}
+{"atomic_index": 1101, "atomic": "pick up a pencil and put it in the cup"}
+{"atomic_index": 1102, "atomic": "pick up a small object and put it in the cup"}
+{"atomic_index": 1103, "atomic": "pick up a black pen and put it in the cup"}
+{"atomic_index": 1104, "atomic": "put glasses case and calculator into the basket"}
+{"atomic_index": 1105, "atomic": "pick up tape roll and put it in the basket"}
+{"atomic_index": 1106, "atomic": "pick up spoon and place in basket"}
+{"atomic_index": 1107, "atomic": "pick up ladle and place in basket"}
+{"atomic_index": 1108, "atomic": "pick up scissors"}
+{"atomic_index": 1109, "atomic": "move scissors towards box"}
+{"atomic_index": 1110, "atomic": "place scissors in box"}
+{"atomic_index": 1111, "atomic": "place lighter in box"}
+{"atomic_index": 1112, "atomic": "place tape in box"}
+{"atomic_index": 1113, "atomic": "pick up and spread the black garment"}
+{"atomic_index": 1114, "atomic": "smooth and align the garment on the bed"}
+{"atomic_index": 1115, "atomic": "fold the bottom part of the garment up"}
+{"atomic_index": 1116, "atomic": "fold the garment into a rectangle"}
+{"atomic_index": 1117, "atomic": "move the folded garment to the pile"}
+{"atomic_index": 1118, "atomic": "pick up a blue plate from the right and place it near the sink"}
+{"atomic_index": 1119, "atomic": "pick up the blue plate near the sink and stack it"}
+{"atomic_index": 1120, "atomic": "pick up the beige plate and stack it"}
+{"atomic_index": 1121, "atomic": "pick up the white plate and stack it"}
+{"atomic_index": 1122, "atomic": "pick up the small bowl and stack it on top"}
+{"atomic_index": 1123, "atomic": "put pens into the basket"}
+{"atomic_index": 1124, "atomic": "put remaining pens into the basket"}
+{"atomic_index": 1125, "atomic": "put tape dispenser and pencil case into the basket"}
+{"atomic_index": 1126, "atomic": "put the calculator in the basket"}
+{"atomic_index": 1127, "atomic": "put the red tape in the basket"}
+{"atomic_index": 1128, "atomic": "put a pen in the cup"}
+{"atomic_index": 1129, "atomic": "put another pen in the cup"}
+{"atomic_index": 1130, "atomic": "put the orange marker in the cup"}
+{"atomic_index": 1131, "atomic": "straighten the pants on the bed"}
+{"atomic_index": 1132, "atomic": "pick up the black book and place it on the white book"}
+{"atomic_index": 1133, "atomic": "stand in front of the sink"}
+{"atomic_index": 1134, "atomic": "place the beige bowl on the counter"}
+{"atomic_index": 1135, "atomic": "place the blue plate on the bowl"}
+{"atomic_index": 1136, "atomic": "place the white bowl on the stack"}
+{"atomic_index": 1137, "atomic": "place another white bowl on the stack"}
+{"atomic_index": 1138, "atomic": "place the small bowl on the stack"}
+{"atomic_index": 1139, "atomic": "sit in front of shoe rack"}
+{"atomic_index": 1140, "atomic": "take grey sneakers off rack"}
+{"atomic_index": 1141, "atomic": "take white sneakers off rack"}
+{"atomic_index": 1142, "atomic": "take blue sneakers off rack"}
+{"atomic_index": 1143, "atomic": "place beige slippers on rack"}
+{"atomic_index": 1144, "atomic": "place grey sneakers on rack"}
+{"atomic_index": 1145, "atomic": "place white slippers on rack"}
+{"atomic_index": 1146, "atomic": "place white sneakers on rack"}
+{"atomic_index": 1147, "atomic": "place blue sneakers on rack"}
+{"atomic_index": 1148, "atomic": "rest hands on desk"}
+{"atomic_index": 1149, "atomic": "pick up tape and pencil case"}
+{"atomic_index": 1150, "atomic": "place tape and pencil case in basket"}
+{"atomic_index": 1151, "atomic": "pick up calculator"}
+{"atomic_index": 1152, "atomic": "pick up red pen"}
+{"atomic_index": 1153, "atomic": "place red pen in cup"}
+{"atomic_index": 1154, "atomic": "pick up black pen"}
+{"atomic_index": 1155, "atomic": "place black pen in cup"}
+{"atomic_index": 1156, "atomic": "sit still in front of the shoe"}
+{"atomic_index": 1157, "atomic": "pull and straighten the shoelaces"}
+{"atomic_index": 1158, "atomic": "release the shoe and rest hands"}
+{"atomic_index": 1159, "atomic": "fold the shirt up and place it aside"}
+{"atomic_index": 1160, "atomic": "pick up the blue box from the container"}
+{"atomic_index": 1161, "atomic": "arrange the box on the table"}
+{"atomic_index": 1162, "atomic": "pick up the red and white box from the container"}
+{"atomic_index": 1163, "atomic": "pick up the yellow box from the container"}
+{"atomic_index": 1164, "atomic": "pick up the small white box from the container"}
+{"atomic_index": 1165, "atomic": "pick up the red box from the container"}
+{"atomic_index": 1166, "atomic": "rest hand on the container edge"}
+{"atomic_index": 1167, "atomic": "take out a green box and place it on the table"}
+{"atomic_index": 1168, "atomic": "take out a white box and place it on the table"}
+{"atomic_index": 1169, "atomic": "take out a red box and place it on the table"}
+{"atomic_index": 1170, "atomic": "take out a yellow box and place it on the table"}
+{"atomic_index": 1171, "atomic": "take out a blue packet and place it on the table"}
+{"atomic_index": 1172, "atomic": "take out a blue box and place it on the table"}
+{"atomic_index": 1173, "atomic": "straighten the jeans on the bed"}
+{"atomic_index": 1174, "atomic": "fold the jeans"}
+{"atomic_index": 1175, "atomic": "take black shoes from the shoe rack"}
+{"atomic_index": 1176, "atomic": "place black shoes on the shoe rack"}
+{"atomic_index": 1177, "atomic": "put another pen into the cup"}
+{"atomic_index": 1178, "atomic": "touch calculator and cup"}
+{"atomic_index": 1179, "atomic": "put red tape into the basket"}
+{"atomic_index": 1180, "atomic": "pick up spoon and place in holder"}
+{"atomic_index": 1181, "atomic": "pick up a small black object"}
+{"atomic_index": 1182, "atomic": "pick up a purple packet"}
+{"atomic_index": 1183, "atomic": "move the purple packet aside"}
+{"atomic_index": 1184, "atomic": "pick up a roll of tape"}
+{"atomic_index": 1185, "atomic": "place the roll of tape into the blue box"}
+{"atomic_index": 1186, "atomic": "pick up a tool"}
+{"atomic_index": 1187, "atomic": "place the tool into the blue box"}
+{"atomic_index": 1188, "atomic": "reach for the scissors"}
+{"atomic_index": 1189, "atomic": "withdraw hand from the box"}
+{"atomic_index": 1190, "atomic": "place spoon into cutlery holder"}
+{"atomic_index": 1191, "atomic": "place spoon into bowl"}
+{"atomic_index": 1192, "atomic": "place chopsticks into bowl"}
+{"atomic_index": 1193, "atomic": "place chopsticks into cutlery holder"}
+{"atomic_index": 1194, "atomic": "pick up a brush and put it into the container"}
+{"atomic_index": 1195, "atomic": "pick up a fan brush and put it into the container"}
+{"atomic_index": 1196, "atomic": "pick up the remaining items and put them into the container"}
+{"atomic_index": 1197, "atomic": "stand by the sink"}
+{"atomic_index": 1198, "atomic": "move the extra white plate"}
+{"atomic_index": 1199, "atomic": "take out a beige box from the container"}
+{"atomic_index": 1200, "atomic": "take out a green box from the container"}
+{"atomic_index": 1201, "atomic": "take out a red box from the container"}
+{"atomic_index": 1202, "atomic": "take out a blue box from the container"}
+{"atomic_index": 1203, "atomic": "take out a white tube from the container"}
+{"atomic_index": 1204, "atomic": "take out a small white box from the container"}
+{"atomic_index": 1205, "atomic": "take out the last item from the container"}
+{"atomic_index": 1206, "atomic": "sit still in front of the bed"}
+{"atomic_index": 1207, "atomic": "fold one leg over the other"}
+{"atomic_index": 1208, "atomic": "fold the waist of the jeans down"}
+{"atomic_index": 1209, "atomic": "smooth the folded jeans"}
+{"atomic_index": 1210, "atomic": "move the blue lighter aside"}
+{"atomic_index": 1211, "atomic": "put the gold ruler into the box"}
+{"atomic_index": 1212, "atomic": "put the scissors into the box"}
+{"atomic_index": 1213, "atomic": "put the tape into the box"}
+{"atomic_index": 1214, "atomic": "form loops for the bow"}
+{"atomic_index": 1215, "atomic": "pull the shoelaces apart"}
+{"atomic_index": 1216, "atomic": "take brown slippers off the shoe rack"}
+{"atomic_index": 1217, "atomic": "take white shoes off the shoe rack"}
+{"atomic_index": 1218, "atomic": "place white shoes on the shoe rack"}
+{"atomic_index": 1219, "atomic": "pick up the blanket"}
+{"atomic_index": 1220, "atomic": "spread the blanket on the bed"}
+{"atomic_index": 1221, "atomic": "move the blanket aside"}
+{"atomic_index": 1222, "atomic": "pick up and spread black clothing"}
+{"atomic_index": 1223, "atomic": "align and smooth black clothing"}
+{"atomic_index": 1224, "atomic": "fold black clothing"}
+{"atomic_index": 1225, "atomic": "place folded clothing on stack"}
+{"atomic_index": 1226, "atomic": "pick up chopsticks and put in holder"}
+{"atomic_index": 1227, "atomic": "pick up ladle and put in bowl"}
+{"atomic_index": 1228, "atomic": "pick up spoon and put in bowl"}
+{"atomic_index": 1229, "atomic": "pick up white spoon and place in strainer"}
+{"atomic_index": 1230, "atomic": "pick up ladle and place in strainer"}
+{"atomic_index": 1231, "atomic": "arrange items in strainer"}
+{"atomic_index": 1232, "atomic": "pick up metal ladle and place in strainer"}
+{"atomic_index": 1233, "atomic": "pick up spoon and place in strainer"}
+{"atomic_index": 1234, "atomic": "place the beige plate on the blue plate"}
+{"atomic_index": 1235, "atomic": "hold the stacked dishes"}
+{"atomic_index": 1236, "atomic": "pick up the black tool and place it in the container"}
+{"atomic_index": 1237, "atomic": "pick up the metal spatula and place it in the container"}
+{"atomic_index": 1238, "atomic": "pick up the pink sponge and place it in the container"}
+{"atomic_index": 1239, "atomic": "pick up the small brown object and place it in the container"}
+{"atomic_index": 1240, "atomic": "pick up the white tube and place it in the container"}
+{"atomic_index": 1241, "atomic": "pick up the brush and place it in the container"}
+{"atomic_index": 1242, "atomic": "place a spoon into the rack"}
+{"atomic_index": 1243, "atomic": "place a spoon into the bowl"}
+{"atomic_index": 1244, "atomic": "place a ladle into the bowl"}
+{"atomic_index": 1245, "atomic": "place a strainer into the rack"}
+{"atomic_index": 1246, "atomic": "place chopsticks into the bowl"}
+{"atomic_index": 1247, "atomic": "place chopsticks into the rack"}
+{"atomic_index": 1248, "atomic": "put the pencil case and tape into the basket"}
+{"atomic_index": 1249, "atomic": "put a black pen into the cup"}
+{"atomic_index": 1250, "atomic": "put the other black pen into the cup"}
+{"atomic_index": 1251, "atomic": "put the orange marker into the cup"}
+{"atomic_index": 1252, "atomic": "spread the black pants on the bed"}
+{"atomic_index": 1253, "atomic": "fold the pants from bottom to top"}
+{"atomic_index": 1254, "atomic": "fold the pants into a square"}
+{"atomic_index": 1255, "atomic": "place the folded pants on the stack"}
+{"atomic_index": 1256, "atomic": "rest hand on the white bowl"}
+{"atomic_index": 1257, "atomic": "sit at the table"}
+{"atomic_index": 1258, "atomic": "move the yellow plate to the center"}
+{"atomic_index": 1259, "atomic": "stack the metal bowl"}
+{"atomic_index": 1260, "atomic": "spread the jeans on the bed"}
+{"atomic_index": 1261, "atomic": "align the legs of the jeans"}
+{"atomic_index": 1262, "atomic": "place the tape roll into the box"}
+{"atomic_index": 1263, "atomic": "hold the box with stationery"}
+{"atomic_index": 1264, "atomic": "stand in front of the table"}
+{"atomic_index": 1265, "atomic": "pick up the blue plate and stack it"}
+{"atomic_index": 1266, "atomic": "pick up the second white plate and stack it"}
+{"atomic_index": 1267, "atomic": "pick up the bowl and stack it"}
+{"atomic_index": 1268, "atomic": "move the blue lighter"}
+{"atomic_index": 1269, "atomic": "move the red case"}
+{"atomic_index": 1270, "atomic": "place the knife and stick into the box"}
+{"atomic_index": 1271, "atomic": "hold the box with tools"}
+{"atomic_index": 1272, "atomic": "remove blue, yellow and small orange boxes from container"}
+{"atomic_index": 1273, "atomic": "remove large orange box from container"}
+{"atomic_index": 1274, "atomic": "remove green box from container"}
+{"atomic_index": 1275, "atomic": "remove white box from container"}
+{"atomic_index": 1276, "atomic": "arrange boxes on the table"}
+{"atomic_index": 1277, "atomic": "remove white packet from container and place it"}
+{"atomic_index": 1278, "atomic": "stack the beige plate onto the blue plate"}
+{"atomic_index": 1279, "atomic": "stack the blue plate onto the pile"}
+{"atomic_index": 1280, "atomic": "stack the large white bowl onto the pile"}
+{"atomic_index": 1281, "atomic": "stack the medium white bowl onto the pile"}
+{"atomic_index": 1282, "atomic": "stack the small bowl onto the pile"}
+{"atomic_index": 1283, "atomic": "position hand near the container"}
+{"atomic_index": 1284, "atomic": "pick up the blue box and place it on the table"}
+{"atomic_index": 1285, "atomic": "pick up the yellow box and place it on the table"}
+{"atomic_index": 1286, "atomic": "pick up the red and white box and place it on the table"}
+{"atomic_index": 1287, "atomic": "pick up the green box and place it on the table"}
+{"atomic_index": 1288, "atomic": "pick up the white packet and place it on the table"}
+{"atomic_index": 1289, "atomic": "pick up the white box with red text and place it on the table"}
+{"atomic_index": 1290, "atomic": "pick up the small white bottle and place it on the table"}
+{"atomic_index": 1291, "atomic": "pick up the second small white bottle and place it on the table"}
+{"atomic_index": 1292, "atomic": "pick up the last small item and place it on the table"}
+{"atomic_index": 1293, "atomic": "place the white spoon into the basket"}
+{"atomic_index": 1294, "atomic": "place the metal spoons into the basket"}
+{"atomic_index": 1295, "atomic": "place the chopsticks into the holder"}
+{"atomic_index": 1296, "atomic": "place the ladle into the basket"}
+{"atomic_index": 1297, "atomic": "unfold the jeans"}
+{"atomic_index": 1298, "atomic": "straighten the jeans"}
+{"atomic_index": 1299, "atomic": "fold the jeans from the bottom"}
+{"atomic_index": 1300, "atomic": "pick up large spoon and place in bowl"}
+{"atomic_index": 1301, "atomic": "rest hand on the blue box"}
+{"atomic_index": 1302, "atomic": "pick up small tools and place into the box"}
+{"atomic_index": 1303, "atomic": "move the tape roll on the table"}
+{"atomic_index": 1304, "atomic": "pick up the scissors and place into the box"}
+{"atomic_index": 1305, "atomic": "pick up the tape roll and place into the box"}
+{"atomic_index": 1306, "atomic": "adjust the items in the box"}
+{"atomic_index": 1307, "atomic": "sit at the table with dirty dishes"}
+{"atomic_index": 1308, "atomic": "pick up chopsticks and place in the holder"}
+{"atomic_index": 1309, "atomic": "pick up a spoon and place in the bowl"}
+{"atomic_index": 1310, "atomic": "pick up another spoon and place in the bowl"}
+{"atomic_index": 1311, "atomic": "pick up remaining chopsticks and place in the holder"}
+{"atomic_index": 1312, "atomic": "prepare to organize cutlery"}
+{"atomic_index": 1313, "atomic": "adjust the chopstick holder"}
+{"atomic_index": 1314, "atomic": "pick up chopsticks and place them in the holder"}
+{"atomic_index": 1315, "atomic": "finish organizing and rest hands"}
+{"atomic_index": 1316, "atomic": "pick up the pen and place it in the basket"}
+{"atomic_index": 1317, "atomic": "touch the calculator"}
+{"atomic_index": 1318, "atomic": "pick up the eraser and place it in the basket"}
+{"atomic_index": 1319, "atomic": "pick up a spoon"}
+{"atomic_index": 1320, "atomic": "place the spoon in the beige container"}
+{"atomic_index": 1321, "atomic": "place chopsticks in the white holder"}
+{"atomic_index": 1322, "atomic": "pick up a large spoon"}
+{"atomic_index": 1323, "atomic": "place the large spoon in the beige container"}
+{"atomic_index": 1324, "atomic": "pick up chopsticks"}
+{"atomic_index": 1325, "atomic": "place the chopsticks in the white holder"}
+{"atomic_index": 1326, "atomic": "stand at the sink counter"}
+{"atomic_index": 1327, "atomic": "rest hand by the sink"}
+{"atomic_index": 1328, "atomic": "sit at the desk with hands resting"}
+{"atomic_index": 1329, "atomic": "hold the blue box steady"}
+{"atomic_index": 1330, "atomic": "pick up the blue object and place in the box"}
+{"atomic_index": 1331, "atomic": "pick up the small box and place in the box"}
+{"atomic_index": 1332, "atomic": "pick up the cutter and place in the box"}
+{"atomic_index": 1333, "atomic": "pick up the scissors and place in the box"}
+{"atomic_index": 1334, "atomic": "pick up the tape and place in the box"}
+{"atomic_index": 1335, "atomic": "hold the packed box"}
+{"atomic_index": 1336, "atomic": "pick up pens and place in basket"}
+{"atomic_index": 1337, "atomic": "pick up grey case and place in basket"}
+{"atomic_index": 1338, "atomic": "pick up tape dispenser and place in basket"}
+{"atomic_index": 1339, "atomic": "pick up red tape roll and place in basket"}
+{"atomic_index": 1340, "atomic": "pick up calculator and place in basket"}
+{"atomic_index": 1341, "atomic": "move the beige plate"}
+{"atomic_index": 1342, "atomic": "move the first white plate"}
+{"atomic_index": 1343, "atomic": "move the second white plate"}
+{"atomic_index": 1344, "atomic": "move the small bowl"}
+{"atomic_index": 1345, "atomic": "rest hand on the tray"}
+{"atomic_index": 1346, "atomic": "pick up the red box and place it on the table"}
+{"atomic_index": 1347, "atomic": "adjust the blue box on the table"}
+{"atomic_index": 1348, "atomic": "pick up the white bottle and place it on the table"}
+{"atomic_index": 1349, "atomic": "pick up the lighter and place it in the box"}
+{"atomic_index": 1350, "atomic": "pick up the white packet and move it aside"}
+{"atomic_index": 1351, "atomic": "pick up the pen and place it in the box"}
+{"atomic_index": 1352, "atomic": "pick up the tape and place it in the box"}
+{"atomic_index": 1353, "atomic": "pick up the scissors and place it in the box"}
+{"atomic_index": 1354, "atomic": "rest hand on the box"}
+{"atomic_index": 1355, "atomic": "hold hand near the tray"}
+{"atomic_index": 1356, "atomic": "remove medicine boxes from the tray"}
+{"atomic_index": 1357, "atomic": "remove more medicine boxes from the tray"}
+{"atomic_index": 1358, "atomic": "remove remaining medicine boxes from the tray"}
+{"atomic_index": 1359, "atomic": "move hand back and rest on the table"}
+{"atomic_index": 1360, "atomic": "pick up ladle and place in bowl"}
+{"atomic_index": 1361, "atomic": "pick up chopsticks and place in bowl"}
+{"atomic_index": 1362, "atomic": "move the white package on the table"}
+{"atomic_index": 1363, "atomic": "move the small container on the table"}
+{"atomic_index": 1364, "atomic": "arrange items in the box"}
+{"atomic_index": 1365, "atomic": "sit still before starting"}
+{"atomic_index": 1366, "atomic": "fold the pants in half from bottom"}
+{"atomic_index": 1367, "atomic": "fold into a square and place on stack"}
+{"atomic_index": 1368, "atomic": "put chopsticks into the holder"}
+{"atomic_index": 1369, "atomic": "put a chopstick into the holder"}
+{"atomic_index": 1370, "atomic": "put a spoon into the bowl"}
+{"atomic_index": 1371, "atomic": "put calculator and tape into the basket"}
+{"atomic_index": 1372, "atomic": "put pencil case into the basket"}
+{"atomic_index": 1373, "atomic": "put white object into the basket"}
+{"atomic_index": 1374, "atomic": "sit at the table with cutlery"}
+{"atomic_index": 1375, "atomic": "place a spoon in the bowl"}
+{"atomic_index": 1376, "atomic": "place another spoon in the bowl"}
+{"atomic_index": 1377, "atomic": "place chopsticks in the holder"}
+{"atomic_index": 1378, "atomic": "pick up the orange pen and put it in the cup"}
+{"atomic_index": 1379, "atomic": "pick up the black pen and put it in the cup"}
+{"atomic_index": 1380, "atomic": "pick up the pen near the tape and put it in the cup"}
+{"atomic_index": 1381, "atomic": "move the calculator"}
+{"atomic_index": 1382, "atomic": "put the pencil case in the basket"}
+{"atomic_index": 1383, "atomic": "pick up chopsticks and place in rack"}
+{"atomic_index": 1384, "atomic": "pick up spoon and chopsticks and place in rack"}
+{"atomic_index": 1385, "atomic": "stand at the sink with hands resting"}
+{"atomic_index": 1386, "atomic": "pick up the beige plate and place it aside"}
+{"atomic_index": 1387, "atomic": "pick up the blue plate and place it aside"}
+{"atomic_index": 1388, "atomic": "pick up the small bowl and stack it"}
+{"atomic_index": 1389, "atomic": "pick up the brush"}
+{"atomic_index": 1390, "atomic": "place the brush in the container"}
+{"atomic_index": 1391, "atomic": "pick up the small bottle"}
+{"atomic_index": 1392, "atomic": "place the small bottle in the container"}
+{"atomic_index": 1393, "atomic": "pick up the dark item"}
+{"atomic_index": 1394, "atomic": "place the dark item in the container"}
+{"atomic_index": 1395, "atomic": "pick up the pink item"}
+{"atomic_index": 1396, "atomic": "place the pink item in the container"}
+{"atomic_index": 1397, "atomic": "move hand away from the container"}
+{"atomic_index": 1398, "atomic": "stand at the table"}
+{"atomic_index": 1399, "atomic": "pick up the beige plate"}
+{"atomic_index": 1400, "atomic": "stack the white bowl on the pile"}
+{"atomic_index": 1401, "atomic": "stack the second white bowl on the pile"}
+{"atomic_index": 1402, "atomic": "stack the small bowl on the pile"}
+{"atomic_index": 1403, "atomic": "hold the stack of dishes"}
+{"atomic_index": 1404, "atomic": "remove the purple packet from the table"}
+{"atomic_index": 1405, "atomic": "remove the blue object from the table"}
+{"atomic_index": 1406, "atomic": "pick up the scissors and place them in the box"}
+{"atomic_index": 1407, "atomic": "pick up the ruler and place it in the box"}
+{"atomic_index": 1408, "atomic": "move hand away from the box"}
+{"atomic_index": 1409, "atomic": "stack the blue plates"}
+{"atomic_index": 1410, "atomic": "place the beige plate on the stack"}
+{"atomic_index": 1411, "atomic": "place the yellow pen into the box"}
+{"atomic_index": 1412, "atomic": "place the silver pen into the box"}
+{"atomic_index": 1413, "atomic": "hold the box with organized items"}
+{"atomic_index": 1414, "atomic": "remove blue and orange boxes from container"}
+{"atomic_index": 1415, "atomic": "adjust position of boxes on table"}
+{"atomic_index": 1416, "atomic": "remove yellow box from container"}
+{"atomic_index": 1417, "atomic": "remove small white box from container"}
+{"atomic_index": 1418, "atomic": "remove blister pack from container"}
+{"atomic_index": 1419, "atomic": "remove last item from container"}
+{"atomic_index": 1420, "atomic": "pick up the cutter and place it in the box"}
+{"atomic_index": 1421, "atomic": "hold the blue box with the tools"}
+{"atomic_index": 1422, "atomic": "move small items on the table"}
+{"atomic_index": 1423, "atomic": "put scissors into the box"}
+{"atomic_index": 1424, "atomic": "put tape into the box"}
+{"atomic_index": 1425, "atomic": "put small blue item into the box"}
+{"atomic_index": 1426, "atomic": "wait at the table with dishes laid out"}
+{"atomic_index": 1427, "atomic": "stack the first white bowl"}
+{"atomic_index": 1428, "atomic": "rest hand after stacking"}
+{"atomic_index": 1429, "atomic": "stack the metal bowls"}
+{"atomic_index": 1430, "atomic": "rest hand on the table near the tray"}
+{"atomic_index": 1431, "atomic": "pick up the orange box and place it on the table"}
+{"atomic_index": 1432, "atomic": "pick up the white box and place it on the table"}
+{"atomic_index": 1433, "atomic": "pick up the white tube and place it on the table"}
+{"atomic_index": 1434, "atomic": "remove the remaining items from the tray"}
+{"atomic_index": 1435, "atomic": "rest hand on the table after emptying the tray"}
+{"atomic_index": 1436, "atomic": "reach for the tape"}
+{"atomic_index": 1437, "atomic": "hold the box"}
+{"atomic_index": 1438, "atomic": "pick up pen and place in container"}
+{"atomic_index": 1439, "atomic": "pick up metal tool and place in container"}
+{"atomic_index": 1440, "atomic": "pick up small object and place in container"}
+{"atomic_index": 1441, "atomic": "pick up bottle and place in container"}
+{"atomic_index": 1442, "atomic": "pick up sponge and place in container"}
+{"atomic_index": 1443, "atomic": "pick up small white object and place in container"}
+{"atomic_index": 1444, "atomic": "pick up small tool and place in container"}
+{"atomic_index": 1445, "atomic": "pick up the jeans from the pile"}
+{"atomic_index": 1446, "atomic": "smooth and align the jeans legs"}
+{"atomic_index": 1447, "atomic": "fold the jeans into a small rectangle"}
+{"atomic_index": 1448, "atomic": "move the folded jeans aside and rest"}
+{"atomic_index": 1449, "atomic": "place a white ladle into the bowl"}
+{"atomic_index": 1450, "atomic": "place a ladle and chopsticks into the holder"}
+{"atomic_index": 1451, "atomic": "pick up chopsticks and place into the holder"}
+{"atomic_index": 1452, "atomic": "arrange spoons in the bowl"}
+{"atomic_index": 1453, "atomic": "remove a white box from the container"}
+{"atomic_index": 1454, "atomic": "remove a green box from the container"}
+{"atomic_index": 1455, "atomic": "remove an orange box from the container"}
+{"atomic_index": 1456, "atomic": "remove a blue pack from the container"}
+{"atomic_index": 1457, "atomic": "pick up the small bowl and place it into the basket"}
+{"atomic_index": 1458, "atomic": "put the spoon into the basket"}
+{"atomic_index": 1459, "atomic": "put the ladle into the basket"}
+{"atomic_index": 1460, "atomic": "put the metal spoon into the basket"}
+{"atomic_index": 1461, "atomic": "wait with hand near the container"}
+{"atomic_index": 1462, "atomic": "pick up a red box from the container and place it on the table"}
+{"atomic_index": 1463, "atomic": "pick up a white box from the container and place it on the table"}
+{"atomic_index": 1464, "atomic": "pick up an orange box from the container and place it on the table"}
+{"atomic_index": 1465, "atomic": "pick up a yellow box from the container and place it on the table"}
+{"atomic_index": 1466, "atomic": "pick up a green box from the container and place it on the table"}
+{"atomic_index": 1467, "atomic": "pick up a blue box from the container and place it on the table"}
+{"atomic_index": 1468, "atomic": "pick up a small blue box from the container and place it on the table"}
+{"atomic_index": 1469, "atomic": "pick up a blister pack from the container, examine it, and place it on the table"}
+{"atomic_index": 1470, "atomic": "unfold and lay the jeans on the bed"}
+{"atomic_index": 1471, "atomic": "align the waist of the jeans"}
+{"atomic_index": 1472, "atomic": "pull and smooth the legs of the jeans"}
+{"atomic_index": 1473, "atomic": "fold the jeans in half widthwise"}
+{"atomic_index": 1474, "atomic": "rest hand on the beige plate"}
+{"atomic_index": 1475, "atomic": "pick up the blue plate and place it on the beige plate"}
+{"atomic_index": 1476, "atomic": "pick up the white bowl and place it on the stack"}
+{"atomic_index": 1477, "atomic": "pick up the second white bowl and place it on the stack"}
+{"atomic_index": 1478, "atomic": "pick up the small tool"}
+{"atomic_index": 1479, "atomic": "place the small tool into the box"}
+{"atomic_index": 1480, "atomic": "place the small blue item into the box"}
+{"atomic_index": 1481, "atomic": "pick up the red packet"}
+{"atomic_index": 1482, "atomic": "place the red packet into the box"}
+{"atomic_index": 1483, "atomic": "move the purple packet"}
+{"atomic_index": 1484, "atomic": "reach for the tape roll"}
+{"atomic_index": 1485, "atomic": "place the tweezers into the box"}
+{"atomic_index": 1486, "atomic": "withdraw hand and rest"}
+{"atomic_index": 1487, "atomic": "fold the clothes in half lengthwise"}
+{"atomic_index": 1488, "atomic": "fold the clothes again"}
+{"atomic_index": 1489, "atomic": "arrange the folded clothes"}
+{"atomic_index": 1490, "atomic": "take out a red and white box"}
+{"atomic_index": 1491, "atomic": "take out a yellow box"}
+{"atomic_index": 1492, "atomic": "take out a white box"}
+{"atomic_index": 1493, "atomic": "take out a green box"}
+{"atomic_index": 1494, "atomic": "take out a red box"}
+{"atomic_index": 1495, "atomic": "take out a green and white box"}
+{"atomic_index": 1496, "atomic": "take out a blue box"}
+{"atomic_index": 1497, "atomic": "take out the last white box"}
+{"atomic_index": 1498, "atomic": "clean a brush on the table"}
+{"atomic_index": 1499, "atomic": "place a puff into the organizer"}
+{"atomic_index": 1500, "atomic": "place a brush into the organizer"}
+{"atomic_index": 1501, "atomic": "place a compact into the organizer"}
+{"atomic_index": 1502, "atomic": "place a tube into the organizer"}
+{"atomic_index": 1503, "atomic": "pick up a chopstick and place it in the holder"}
+{"atomic_index": 1504, "atomic": "pick up a ladle and place it in the bowl"}
+{"atomic_index": 1505, "atomic": "pick up a spoon and place it in the holder"}
+{"atomic_index": 1506, "atomic": "stack the top right blue plate"}
+{"atomic_index": 1507, "atomic": "stack the top left white bowl"}
+{"atomic_index": 1508, "atomic": "stack the right white bowl"}
+{"atomic_index": 1509, "atomic": "fold the pants widthwise"}
+{"atomic_index": 1510, "atomic": "place the spoon in the bowl"}
+{"atomic_index": 1511, "atomic": "pick up a ladle"}
+{"atomic_index": 1512, "atomic": "place the ladle in the holder"}
+{"atomic_index": 1513, "atomic": "pick up a serving spoon"}
+{"atomic_index": 1514, "atomic": "place the serving spoon in the bowl"}
+{"atomic_index": 1515, "atomic": "pick up a pair of chopsticks"}
+{"atomic_index": 1516, "atomic": "place the chopsticks in the holder"}
+{"atomic_index": 1517, "atomic": "pick up another pair of chopsticks"}
+{"atomic_index": 1518, "atomic": "pick up the last pair of chopsticks"}
+{"atomic_index": 1519, "atomic": "pick up the black tool"}
+{"atomic_index": 1520, "atomic": "place the black tool into the container"}
+{"atomic_index": 1521, "atomic": "pick up the figurine"}
+{"atomic_index": 1522, "atomic": "place the figurine into the container"}
+{"atomic_index": 1523, "atomic": "pick up the brown object"}
+{"atomic_index": 1524, "atomic": "place the brown object into the container"}
+{"atomic_index": 1525, "atomic": "pick up the white object"}
+{"atomic_index": 1526, "atomic": "place the white object into the container"}
+{"atomic_index": 1527, "atomic": "pick up the last small object"}
+{"atomic_index": 1528, "atomic": "place the last small object into the container"}
+{"atomic_index": 1529, "atomic": "return hand to table"}
+{"atomic_index": 1530, "atomic": "take a white bottle out of the container"}
+{"atomic_index": 1531, "atomic": "take a red box out of the container"}
+{"atomic_index": 1532, "atomic": "take a green box out of the container"}
+{"atomic_index": 1533, "atomic": "take a yellow box out of the container"}
+{"atomic_index": 1534, "atomic": "take a blue box out of the container"}
+{"atomic_index": 1535, "atomic": "take a small white bottle out of the container"}
+{"atomic_index": 1536, "atomic": "take a white and red box out of the container"}
+{"atomic_index": 1537, "atomic": "remove the red box from the container"}
+{"atomic_index": 1538, "atomic": "remove the white box from the container"}
+{"atomic_index": 1539, "atomic": "align the white box on the table"}
+{"atomic_index": 1540, "atomic": "remove the blue box from the container"}
+{"atomic_index": 1541, "atomic": "align the blue box on the table"}
+{"atomic_index": 1542, "atomic": "remove the yellow box from the container"}
+{"atomic_index": 1543, "atomic": "align the yellow box on the table"}
+{"atomic_index": 1544, "atomic": "remove the green box from the container"}
+{"atomic_index": 1545, "atomic": "take out a small white box and place it on the table"}
+{"atomic_index": 1546, "atomic": "take out another small white box and place it on the table"}
+{"atomic_index": 1547, "atomic": "take out flat medicine packs and place them on the table"}
+{"atomic_index": 1548, "atomic": "take out the last item and place it on the table"}
+{"atomic_index": 1549, "atomic": "rest hand on the counter near the tray"}
+{"atomic_index": 1550, "atomic": "pick up the white and red box from the tray and place it on the counter"}
+{"atomic_index": 1551, "atomic": "pick up the small yellow box from the tray and place it on the counter"}
+{"atomic_index": 1552, "atomic": "pick up the green box from the tray and place it on the counter"}
+{"atomic_index": 1553, "atomic": "pick up the orange tube from the tray and place it on the counter"}
+{"atomic_index": 1554, "atomic": "pick up the blue box from the tray and place it on the counter"}
+{"atomic_index": 1555, "atomic": "rest hand on the counter near the empty tray"}
+{"atomic_index": 1556, "atomic": "organize stationery items on the desk"}
+{"atomic_index": 1557, "atomic": "place stapler and tape into the basket"}
+{"atomic_index": 1558, "atomic": "place calculator into the basket"}
+{"atomic_index": 1559, "atomic": "pick up spoon and place in rack"}
+{"atomic_index": 1560, "atomic": "pick up the third pen and place it in the basket"}
+{"atomic_index": 1561, "atomic": "unfold the jeans on the bed"}
+{"atomic_index": 1562, "atomic": "smooth and align the jeans"}
+{"atomic_index": 1563, "atomic": "fold the jeans upwards"}
+{"atomic_index": 1564, "atomic": "pick up small packets and place them in the box"}
+{"atomic_index": 1565, "atomic": "reach for the tools on the table"}
+{"atomic_index": 1566, "atomic": "arrange the items inside the box"}
+{"atomic_index": 1567, "atomic": "rest hand on the table near the container"}
+{"atomic_index": 1568, "atomic": "take out the green box from the container"}
+{"atomic_index": 1569, "atomic": "take out the white box from the container"}
+{"atomic_index": 1570, "atomic": "take out the blue box from the container"}
+{"atomic_index": 1571, "atomic": "take out the red box from the container"}
+{"atomic_index": 1572, "atomic": "take out the yellow box from the container"}
+{"atomic_index": 1573, "atomic": "arrange the boxes on the table"}
+{"atomic_index": 1574, "atomic": "pick up the red marker"}
+{"atomic_index": 1575, "atomic": "place the red marker in the basket"}
+{"atomic_index": 1576, "atomic": "pick up the white marker"}
+{"atomic_index": 1577, "atomic": "place the white marker in the basket"}
+{"atomic_index": 1578, "atomic": "pick up the pen"}
+{"atomic_index": 1579, "atomic": "pick up the pencil case"}
+{"atomic_index": 1580, "atomic": "place the pencil case in the basket"}
+{"atomic_index": 1581, "atomic": "pick up the calculator and tape"}
+{"atomic_index": 1582, "atomic": "wait before stacking dishes"}
+{"atomic_index": 1583, "atomic": "wait after stacking dishes"}
+{"atomic_index": 1584, "atomic": "stand by the counter with the tray"}
+{"atomic_index": 1585, "atomic": "pick up the blister pack and place it on the table"}
+{"atomic_index": 1586, "atomic": "pick up the second white bottle and place it on the table"}
+{"atomic_index": 1587, "atomic": "pick up the second blister pack and place it on the table"}
+{"atomic_index": 1588, "atomic": "pick up the small white box and place it on the table"}
+{"atomic_index": 1589, "atomic": "pick up the red tube and place it on the table"}
+{"atomic_index": 1590, "atomic": "finish arranging the items"}
+{"atomic_index": 1591, "atomic": "organize items on table"}
+{"atomic_index": 1592, "atomic": "place cutter in box"}
+{"atomic_index": 1593, "atomic": "place white tool in box"}
+{"atomic_index": 1594, "atomic": "move container away"}
+{"atomic_index": 1595, "atomic": "rest at table"}
+{"atomic_index": 1596, "atomic": "take a green box out of the tray"}
+{"atomic_index": 1597, "atomic": "take a white box out of the tray"}
+{"atomic_index": 1598, "atomic": "take a red box out of the tray"}
+{"atomic_index": 1599, "atomic": "take a white bottle out of the tray"}
+{"atomic_index": 1600, "atomic": "take a yellow box out of the tray"}
+{"atomic_index": 1601, "atomic": "take a small box out of the tray"}
+{"atomic_index": 1602, "atomic": "take a blue box out of the tray"}
+{"atomic_index": 1603, "atomic": "rest arm near the empty tray"}
+{"atomic_index": 1604, "atomic": "place the spoon into the holder"}
+{"atomic_index": 1605, "atomic": "place the ladle into the bowl"}
+{"atomic_index": 1606, "atomic": "place the spoon into the bowl"}
+{"atomic_index": 1607, "atomic": "pick up the pen and put it in the basket"}
+{"atomic_index": 1608, "atomic": "pick up the pencil case and put it in the basket"}
+{"atomic_index": 1609, "atomic": "pick up a pen and place it in the cup"}
+{"atomic_index": 1610, "atomic": "pick up another pen and place it in the cup"}
+{"atomic_index": 1611, "atomic": "pick up a third pen and place it in the cup"}
+{"atomic_index": 1612, "atomic": "move the calculator into the basket"}
+{"atomic_index": 1613, "atomic": "move the white bottle into the basket"}
+{"atomic_index": 1614, "atomic": "move the tape roll into the basket and adjust items"}
+{"atomic_index": 1615, "atomic": "place white ladle in basket"}
+{"atomic_index": 1616, "atomic": "place metal spoon in basket"}
+{"atomic_index": 1617, "atomic": "pick up the pants from the pile"}
+{"atomic_index": 1618, "atomic": "smooth the pants on the bed"}
+{"atomic_index": 1619, "atomic": "move the pants aside and rest"}
+{"atomic_index": 1620, "atomic": "take out a white bottle"}
+{"atomic_index": 1621, "atomic": "take out a small white box"}
+{"atomic_index": 1622, "atomic": "take out an orange box"}
+{"atomic_index": 1623, "atomic": "wait with hands on table"}
+{"atomic_index": 1624, "atomic": "stack the small metal bowl"}
+{"atomic_index": 1625, "atomic": "stack the large metal bowl"}
+{"atomic_index": 1626, "atomic": "take out the blue, yellow and red boxes"}
+{"atomic_index": 1627, "atomic": "take out the small white bottle"}
+{"atomic_index": 1628, "atomic": "take out the flat packet"}
+{"atomic_index": 1629, "atomic": "pick up the tool and place it in the box"}
+{"atomic_index": 1630, "atomic": "place the black pen in the organizer"}
+{"atomic_index": 1631, "atomic": "pick up the small jar"}
+{"atomic_index": 1632, "atomic": "place the small jar in the organizer"}
+{"atomic_index": 1633, "atomic": "pick up the white packet"}
+{"atomic_index": 1634, "atomic": "place the white packet in the organizer"}
+{"atomic_index": 1635, "atomic": "place the black tool in the organizer"}
+{"atomic_index": 1636, "atomic": "pick up the silver tool"}
+{"atomic_index": 1637, "atomic": "place the silver tool in the organizer"}
+{"atomic_index": 1638, "atomic": "adjust items in the organizer"}
+{"atomic_index": 1639, "atomic": "put the black pen into the pen holder"}
+{"atomic_index": 1640, "atomic": "put the orange pen into the pen holder"}
+{"atomic_index": 1641, "atomic": "put the correction tape into the pen holder"}
+{"atomic_index": 1642, "atomic": "put the tape roll into the basket"}
+{"atomic_index": 1643, "atomic": "put the stapler and calculator into the basket"}
+{"atomic_index": 1644, "atomic": "pick up the small object near the container and place it in"}
+{"atomic_index": 1645, "atomic": "pick up the brown shell and place it in the container"}
+{"atomic_index": 1646, "atomic": "pick up the grey object and place it in the container"}
+{"atomic_index": 1647, "atomic": "pick up the dark object and place it in the container"}
+{"atomic_index": 1648, "atomic": "pick up the remaining items and place them in the container"}
+{"atomic_index": 1649, "atomic": "spread out the black pants"}
+{"atomic_index": 1650, "atomic": "fold the pants legs together"}
+{"atomic_index": 1651, "atomic": "hold the container"}
+{"atomic_index": 1652, "atomic": "remove the orange box from the container"}
+{"atomic_index": 1653, "atomic": "remove the small bottle from the container"}
+{"atomic_index": 1654, "atomic": "pick up a pen and place it in the holder"}
+{"atomic_index": 1655, "atomic": "adjust the calculator and pens"}
+{"atomic_index": 1656, "atomic": "put the calculator and case into the basket"}
+{"atomic_index": 1657, "atomic": "take out a tube"}
+{"atomic_index": 1658, "atomic": "arrange items on table"}
+{"atomic_index": 1659, "atomic": "take out the last item"}
+{"atomic_index": 1660, "atomic": "rest hand on table near container"}
+{"atomic_index": 1661, "atomic": "take out white box from container"}
+{"atomic_index": 1662, "atomic": "take out green box from container"}
+{"atomic_index": 1663, "atomic": "place small bottle on table"}
+{"atomic_index": 1664, "atomic": "take out yellow box from container"}
+{"atomic_index": 1665, "atomic": "take out white packet from container"}
+{"atomic_index": 1666, "atomic": "take out blister pack from container"}
+{"atomic_index": 1667, "atomic": "take out blue box from container"}
+{"atomic_index": 1668, "atomic": "take out another blue box from container"}
+{"atomic_index": 1669, "atomic": "take out red box from container"}
+{"atomic_index": 1670, "atomic": "hold the table edge"}
+{"atomic_index": 1671, "atomic": "sit on the floor idle"}
+{"atomic_index": 1672, "atomic": "pick up spoon and place in pot"}
+{"atomic_index": 1673, "atomic": "pick up chopsticks and place in pot"}
+{"atomic_index": 1674, "atomic": "pick up ladle and place in pot"}
+{"atomic_index": 1675, "atomic": "put the pencil case into the basket"}
+{"atomic_index": 1676, "atomic": "gather the pens"}
+{"atomic_index": 1677, "atomic": "put the pens into the cup"}
+{"atomic_index": 1678, "atomic": "pick up purple packet and place in sink"}
+{"atomic_index": 1679, "atomic": "pick up white packet and place in sink"}
+{"atomic_index": 1680, "atomic": "pick up tape and place in box"}
+{"atomic_index": 1681, "atomic": "pick up gold tool and place in box"}
+{"atomic_index": 1682, "atomic": "pick up scissors and place in box"}
+{"atomic_index": 1683, "atomic": "pick up black tool and place in box"}
+{"atomic_index": 1684, "atomic": "rest hand near the box"}
+{"atomic_index": 1685, "atomic": "place the packet into the box"}
+{"atomic_index": 1686, "atomic": "place the small item into the box"}
+{"atomic_index": 1687, "atomic": "place the colorful packet into the box"}
+{"atomic_index": 1688, "atomic": "pick up and examine a packet on the table"}
+{"atomic_index": 1689, "atomic": "pick up the glasses case and place it in the basket"}
+{"atomic_index": 1690, "atomic": "pick up the eraser and place it in the cup"}
+{"atomic_index": 1691, "atomic": "reach for and pick up the tape roll"}
+{"atomic_index": 1692, "atomic": "pick up the white tool and place it in the box"}
+{"atomic_index": 1693, "atomic": "hold the box with the items"}
+{"atomic_index": 1694, "atomic": "rest hand on the container"}
+{"atomic_index": 1695, "atomic": "pick up the red box"}
+{"atomic_index": 1696, "atomic": "place the red box on the table"}
+{"atomic_index": 1697, "atomic": "pick up the yellow box"}
+{"atomic_index": 1698, "atomic": "place the yellow box on the table"}
+{"atomic_index": 1699, "atomic": "pick up the blue box"}
+{"atomic_index": 1700, "atomic": "place the blue box on the table"}
+{"atomic_index": 1701, "atomic": "place the white bottle on the table"}
+{"atomic_index": 1702, "atomic": "pick up the blister pack"}
+{"atomic_index": 1703, "atomic": "place the blister pack on the table"}
+{"atomic_index": 1704, "atomic": "pick up and shake out the jeans"}
+{"atomic_index": 1705, "atomic": "smooth and align the jeans on the bed"}
+{"atomic_index": 1706, "atomic": "take out the first item and place it on the table"}
+{"atomic_index": 1707, "atomic": "adjust the first item on the table"}
+{"atomic_index": 1708, "atomic": "take out the second item and place it on the table"}
+{"atomic_index": 1709, "atomic": "take out the third item and place it on the table"}
+{"atomic_index": 1710, "atomic": "adjust the items on the table"}
+{"atomic_index": 1711, "atomic": "take out the fourth item and place it on the table"}
+{"atomic_index": 1712, "atomic": "take out the fifth item and place it on the table"}
+{"atomic_index": 1713, "atomic": "take out the sixth item and place it on the table"}
+{"atomic_index": 1714, "atomic": "take out the seventh item and place it on the table"}
+{"atomic_index": 1715, "atomic": "hold the smartphone up"}
+{"atomic_index": 1716, "atomic": "move the smartphone towards the person sitting on the floor"}
+{"atomic_index": 1717, "atomic": "show the smartphone screen to the person"}
+{"atomic_index": 1718, "atomic": "pick up a large spoon and place it in the bowl"}
+{"atomic_index": 1719, "atomic": "place a chopstick in the holder"}
+{"atomic_index": 1720, "atomic": "move hands to resting position"}
+{"atomic_index": 1721, "atomic": "pick up calculator and tape and put in basket"}
+{"atomic_index": 1722, "atomic": "pick up pencil case and put in basket"}
+{"atomic_index": 1723, "atomic": "pick up pens and put in cup"}
+{"atomic_index": 1724, "atomic": "pick up more pens and put in cup"}
+{"atomic_index": 1725, "atomic": "pick up last pen and put in cup"}
+{"atomic_index": 1726, "atomic": "fold the legs of the jeans together"}
+{"atomic_index": 1727, "atomic": "move the folded jeans to the side"}
+{"atomic_index": 1728, "atomic": "place the red marker into the basket"}
+{"atomic_index": 1729, "atomic": "place the black pen into the basket"}
+{"atomic_index": 1730, "atomic": "place the tape into the basket"}
+{"atomic_index": 1731, "atomic": "pick up the calculator"}
+{"atomic_index": 1732, "atomic": "place the calculator into the basket"}
+{"atomic_index": 1733, "atomic": "pick up the small white object"}
+{"atomic_index": 1734, "atomic": "place the small white object into the basket"}
+{"atomic_index": 1735, "atomic": "pick up the calculator and red tape"}
+{"atomic_index": 1736, "atomic": "place the calculator and red tape into the basket"}
+{"atomic_index": 1737, "atomic": "pick up the glue bottle and place it into the basket"}
+{"atomic_index": 1738, "atomic": "pick up the pens from the desk"}
+{"atomic_index": 1739, "atomic": "place the pens into the cup holder"}
+{"atomic_index": 1740, "atomic": "pick up the white marker and place it into the cup holder"}
+{"atomic_index": 1741, "atomic": "pick up the ruler and place it into the cup holder"}
+{"atomic_index": 1742, "atomic": "pick up the remaining item and place it into the cup holder"}
+{"atomic_index": 1743, "atomic": "adjust the position of the cup holder"}
+{"atomic_index": 1744, "atomic": "move the blue plate to the right"}
+{"atomic_index": 1745, "atomic": "stack the dirty bowl"}
+{"atomic_index": 1746, "atomic": "pick up a red box from the container"}
+{"atomic_index": 1747, "atomic": "pick up a white box from the container"}
+{"atomic_index": 1748, "atomic": "align the boxes on the table"}
+{"atomic_index": 1749, "atomic": "pick up a blue box from the container"}
+{"atomic_index": 1750, "atomic": "pick up a yellow box from the container"}
+{"atomic_index": 1751, "atomic": "pick up a small white packet from the container"}
+{"atomic_index": 1752, "atomic": "move the cup next to the basket"}
+{"atomic_index": 1753, "atomic": "take out the small white item"}
+{"atomic_index": 1754, "atomic": "pick up the cutter"}
+{"atomic_index": 1755, "atomic": "place the cutter into the box"}
+{"atomic_index": 1756, "atomic": "place the scissors and brush into the box"}
+{"atomic_index": 1757, "atomic": "pick up the tape roll"}
+{"atomic_index": 1758, "atomic": "pick up a small packet"}
+{"atomic_index": 1759, "atomic": "pick up a small white object"}
+{"atomic_index": 1760, "atomic": "place the tape and scissors into the box"}
+{"atomic_index": 1761, "atomic": "place the small white object into the box"}
+{"atomic_index": 1762, "atomic": "rest hands near the box"}
+{"atomic_index": 1763, "atomic": "place the red box on the counter"}
+{"atomic_index": 1764, "atomic": "pick up the green box from the container"}
+{"atomic_index": 1765, "atomic": "place the green box on the counter"}
+{"atomic_index": 1766, "atomic": "place the blue box on the counter"}
+{"atomic_index": 1767, "atomic": "place the yellow box on the counter"}
+{"atomic_index": 1768, "atomic": "sit with hands on knees"}
+{"atomic_index": 1769, "atomic": "pick up the pants"}
+{"atomic_index": 1770, "atomic": "spread and align the pants on the bed"}
+{"atomic_index": 1771, "atomic": "return hands to knees"}
+{"atomic_index": 1772, "atomic": "place ladle into bowl"}
+{"atomic_index": 1773, "atomic": "place chopsticks into rack"}
+{"atomic_index": 1774, "atomic": "place spoon into rack"}
+{"atomic_index": 1775, "atomic": "sit at the table with dishes arranged"}
+{"atomic_index": 1776, "atomic": "place a spoon in the holder"}
+{"atomic_index": 1777, "atomic": "pick up medicine boxes from the container"}
+{"atomic_index": 1778, "atomic": "place the medicine boxes on the table"}
+{"atomic_index": 1779, "atomic": "place the white box on the table"}
+{"atomic_index": 1780, "atomic": "pick up another item from the container"}
+{"atomic_index": 1781, "atomic": "place the item on the table"}
+{"atomic_index": 1782, "atomic": "pick up an orange box from the container"}
+{"atomic_index": 1783, "atomic": "place the orange box on the table"}
+{"atomic_index": 1784, "atomic": "pick up the last item from the container"}
+{"atomic_index": 1785, "atomic": "place the last item on the table"}
+{"atomic_index": 1786, "atomic": "rest hand near the tray"}
+{"atomic_index": 1787, "atomic": "remove the first box from the tray"}
+{"atomic_index": 1788, "atomic": "remove the blue box from the tray"}
+{"atomic_index": 1789, "atomic": "remove the white box from the tray"}
+{"atomic_index": 1790, "atomic": "remove the green box from the tray"}
+{"atomic_index": 1791, "atomic": "remove the red box from the tray"}
+{"atomic_index": 1792, "atomic": "remove the yellow box from the tray"}
+{"atomic_index": 1793, "atomic": "remove the small packet from the tray"}
+{"atomic_index": 1794, "atomic": "stand in front of the counter"}
+{"atomic_index": 1795, "atomic": "move the beige bowl to the center"}
+{"atomic_index": 1796, "atomic": "stack the blue plate on the bowl"}
+{"atomic_index": 1797, "atomic": "stack the white bowl on the plate"}
+{"atomic_index": 1798, "atomic": "stack the white plate on the bowl"}
+{"atomic_index": 1799, "atomic": "adjust the bowl position"}
+{"atomic_index": 1800, "atomic": "pick up a slotted spoon and place it in the bowl"}
+{"atomic_index": 1801, "atomic": "move packets aside"}
+{"atomic_index": 1802, "atomic": "pick up white object and place in box"}
+{"atomic_index": 1803, "atomic": "pick up pen and place in box"}
+{"atomic_index": 1804, "atomic": "place the black tool into the box"}
+{"atomic_index": 1805, "atomic": "place the yellow tool into the box"}
+{"atomic_index": 1806, "atomic": "pick up and place the blue packet into the box"}
+{"atomic_index": 1807, "atomic": "pick up and place the small black items into the box"}
+{"atomic_index": 1808, "atomic": "organize items on the table"}
+{"atomic_index": 1809, "atomic": "put the tape in the box"}
+{"atomic_index": 1810, "atomic": "put the scissors in the box"}
+{"atomic_index": 1811, "atomic": "put the knife into the box"}
+{"atomic_index": 1812, "atomic": "hold a tool on the table"}
+{"atomic_index": 1813, "atomic": "pick up the red packet and place it in the box"}
+{"atomic_index": 1814, "atomic": "pick up the black item and place it in the container"}
+{"atomic_index": 1815, "atomic": "pick up the small jar and place it in the container"}
+{"atomic_index": 1816, "atomic": "pick up the small bottle and place it in the container"}
+{"atomic_index": 1817, "atomic": "pick up the sponge and place it in the container"}
+{"atomic_index": 1818, "atomic": "pick up the tube and place it in the container"}
+{"atomic_index": 1819, "atomic": "hold the box steady"}
+{"atomic_index": 1820, "atomic": "pick up the orange box and place the items on the table"}
+{"atomic_index": 1821, "atomic": "pick up the blue and white box and place it on the table"}
+{"atomic_index": 1822, "atomic": "pick up the green and white box and place it on the table"}
+{"atomic_index": 1823, "atomic": "rest hand near the empty box"}
+{"atomic_index": 1824, "atomic": "move the beige bowl to the right"}
+{"atomic_index": 1825, "atomic": "move the white bowl to the right"}
+{"atomic_index": 1826, "atomic": "move the white plate to the right"}
+{"atomic_index": 1827, "atomic": "move the small bowl to the right"}
+{"atomic_index": 1828, "atomic": "pick up the stapler and put it in the basket"}
+{"atomic_index": 1829, "atomic": "place the tape and packet into the box"}
+{"atomic_index": 1830, "atomic": "place a small tool into the box"}
+{"atomic_index": 1831, "atomic": "place a lighter into the box"}
+{"atomic_index": 1832, "atomic": "reach for the white box"}
+{"atomic_index": 1833, "atomic": "handle a packet on the table"}
+{"atomic_index": 1834, "atomic": "adjust items in the blue box"}
+{"atomic_index": 1835, "atomic": "take out the green tube"}
+{"atomic_index": 1836, "atomic": "put pens, scissors and eraser into the basket"}
+{"atomic_index": 1837, "atomic": "put the small red object into the basket"}
+{"atomic_index": 1838, "atomic": "take out the small white packet"}
+{"atomic_index": 1839, "atomic": "take out the last small tube"}
+{"atomic_index": 1840, "atomic": "check inside the empty container"}
+{"atomic_index": 1841, "atomic": "fold the jeans into a rectangle"}
+{"atomic_index": 1842, "atomic": "reach for the items in the tray"}
+{"atomic_index": 1843, "atomic": "take out the white and red box"}
+{"atomic_index": 1844, "atomic": "take out the small bottle"}
+{"atomic_index": 1845, "atomic": "take out the blister pack"}
+{"atomic_index": 1846, "atomic": "stack the cup"}
+{"atomic_index": 1847, "atomic": "put spoon into the bowl"}
+{"atomic_index": 1848, "atomic": "put chopsticks into the bowl"}
+{"atomic_index": 1849, "atomic": "rest left hand on the blue box"}
+{"atomic_index": 1850, "atomic": "reach right hand towards the table items"}
+{"atomic_index": 1851, "atomic": "move a packet away"}
+{"atomic_index": 1852, "atomic": "place the pen in the box"}
+{"atomic_index": 1853, "atomic": "move hand back and rest on table"}
+{"atomic_index": 1854, "atomic": "take out the last red packet"}
+{"atomic_index": 1855, "atomic": "stand by the table with dishes"}
+{"atomic_index": 1856, "atomic": "stack the white plate onto the pile"}
+{"atomic_index": 1857, "atomic": "stack the large white plate onto the pile"}
+{"atomic_index": 1858, "atomic": "stand by the table with the stacked dishes"}
+{"atomic_index": 1859, "atomic": "rest hands on the sink edge"}
+{"atomic_index": 1860, "atomic": "place the blue lid on the blue plate"}
+{"atomic_index": 1861, "atomic": "place the beige bowl on the blue lid"}
+{"atomic_index": 1862, "atomic": "place the white plate on the beige bowl"}
+{"atomic_index": 1863, "atomic": "place the small bowl on the white plate"}
+{"atomic_index": 1864, "atomic": "pick up pens and place in holder"}
+{"atomic_index": 1865, "atomic": "pick up white object and place in holder"}
+{"atomic_index": 1866, "atomic": "pick up red tape and place in basket"}
+{"atomic_index": 1867, "atomic": "pick up calculator and stapler and place in basket"}
+{"atomic_index": 1868, "atomic": "pick up the blue plate"}
+{"atomic_index": 1869, "atomic": "place the blue plate on the stack"}
+{"atomic_index": 1870, "atomic": "pick up the white plate"}
+{"atomic_index": 1871, "atomic": "place the white plate on the stack"}
+{"atomic_index": 1872, "atomic": "pick up the small bowl"}
+{"atomic_index": 1873, "atomic": "take out the green box and small bottle"}
+{"atomic_index": 1874, "atomic": "check the blue box"}
+{"atomic_index": 1875, "atomic": "take out the white packet"}
+{"atomic_index": 1876, "atomic": "pick up the small white bowl"}
+{"atomic_index": 1877, "atomic": "place the small white bowl on the stack"}
+{"atomic_index": 1878, "atomic": "pick up chopsticks from the table"}
+{"atomic_index": 1879, "atomic": "pick up a spoon from the table"}
+{"atomic_index": 1880, "atomic": "place spoon in the holder"}
+{"atomic_index": 1881, "atomic": "place spoon in the bowl"}
+{"atomic_index": 1882, "atomic": "pick up a ladle from the table"}
+{"atomic_index": 1883, "atomic": "place ladle in the bowl"}
+{"atomic_index": 1884, "atomic": "hold the white spoon"}
+{"atomic_index": 1885, "atomic": "pick up the ladle and place it in the bowl"}
+{"atomic_index": 1886, "atomic": "gather the chopsticks on the table"}
+{"atomic_index": 1887, "atomic": "pick up a chopstick"}
+{"atomic_index": 1888, "atomic": "pick up the last chopstick and place it in the holder"}
+{"atomic_index": 1889, "atomic": "pick up chopstick"}
+{"atomic_index": 1890, "atomic": "place chopstick in holder"}
+{"atomic_index": 1891, "atomic": "pick up ladle"}
+{"atomic_index": 1892, "atomic": "place ladle in holder"}
+{"atomic_index": 1893, "atomic": "pick up spoon"}
+{"atomic_index": 1894, "atomic": "pick up scoop"}
+{"atomic_index": 1895, "atomic": "place scoop in bowl"}
+{"atomic_index": 1896, "atomic": "arrange the tools on the table"}
+{"atomic_index": 1897, "atomic": "place the scissors and other tools into the box"}
+{"atomic_index": 1898, "atomic": "hold the box with the packed tools"}
+{"atomic_index": 1899, "atomic": "place the cable into the box"}
+{"atomic_index": 1900, "atomic": "move the yellow packet"}
+{"atomic_index": 1901, "atomic": "pick up another red box from the container and place it on the table"}
+{"atomic_index": 1902, "atomic": "pick up a blue item from the container and place it on the table"}
+{"atomic_index": 1903, "atomic": "pick up the purple packet"}
+{"atomic_index": 1904, "atomic": "pick up the blue packet"}
+{"atomic_index": 1905, "atomic": "place the scissors into the blue box"}
+{"atomic_index": 1906, "atomic": "place the black tool into the blue box"}
+{"atomic_index": 1907, "atomic": "place the tape roll into the blue box"}
+{"atomic_index": 1908, "atomic": "place the blue plate on the beige plate"}
+{"atomic_index": 1909, "atomic": "pick up a small white bottle and place it on the table"}
+{"atomic_index": 1910, "atomic": "pick up another small white bottle and place it on the table"}
+{"atomic_index": 1911, "atomic": "pick up a small item and place it on the table"}
+{"atomic_index": 1912, "atomic": "pick up the last item and place it on the table"}
+{"atomic_index": 1913, "atomic": "move the plate aside"}
+{"atomic_index": 1914, "atomic": "put the purple packet into the box"}
+{"atomic_index": 1915, "atomic": "put the pen into the box"}
+{"atomic_index": 1916, "atomic": "prepare to remove items from the container"}
+{"atomic_index": 1917, "atomic": "remove the white bottle from the container"}
+{"atomic_index": 1918, "atomic": "remove the blue and white box from the container"}
+{"atomic_index": 1919, "atomic": "remove the blister packs from the container"}
+{"atomic_index": 1920, "atomic": "remove the silver packet from the container"}
+{"atomic_index": 1921, "atomic": "finish removing items and rest hand"}
+{"atomic_index": 1922, "atomic": "place tape into the box"}
+{"atomic_index": 1923, "atomic": "place tool into the box"}
+{"atomic_index": 1924, "atomic": "place scissors into the box"}
+{"atomic_index": 1925, "atomic": "place packets into the box"}
+{"atomic_index": 1926, "atomic": "take out multiple boxes from the container"}
+{"atomic_index": 1927, "atomic": "take out a white box from the container"}
+{"atomic_index": 1928, "atomic": "search and take out a blue box"}
+{"atomic_index": 1929, "atomic": "take out a small bottle"}
+{"atomic_index": 1930, "atomic": "rest hand near the items"}
+{"atomic_index": 1931, "atomic": "move the beige plate to the bottom"}
+{"atomic_index": 1932, "atomic": "stack the white bowl on the white plate"}
+{"atomic_index": 1933, "atomic": "stack the small bowl on the top"}
+{"atomic_index": 1934, "atomic": "pick up a metal spoon and place in basket"}
+{"atomic_index": 1935, "atomic": "pick up another metal spoon and place in basket"}
+{"atomic_index": 1936, "atomic": "pick up a white spoon and place in basket"}
+{"atomic_index": 1937, "atomic": "pick up chopsticks and place in basket"}
+{"atomic_index": 1938, "atomic": "pick up another pair of chopsticks and place in basket"}
+{"atomic_index": 1939, "atomic": "pick up a metal ladle and place in basket"}
+{"atomic_index": 1940, "atomic": "pick up a white ladle and place in basket"}
+{"atomic_index": 1941, "atomic": "take out the last blister pack"}
+{"atomic_index": 1942, "atomic": "prepare to sort cutlery"}
+{"atomic_index": 1943, "atomic": "put a spoon into the plastic container"}
+{"atomic_index": 1944, "atomic": "put spoons into the bowl"}
+{"atomic_index": 1945, "atomic": "put remaining spoons into the bowl"}
+{"atomic_index": 1946, "atomic": "put chopsticks into the plastic container"}
+{"atomic_index": 1947, "atomic": "put remaining chopsticks into the plastic container"}
+{"atomic_index": 1948, "atomic": "rest hands after sorting"}
+{"atomic_index": 1949, "atomic": "put ladle into the bowl"}
+{"atomic_index": 1950, "atomic": "pick up the utility knife"}
+{"atomic_index": 1951, "atomic": "place the utility knife and scissors into the box"}
+{"atomic_index": 1952, "atomic": "hold the blue box with tools"}
+{"atomic_index": 1953, "atomic": "take out three medicine boxes from the container"}
+{"atomic_index": 1954, "atomic": "take out three more medicine boxes from the container"}
+{"atomic_index": 1955, "atomic": "take out small items from the container"}
+{"atomic_index": 1956, "atomic": "pick up the spoon and put it in the container"}
+{"atomic_index": 1957, "atomic": "pick up the chopsticks and put them in the container"}
+{"atomic_index": 1958, "atomic": "pick up the ladle and put it in the bowl"}
+{"atomic_index": 1959, "atomic": "pick up the white spoon and put it in the bowl"}

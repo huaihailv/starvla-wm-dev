@@ -1154,6 +1154,19 @@ ROBOT_TYPE_CONFIG_MAP = {
     "robobrain-dex": RoboBrainDexDataConfig(),
     "custom_robot_config": SingleFrankaRobotiqDeltaEefDataConfig(),
     "agibot_world": AgibotWorldMultiImageDataConfig(),
+    # Multi-image ego datasets at /share/project/hotel/lerobot_multiimage_data_1fps/event.
+    # All share the same schema (state=8, action=7, single image stream
+    # observation.images.image, subtask/atomic indices) so they reuse the
+    # agibot_world data config. Distinct data_names give them per-dataset
+    # statistics buckets (computed independently in dataset_statistics.json).
+    "gen_egodata": AgibotWorldMultiImageDataConfig(),
+    "ego4d1": AgibotWorldMultiImageDataConfig(),
+    "egocentric10k": AgibotWorldMultiImageDataConfig(),
+    "egodex_multiimage": AgibotWorldMultiImageDataConfig(),
+    "em_interaction": AgibotWorldMultiImageDataConfig(),
+    "epic_kitchens": AgibotWorldMultiImageDataConfig(),
+    "kinetics": AgibotWorldMultiImageDataConfig(),
+    "hoi4d": AgibotWorldMultiImageDataConfig(),
 }
 
 
@@ -1162,4 +1175,15 @@ ROBOT_TYPE_CONFIG_MAP = {
 # file does not already exist.
 DEFAULT_MODALITY_DICTS = {
     "agibot_world": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    # Same schema reuse as ROBOT_TYPE_CONFIG_MAP above. The multi-image loader
+    # writes this default into <root>/<folder>/meta/modality.json only if the
+    # file is missing; on-disk modality.json (if present) wins.
+    "gen_egodata": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "ego4d1": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "egocentric10k": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "egodex_multiimage": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "em_interaction": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "epic_kitchens": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "kinetics": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
+    "hoi4d": AGIBOT_WORLD_MULTIIMAGE_MODALITY_JSON,
 }

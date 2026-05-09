@@ -76,6 +76,11 @@ export NCCL_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME:-eth0}
 export NCCL_IB_HCA=${NCCL_IB_HCA:-mlx5_100,mlx5_101,mlx5_102,mlx5_103,mlx5_104,mlx5_105,mlx5_106,mlx5_107}
 export NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-7}
 export NCCL_IB_DISABLE=${NCCL_IB_DISABLE:-0}
+# Verbose NCCL logging so IB / fabric problems leave fingerprints (HCA, peer IP,
+# channel) in node logs. INFO is reasonably noisy but not torrential; bump to
+# TRACE only when chasing a specific bug.
+export NCCL_DEBUG=${NCCL_DEBUG:-INFO}
+export NCCL_DEBUG_SUBSYS=${NCCL_DEBUG_SUBSYS:-INIT,NET,GRAPH,ENV}
 export LIBAV_LOG_LEVEL=0
 export AV_LOG_LEVEL=quiet
 
@@ -91,11 +96,11 @@ export TOTAL_GPUS
 Framework_name=QwenGR00TDynamic35
 freeze_module_list='action_model,qwen_vl_interface.model.model.visual'
 base_vlm=/share/project/wangyihao/starVLA/playground/Model/Qwen3.5-4B
-config_yaml=./examples/WM/train_files/starvla_cotrain_nfp_multiimage.yaml
+config_yaml=/share/project/lhh/starVLA/examples/WM/train_files/starvla_cotrain_nfp_multiimage.yaml
 # Multi-image data root and mixture (overrides yaml defaults so the mix can be
 # swapped via env without editing yaml).
 multiimage_data_root=${MULTIIMAGE_DATA_ROOT:-/share/project/hotel/lerobot_multiimage_data_1fps/event}
-data_mix=${VLA_DATA_MIX:-agibot_world_multiimage}
+data_mix=${VLA_DATA_MIX:-ego1_multiimage}
 run_root_dir=./results/Checkpoints
 run_id=${JOB_DIST_RUN_ID:-job_dist_qwen35_two_query_short_long_multiimage_manual}
 num_query_tokens=${TWO_QUERY_NUM_QUERY_TOKENS:-256}
@@ -104,7 +109,7 @@ allow_unsupervised_query_grad=${ALLOW_UNSUPERVISED_QUERY_GRAD:-false}
 vlm_enabled=${VLM_ENABLED:-true}
 vlm_dataset_use=${VLM_DATASET_USE:-all}
 vlm_eval_dataset=${VLM_EVAL_DATASET:-${vlm_dataset_use}}
-vlm_model_max_length=${VLM_MODEL_MAX_LENGTH:-2048}
+vlm_model_max_length=${VLM_MODEL_MAX_LENGTH:-4096}
 vlm_video_max_frames=${VLM_VIDEO_MAX_FRAMES:-4}
 max_train_steps=${MAX_TRAIN_STEPS:-148756}
 logging_frequency=${LOGGING_FREQUENCY:-100}
@@ -112,6 +117,11 @@ logging_frequency=${LOGGING_FREQUENCY:-100}
 export WANDB_MODE=offline
 export TORCH_NCCL_TRACE_BUFFER_SIZE=${TORCH_NCCL_TRACE_BUFFER_SIZE:-1048576}
 export TORCH_NCCL_DUMP_ON_TIMEOUT=${TORCH_NCCL_DUMP_ON_TIMEOUT:-1}
+# Lengthen NCCL collective / heartbeat timeouts so cold-start skew on rank 0
+# (wandb init, optimizer init, dataloader prefetch with bad samples) does not
+# trip the default 600s watchdog and abort the whole job.
+export TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC=${TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC:-3600}
+export NCCL_TIMEOUT=${NCCL_TIMEOUT:-3600}
 
 output_dir=${run_root_dir}/${run_id}
 mkdir -p "${output_dir}"

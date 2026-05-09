@@ -1,0 +1,129 @@
+{
+  "codebase_version": "v2.0",
+  "robot_type": "hoi4d",
+  "total_episodes": 2973,
+  "total_frames": 59460,
+  "total_tasks": 2776,
+  "total_videos": 2973,
+  "total_chunks": 3,
+  "chunks_size": 1000,
+  "fps": 1.0,
+  "splits": {
+    "train": "0:100"
+  },
+  "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+  "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}",
+  "features": {
+    "observation.images.image": {
+      "dtype": "image",
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "names": [
+        "height",
+        "width",
+        "channel"
+      ],
+      "video_info": {
+        "video.fps": 1.0,
+        "video.codec": "h264",
+        "video.pix_fmt": "yuv420p",
+        "video.is_depth_map": false,
+        "has_audio": false
+      }
+    },
+    "observation.state": {
+      "dtype": "float32",
+      "shape": [
+        8
+      ],
+      "names": [
+        "motor_0",
+        "motor_1",
+        "motor_2",
+        "motor_3",
+        "motor_4",
+        "motor_5",
+        "motor_6",
+        "motor_7"
+      ]
+    },
+    "action": {
+      "dtype": "float32",
+      "shape": [
+        7
+      ],
+      "names": [
+        "motor_0",
+        "motor_1",
+        "motor_2",
+        "motor_3",
+        "motor_4",
+        "motor_5",
+        "motor_6"
+      ]
+    },
+    "timestamp": {
+      "dtype": "float32",
+      "shape": [
+        1
+      ]
+    },
+    "annotation.human.action.task_description": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "task_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "subtask_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "atomic_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "annotation.human.validity": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "episode_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "next.reward": {
+      "dtype": "float32",
+      "shape": [
+        1
+      ]
+    },
+    "next.done": {
+      "dtype": "bool",
+      "shape": [
+        1
+      ]
+    }
+  }
+}

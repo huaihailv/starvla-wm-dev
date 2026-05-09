@@ -1,0 +1,26 @@
+{
+  "state": {
+    "state": {
+      "start": 0,
+      "end": 8,
+      "original_key": "observation.state"
+    }
+  },
+  "action": {
+    "action": {
+      "start": 0,
+      "end": 7,
+      "original_key": "action"
+    }
+  },
+  "video": {
+    "image": {
+      "original_key": "observation.images.image"
+    }
+  },
+  "annotation": {
+    "human.action.task_description": {
+      "original_key": "task_index"
+    }
+  }
+}
