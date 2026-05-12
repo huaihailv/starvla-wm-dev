@@ -8,6 +8,7 @@ A lightweight implementation that Qwen-VL + Flow-matching head to directly predi
 Flow-matching header is copyright from GR00T N1.5,
 """
 import sys
+import time
 from pathlib import Path
 
 # Add workspace root to Python path if not already there
@@ -149,6 +150,16 @@ class Qwen_GR00T(baseframework):
     def _reshape_image_embeddings(self, image_embeddings: torch.Tensor, batch_size: int) -> torch.Tensor:
         hidden_dim = image_embeddings.shape[-1]
         return image_embeddings.reshape(batch_size, -1, hidden_dim)
+
+    def _build_target_image_embeddings(self, qwen_target_inputs: dict) -> Optional[torch.Tensor]:
+        """Encode supervision-only target images without retaining a gradient graph."""
+        if qwen_target_inputs is None:
+            return None
+        with torch.no_grad():
+            image_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
+        if image_embeddings is None:
+            return None
+        return image_embeddings.detach()
 
     def _make_partially_detached_query_embeddings(
         self,
@@ -420,7 +431,19 @@ class Qwen_GR00T(baseframework):
         if qwen_fixed_positions is None:
             raise ValueError("QwenGR00TDynamic35 requires fixed-layout qwen_fixed_positions from the dataloader.")
 
-        future_image_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_future_image_inputs)
+        timings = {
+            "main_qwen_forward_time": 0.0,
+            "target_vit_time": 0.0,
+            "event_qwen_forward_time": 0.0,
+            "action_model_time": 0.0,
+        }
+
+        def add_timing(name: str, started_at: float) -> None:
+            timings[name] += time.perf_counter() - started_at
+
+        started_at = time.perf_counter()
+        future_image_embeddings = self._build_target_image_embeddings(qwen_future_image_inputs)
+        add_timing("target_vit_time", started_at)
         if future_image_embeddings is None:
             raise ValueError("Future image embeddings are required for short future prediction.")
 
@@ -431,12 +454,14 @@ class Qwen_GR00T(baseframework):
         )
         head_dtype = next(self.short_future_head.parameters()).dtype
         future_targets = self._reshape_image_embeddings(future_image_embeddings.to(dtype=head_dtype), qwen_inputs["input_ids"].shape[0])
+        started_at = time.perf_counter()
         last_hidden = self._run_qwen_hidden(
             qwen_inputs,
             feature_layer_idx,
             qwen_fixed_positions,
             query_supervision={"short": future_targets.shape[1], "long": 0},
         )
+        add_timing("main_qwen_forward_time", started_at)
 
         short_features = self._slice_query_hidden(
             last_hidden,
@@ -462,16 +487,20 @@ class Qwen_GR00T(baseframework):
             if sample_mask is not None and not any(bool(flag) for flag in sample_mask):
                 return zero_loss, zero_loss
 
-            target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
+            started_at = time.perf_counter()
+            target_embeddings = self._build_target_image_embeddings(qwen_target_inputs)
+            add_timing("target_vit_time", started_at)
             if target_embeddings is None:
                 return zero_loss, zero_loss
             event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), qwen_event_inputs["input_ids"].shape[0])
+            started_at = time.perf_counter()
             event_hidden = self._run_qwen_hidden(
                 qwen_event_inputs,
                 feature_layer_idx,
                 qwen_event_positions,
                 query_supervision={"short": 0, "long": event_targets.shape[1]},
             )
+            add_timing("event_qwen_forward_time", started_at)
             event_features = self._slice_query_hidden(
                 event_hidden,
                 qwen_event_inputs,
@@ -491,16 +520,20 @@ class Qwen_GR00T(baseframework):
             if sample_mask is not None and not any(bool(flag) for flag in sample_mask):
                 return zero_loss, zero_loss
 
-            target_embeddings = self.qwen_vl_interface.build_image_embeddings(**qwen_target_inputs)
+            started_at = time.perf_counter()
+            target_embeddings = self._build_target_image_embeddings(qwen_target_inputs)
+            add_timing("target_vit_time", started_at)
             if target_embeddings is None:
                 return zero_loss, zero_loss
             event_targets = self._reshape_image_embeddings(target_embeddings.to(dtype=head_dtype), qwen_event_inputs["input_ids"].shape[0])
+            started_at = time.perf_counter()
             event_hidden = self._run_qwen_hidden(
                 qwen_event_inputs,
                 feature_layer_idx,
                 qwen_event_positions,
                 query_supervision={"short": event_targets.shape[1], "long": 0},
             )
+            add_timing("event_qwen_forward_time", started_at)
             event_features = self._slice_query_hidden(
                 event_hidden,
                 qwen_event_inputs,
@@ -566,6 +599,7 @@ class Qwen_GR00T(baseframework):
             )
 
         # Step 4: Action Expert Forward and Loss
+        started_at = time.perf_counter()
         with torch.autocast("cuda", dtype=torch.float32):
             actions = torch.tensor(
                 np.array(actions), device=last_hidden.device, dtype=last_hidden.dtype
@@ -597,8 +631,10 @@ class Qwen_GR00T(baseframework):
                 state_repeated,
                 encoder_attention_mask=encoder_attention_mask_repeated,
             )  # (B, chunk_len, action_dim)
+        add_timing("action_model_time", started_at)
 
         loss_dict = {"raw_action_loss": action_loss}
+        loss_dict.update(timings)
         if getattr(self.config.framework, "use_action_policy_loss", True):
             loss = action_loss
         else:

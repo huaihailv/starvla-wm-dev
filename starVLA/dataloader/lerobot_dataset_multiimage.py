@@ -612,7 +612,8 @@ class LeRobotMixtureDatasetMultiImage(LeRobotMixtureDataset):
 
         for attempt in range(max_retries):
             try:
-                while True:
+                image_dir = None
+                for missing_path_retry in range(100):
                     dataset, trajectory_id, step = self.sample_step(index)
                     key = dataset.modality_keys["video"][0].replace("video.", "")
                     image_dir = (
@@ -623,6 +624,11 @@ class LeRobotMixtureDatasetMultiImage(LeRobotMixtureDataset):
                     if os.path.exists(image_dir):
                         break
                     index = random.randint(0, len(self) - 1)
+                else:
+                    raise FileNotFoundError(
+                        "Could not sample an existing multiimage path after "
+                        f"100 retries; last path={image_dir}"
+                    )
 
                 raw_data = dataset.get_step_data(trajectory_id, step)
 

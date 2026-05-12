@@ -39,7 +39,8 @@ VIDEO_TOKEN_INDEX = 248057  # <|video_pad|> in Qwen3.5
 DEFAULT_IMAGE_TOKEN = "<image>\n"
 DEFAULT_VIDEO_TOKEN = "<video>\n"
 
-local_rank = None
+global_rank = int(os.environ.get("RANK", os.environ.get("SLURM_PROCID", "0")))
+local_rank = int(os.environ.get("LOCAL_RANK", "0"))
 logging.getLogger("PIL").setLevel(logging.WARNING)
 logging.getLogger("PIL.PngImagePlugin").setLevel(logging.WARNING)
 logging.getLogger("decord").setLevel(logging.CRITICAL)
@@ -62,8 +63,8 @@ def suppress_ffmpeg_stderr():
 
 
 def rank0_print(*args):
-    if local_rank == 0:
-        print(*args)
+    if global_rank == 0:
+        print(*args, flush=True)
 
 
 def read_jsonl(path):
@@ -196,26 +197,43 @@ class LazySupervisedDataset(Dataset):
 
         list_data_dict = []
 
-        for data in dataset_list:
-            file_format = data["annotation_path"].split(".")[-1]
+        load_start_time = time.time()
+        for data_idx, data in enumerate(dataset_list):
+            annotation_path = data["annotation_path"]
+            file_format = annotation_path.split(".")[-1]
+            dataset_start_time = time.time()
+            rank0_print(
+                f"[Qwen3.5 VLM] ({data_idx + 1}/{len(dataset_list)}) loading {annotation_path}"
+            )
             if file_format == "jsonl":
-                annotations = read_jsonl(data["annotation_path"])
+                annotations = read_jsonl(annotation_path)
             else:
-                annotations = json.load(open(data["annotation_path"], "r"))
+                with open(annotation_path, "r") as f:
+                    annotations = json.load(f)
             sampling_rate = data.get("sampling_rate", 1.0)
             if sampling_rate < 1.0:
                 annotations = random.sample(annotations, int(len(annotations) * sampling_rate))
-                print(f"sampling {len(annotations)} examples from dataset {data}")
+                rank0_print(f"[Qwen3.5 VLM] sampled {len(annotations)} examples from {data.get('name', annotation_path)}")
             else:
-                rank0_print(f"dataset name: {data}")
+                rank0_print(f"[Qwen3.5 VLM] dataset name: {data.get('name', annotation_path)}")
             for ann in annotations:
                 if data["data_path"] != "":
                     ann["data_path"] = data["data_path"]
                 elif "raw_data" in ann.keys():
                     ann["data_path"] = ann["raw_data"]["data_root"]
             list_data_dict += annotations
+            rank0_print(
+                f"[Qwen3.5 VLM] loaded {len(annotations)} records in "
+                f"{time.time() - dataset_start_time:.1f}s; total={len(list_data_dict)}"
+            )
 
+        before_filter = len(list_data_dict)
+        filter_start_time = time.time()
         list_data_dict = self.pre_filter_long_case(list_data_dict, max_words=tokenizer.max_len_single_sentence)
+        rank0_print(
+            f"[Qwen3.5 VLM] length filter {before_filter}->{len(list_data_dict)} "
+            f"in {time.time() - filter_start_time:.1f}s; load_total={time.time() - load_start_time:.1f}s"
+        )
         random.shuffle(list_data_dict)
 
         self.tokenizer = tokenizer
@@ -592,7 +610,12 @@ def make_supervised_data_module(tokenizer: transformers.PreTrainedTokenizer, dat
     train_dataset = LazySupervisedDataset(tokenizer=tokenizer, data_args=data_args)
 
     eval_dataset = None
-    if hasattr(data_args, "eval_dataset") and data_args.eval_dataset:
+    build_eval_dataset = getattr(data_args, "build_eval_dataset", False)
+    if isinstance(build_eval_dataset, str):
+        build_eval_dataset = build_eval_dataset.lower() in {"1", "true", "yes", "y"}
+    else:
+        build_eval_dataset = bool(build_eval_dataset)
+    if build_eval_dataset and hasattr(data_args, "eval_dataset") and data_args.eval_dataset:
         eval_data_args = copy.deepcopy(data_args)
         eval_data_args.dataset_use = data_args.eval_dataset
         eval_dataset = LazySupervisedDataset(tokenizer=tokenizer, data_args=eval_data_args)

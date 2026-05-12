@@ -109,6 +109,7 @@ allow_unsupervised_query_grad=${ALLOW_UNSUPERVISED_QUERY_GRAD:-false}
 vlm_enabled=${VLM_ENABLED:-true}
 vlm_dataset_use=${VLM_DATASET_USE:-all}
 vlm_eval_dataset=${VLM_EVAL_DATASET:-${vlm_dataset_use}}
+vlm_build_eval_dataset=${VLM_BUILD_EVAL_DATASET:-false}
 vlm_model_max_length=${VLM_MODEL_MAX_LENGTH:-4096}
 vlm_video_max_frames=${VLM_VIDEO_MAX_FRAMES:-4}
 max_train_steps=${MAX_TRAIN_STEPS:-148756}
@@ -149,6 +150,7 @@ echo "VLM 数据配置:"
 echo "   - enabled: ${vlm_enabled}"
 echo "   - dataset_use: ${vlm_dataset_use}"
 echo "   - eval_dataset: ${vlm_eval_dataset}"
+echo "   - build_eval_dataset: ${vlm_build_eval_dataset}"
 echo "   - model_max_length: ${vlm_model_max_length}"
 echo "   - video_max_frames: ${vlm_video_max_frames}"
 echo "分布式配置:"
@@ -196,6 +198,7 @@ accelerate launch \
   --datasets.vlm_data.dataset_py vlm_datasets_qwen35 \
   --datasets.vlm_data.dataset_use ${vlm_dataset_use} \
   --datasets.vlm_data.eval_dataset ${vlm_eval_dataset} \
+  --datasets.vlm_data.build_eval_dataset ${vlm_build_eval_dataset} \
   --datasets.vlm_data.model_max_length ${vlm_model_max_length} \
   --datasets.vlm_data.video_max_frames ${vlm_video_max_frames} \
   --datasets.vla_data.fixed_layout.enabled true \

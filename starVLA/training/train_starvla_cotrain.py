@@ -64,6 +64,9 @@ except Exception:
 
 
 def _stage_print(message: str) -> None:
+    enabled = os.environ.get("STARVLA_STAGE_DEBUG", "0").lower() in {"1", "true", "yes", "y"}
+    if not enabled:
+        return
     try:
         rank = dist.get_rank() if dist.is_available() and dist.is_initialized() else int(os.environ.get("RANK", -1))
     except Exception:
@@ -98,11 +101,15 @@ def setup_directories(cfg) -> Path:
 def prepare_data(cfg, accelerator, output_dir) -> Tuple[DataLoader, DataLoader]:
     """prepare training data"""
     logger.info(f"Creating VLA Dataset with Mixture `{cfg.datasets.vla_data.data_mix}`")
+    _stage_print("prepare_data before build_vla_dataloader")
     vla_train_dataloader = build_dataloader(cfg=cfg, dataset_py=cfg.datasets.vla_data.dataset_py)
+    _stage_print("prepare_data after build_vla_dataloader")
 
     vlm_enabled = bool(cfg.datasets.vlm_data.get("enabled", True))
     if vlm_enabled:
+        _stage_print("prepare_data before build_vlm_dataloader")
         vlm_train_dataloader = build_dataloader(cfg=cfg, dataset_py=cfg.datasets.vlm_data.dataset_py)
+        _stage_print("prepare_data after build_vlm_dataloader")
     else:
         logger.info("Skipping VLM dataloader because datasets.vlm_data.enabled=false")
         vlm_train_dataloader = None
@@ -186,7 +193,7 @@ class VLAMTrainer(TrainerUtils):
         self.print_trainable_parameters(self.model)
 
         # initialize distributed training components
-        # _stage_print("prepare_training: before setup_distributed_training")
+        _stage_print("prepare_training: before setup_distributed_training")
         if self.vlm_train_dataloader is None:
             self.model, self.optimizer, self.vla_train_dataloader = self.setup_distributed_training(
                 self.accelerator, self.model, self.optimizer, self.vla_train_dataloader
@@ -198,7 +205,7 @@ class VLAMTrainer(TrainerUtils):
                 )
             )
 
-        # _stage_print("prepare_training: after setup_distributed_training")
+        _stage_print("prepare_training: after setup_distributed_training")
         self._init_wandb()
         self._init_checkpointing()
 
@@ -298,9 +305,9 @@ class VLAMTrainer(TrainerUtils):
     def _get_next_batch(self):
         """get next batch (automatically handle data loop)"""
         try:
-            # _stage_print("get_next_batch: before next(vla_iter)")
+            _stage_print("get_next_batch: before next(vla_iter)")
             batch_vla = next(self.vla_iter)
-            # _stage_print("get_next_batch: after next(vla_iter)")
+            _stage_print("get_next_batch: after next(vla_iter)")
         except StopIteration:
             # check if there is self.vla_epoch_count
             if not hasattr(self, "vla_epoch_count"):
@@ -339,9 +346,9 @@ class VLAMTrainer(TrainerUtils):
         self._log_training_config()
 
         # prepare data iterators
-        # _stage_print("train: before create_data_iterators")
+        _stage_print("train: before create_data_iterators")
         self._create_data_iterators()
-        # _stage_print("train: after create_data_iterators")
+        _stage_print("train: after create_data_iterators")
 
         # create progress bar
         progress_bar = tqdm(
@@ -360,18 +367,18 @@ class VLAMTrainer(TrainerUtils):
 
         # main training loop
         while self.completed_steps < self.config.trainer.max_train_steps:
-            # _stage_print(f"train_loop: step={self.completed_steps} before get_next_batch")
+            _stage_print(f"train_loop: step={self.completed_steps} before get_next_batch")
             # get data batch
             t_start_data = time.perf_counter()
             batch_vla, batch_vlm = self._get_next_batch()
             t_end_data = time.perf_counter()
-            # _stage_print(f"train_loop: step={self.completed_steps} after get_next_batch data_time={t_end_data - t_start_data:.3f}")
+            _stage_print(f"train_loop: step={self.completed_steps} after get_next_batch data_time={t_end_data - t_start_data:.3f}")
             # execute training step
-            # _stage_print(f"train_loop: step={self.completed_steps} before train_step")
+            _stage_print(f"train_loop: step={self.completed_steps} before train_step")
             t_start_model = time.perf_counter()
             step_metrics = self._train_step(batch_vla, batch_vlm)
             t_end_model = time.perf_counter()
-            # _stage_print(f"train_loop: step={self.completed_steps} after train_step model_time={t_end_model - t_start_model:.3f}")
+            _stage_print(f"train_loop: step={self.completed_steps} after train_step model_time={t_end_model - t_start_model:.3f}")
             # update progress
             if self.accelerator.sync_gradients:
                 progress_bar.update(1)
@@ -463,46 +470,69 @@ class VLAMTrainer(TrainerUtils):
             self.optimizer.zero_grad()
 
             # VLA task forward propagation
-            # _stage_print("train_step: before vla forward")
+            _stage_print("train_step: before vla forward")
+            vla_forward_started_at = time.perf_counter()
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 output_dict = self.model.forward(batch_vla)
                 action_loss = output_dict["action_loss"]
                 total_loss = action_loss
-            # _stage_print(f"train_step: after vla forward loss={float(action_loss.detach().float().item()):.6f}")
-            # _stage_print("train_step: before backward")
+            vla_forward_time = time.perf_counter() - vla_forward_started_at
+            _stage_print(f"train_step: after vla forward loss={float(action_loss.detach().float().item()):.6f}")
+            _stage_print("train_step: before backward")
+            backward_step_started_at = time.perf_counter()
+            vla_backward_started_at = time.perf_counter()
             self.accelerator.backward(total_loss)
-            # _stage_print("train_step: after backward")
+            vla_backward_time = time.perf_counter() - vla_backward_started_at
+            _stage_print("train_step: after backward")
 
             
             pass
             vlm_loss = None
+            vlm_forward_time = 0.0
+            vlm_backward_time = 0.0
             if batch_vlm is not None and float(self.config.trainer.loss_scale.get("vlm", 0.0)) > 0.0:
                 # VLM task forward propagation
+                vlm_forward_started_at = time.perf_counter()
                 with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
                     vlm_output = self.model.qwen_vl_interface(**batch_vlm)
                     vlm_loss = vlm_output.loss * self.config.trainer.loss_scale.vlm
+                vlm_forward_time = time.perf_counter() - vlm_forward_started_at
 
+                vlm_backward_started_at = time.perf_counter()
                 self.accelerator.backward(vlm_loss)
+                vlm_backward_time = time.perf_counter() - vlm_backward_started_at
 
             pass
 
             
             # gradient clipping
-            # _stage_print("train_step: before grad_clip")
+            _stage_print("train_step: before grad_clip")
+            gradient_clip_started_at = time.perf_counter()
             if self.config.trainer.gradient_clipping is not None:
                 self.accelerator.clip_grad_norm_(self.model.parameters(), self.config.trainer.gradient_clipping)
-            # _stage_print("train_step: after grad_clip")
+            gradient_clip_time = time.perf_counter() - gradient_clip_started_at
+            _stage_print("train_step: after grad_clip")
 
             # optimizer step
-            # _stage_print("train_step: before optimizer_step")
+            _stage_print("train_step: before optimizer_step")
+            optimizer_step_started_at = time.perf_counter()
             self.optimizer.step()
             self.lr_scheduler.step()
-            # _stage_print("train_step: after optimizer_step")
+            optimizer_step_time = time.perf_counter() - optimizer_step_started_at
+            backward_step_time = time.perf_counter() - backward_step_started_at
+            _stage_print("train_step: after optimizer_step")
 
             log_dict.update(
                 {
                     "action_dit_loss": action_loss.item(),
                     "vlm_loss": vlm_loss.item() if vlm_loss is not None else 0.0,
+                    "vla_forward_time": vla_forward_time,
+                    "vla_backward_time": vla_backward_time,
+                    "vlm_forward_time": vlm_forward_time,
+                    "vlm_backward_time": vlm_backward_time,
+                    "gradient_clip_time": gradient_clip_time,
+                    "optimizer_step_time": optimizer_step_time,
+                    "backward_step_time": backward_step_time,
                 }
             )
             for k, v in output_dict.items():
@@ -543,11 +573,17 @@ def main(cfg) -> None:
     output_dir = setup_directories(cfg=cfg)
 
     # build model
+    _stage_print("main: before build_framework")
     vla = build_framework(cfg)
+    _stage_print("main: after build_framework")
     # prepare data
+    _stage_print("main: before prepare_data")
     vla_train_dataloader, vlm_train_dataloader = prepare_data(cfg=cfg, accelerator=accelerator, output_dir=output_dir)
+    _stage_print("main: after prepare_data")
     # set optimizer and scheduler
+    _stage_print("main: before setup_optimizer_and_scheduler")
     optimizer, lr_scheduler = setup_optimizer_and_scheduler(model=vla, cfg=cfg)
+    _stage_print("main: after setup_optimizer_and_scheduler")
 
     # create trainer
     # Run VLA Training
@@ -562,13 +598,13 @@ def main(cfg) -> None:
     )
 
     # execute training preparation
-    # _stage_print("main: before trainer.prepare_training")
+    _stage_print("main: before trainer.prepare_training")
     trainer.prepare_training()
-    # _stage_print("main: after trainer.prepare_training")
+    _stage_print("main: after trainer.prepare_training")
     # execute training
-    # _stage_print("main: before trainer.train")
+    _stage_print("main: before trainer.train")
     trainer.train()
-    # _stage_print("main: after trainer.train")
+    _stage_print("main: after trainer.train")
 
     # And... we're done!
     logger.info("... and that's all, folks!")
