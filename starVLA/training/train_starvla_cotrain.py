@@ -101,8 +101,10 @@ def setup_directories(cfg) -> Path:
 def prepare_data(cfg, accelerator, output_dir) -> Tuple[DataLoader, DataLoader]:
     """prepare training data"""
     logger.info(f"Creating VLA Dataset with Mixture `{cfg.datasets.vla_data.data_mix}`")
+    print(f"[STARVLA_STAGE][rank={accelerator.process_index}] prepare_data dataset_py={cfg.datasets.vla_data.dataset_py!r}", flush=True)
     _stage_print("prepare_data before build_vla_dataloader")
     vla_train_dataloader = build_dataloader(cfg=cfg, dataset_py=cfg.datasets.vla_data.dataset_py)
+    print(f"[STARVLA_STAGE][rank={accelerator.process_index}] prepare_data dataloader_type={type(vla_train_dataloader).__name__ if vla_train_dataloader is not None else None}", flush=True)
     _stage_print("prepare_data after build_vla_dataloader")
 
     vlm_enabled = bool(cfg.datasets.vlm_data.get("enabled", True))
@@ -194,7 +196,15 @@ class VLAMTrainer(TrainerUtils):
 
         # initialize distributed training components
         _stage_print("prepare_training: before setup_distributed_training")
-        if self.vlm_train_dataloader is None:
+        original_vla_train_dataloader = self.vla_train_dataloader
+        original_vlm_train_dataloader = self.vlm_train_dataloader
+        keep_dataloader_for_smoke = os.getenv("STARVLA_SMOKE_KEEP_DATALOADER", "0").lower() in {"1", "true", "yes"}
+        if keep_dataloader_for_smoke:
+            print(f"[STARVLA_STAGE][rank={rank}] keeping dataloaders outside accelerator.prepare for smoke run", flush=True)
+            self.model, self.optimizer = self.setup_distributed_training(
+                self.accelerator, self.model, self.optimizer
+            )
+        elif self.vlm_train_dataloader is None:
             self.model, self.optimizer, self.vla_train_dataloader = self.setup_distributed_training(
                 self.accelerator, self.model, self.optimizer, self.vla_train_dataloader
             )
@@ -204,6 +214,21 @@ class VLAMTrainer(TrainerUtils):
                     self.accelerator, self.model, self.optimizer, self.vla_train_dataloader, self.vlm_train_dataloader
                 )
             )
+
+        if self.vla_train_dataloader is None and original_vla_train_dataloader is not None:
+            print(
+                f"[STARVLA_STAGE][rank={rank}] "
+                "setup_distributed_training returned None for VLA dataloader; restoring original dataloader for smoke run",
+                flush=True,
+            )
+            self.vla_train_dataloader = original_vla_train_dataloader
+        if self.vlm_train_dataloader is None and original_vlm_train_dataloader is not None:
+            print(
+                f"[STARVLA_STAGE][rank={rank}] "
+                "setup_distributed_training returned None for VLM dataloader; restoring original dataloader for smoke run",
+                flush=True,
+            )
+            self.vlm_train_dataloader = original_vlm_train_dataloader
 
         _stage_print("prepare_training: after setup_distributed_training")
         self._init_wandb()
@@ -278,6 +303,243 @@ class VLAMTrainer(TrainerUtils):
                 logger.info("✅ Configuration files saved")
 
         self.accelerator.wait_for_everyone()
+
+
+    def _probe_enabled(self):
+        return os.environ.get("STARVLA_FORMAL_PROBE", "0").lower() in {"1", "true", "yes", "y"}
+
+    def _probe_steps(self):
+        max_steps = int(self.config.trainer.max_train_steps)
+        percent_steps = {0, max(1, max_steps // 100), max(1, max_steps // 10), max(1, max_steps * 30 // 100), max(1, max_steps * 60 // 100), max_steps}
+        every = int(os.environ.get("STARVLA_PROBE_EVERY_N_STEPS", "100"))
+        every_steps = set(range(0, max_steps + 1, every)) if every > 0 else set()
+        return percent_steps | every_steps
+
+    def _should_probe(self):
+        return self._probe_enabled() and int(self.completed_steps) in self._probe_steps()
+
+    def _probe_group_name(self, name):
+        if "visual" in name:
+            parts = name.split(".")
+            for key in ("blocks", "layers", "encoder"):
+                if key in parts:
+                    idx = parts.index(key)
+                    if idx + 1 < len(parts) and parts[idx + 1].isdigit():
+                        return f"visual.{key}.{parts[idx + 1]}"
+            return "visual.other"
+        if "action_model" in name:
+            return "action_model"
+        parts = name.split(".")
+        if "language_model" in parts and "layers" in parts:
+            idx = parts.index("layers")
+            if idx + 1 < len(parts) and parts[idx + 1].isdigit():
+                return f"language_model.layers.{parts[idx + 1]}"
+        if "model" in parts and "layers" in parts and "visual" not in parts:
+            idx = parts.index("layers")
+            if idx + 1 < len(parts) and parts[idx + 1].isdigit():
+                return f"language_model.layers.{parts[idx + 1]}"
+        if any(k in name for k in ("lm_head", "embed_tokens", "language_model.model.norm")):
+            return "language_model.other"
+        return None
+
+    def _collect_probe_stats(self, keep_grads=False):
+        stats = {}
+        grads = {} if keep_grads else None
+        for name, param in self.model.named_parameters():
+            group = self._probe_group_name(name)
+            if group is None:
+                continue
+            if group not in stats:
+                stats[group] = {"grad_sq": 0.0, "weight_sq": 0.0, "param_count": 0, "trainable_count": 0}
+            st = stats[group]
+            st["param_count"] += int(param.numel())
+            if param.requires_grad:
+                st["trainable_count"] += int(param.numel())
+            st["weight_sq"] += float(torch.sum(param.detach().float() ** 2).item())
+            if param.grad is not None:
+                g = param.grad.detach().float()
+                st["grad_sq"] += float(torch.sum(g ** 2).item())
+                if keep_grads and "visual" in name:
+                    grads[name] = g.cpu().clone()
+        return stats, grads
+
+    def _write_probe_jsonl(self, filename, rows):
+        if not self.accelerator.is_main_process:
+            return
+        log_dir = Path(self.config.output_dir) / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        path = log_dir / filename
+        with path.open("a") as handle:
+            for row in rows:
+                handle.write(json.dumps(row, sort_keys=True) + "\n")
+
+    def _log_layer_signals_probe(self, tag="mixed"):
+        if not self._should_probe():
+            return
+        stats, _ = self._collect_probe_stats(keep_grads=False)
+        rows = []
+        for group, st in sorted(stats.items()):
+            grad_norm = float(st["grad_sq"] ** 0.5)
+            weight_norm = float(st["weight_sq"] ** 0.5)
+            rows.append({
+                "step": int(self.completed_steps),
+                "tag": tag,
+                "group": group,
+                "grad_norm_param": grad_norm,
+                "weight_norm": weight_norm,
+                "grad_to_weight_ratio": grad_norm / max(weight_norm, 1e-12),
+                "param_count": st["param_count"],
+                "trainable_count": st["trainable_count"],
+                "probe_every_n_steps": int(os.environ.get("STARVLA_PROBE_EVERY_N_STEPS", "100")),
+            })
+        self._write_probe_jsonl("layer_signals.jsonl", rows)
+
+    def _log_grad_conflict_probe(self, vla_grads):
+        if not self._should_probe() or not vla_grads:
+            return
+        grouped = {}
+        for name, param in self.model.named_parameters():
+            if name not in vla_grads or param.grad is None:
+                continue
+            group = self._probe_group_name(name)
+            if group is None:
+                continue
+            total = param.grad.detach().float().cpu()
+            vla = vla_grads[name]
+            vlm = total - vla
+            g = grouped.setdefault(group, {"dot": 0.0, "vla_sq": 0.0, "vlm_sq": 0.0, "param_count": 0})
+            g["dot"] += float(torch.sum(vla * vlm).item())
+            g["vla_sq"] += float(torch.sum(vla ** 2).item())
+            g["vlm_sq"] += float(torch.sum(vlm ** 2).item())
+            g["param_count"] += int(param.numel())
+        rows = []
+        for group, g in sorted(grouped.items()):
+            denom = max((g["vla_sq"] * g["vlm_sq"]) ** 0.5, 1e-12)
+            cosine = g["dot"] / denom
+            rows.append({
+                "step": int(self.completed_steps),
+                "group": group,
+                "grad_cosine_vqa_vla": cosine,
+                "conflict_rate": float(cosine < 0.0),
+                "conflict_severity": max(0.0, -cosine),
+                "grad_norm_vla": float(g["vla_sq"] ** 0.5),
+                "grad_norm_vqa": float(g["vlm_sq"] ** 0.5),
+                "param_count": g["param_count"],
+                "probe_every_n_steps": int(os.environ.get("STARVLA_PROBE_EVERY_N_STEPS", "100")),
+            })
+        self._write_probe_jsonl("grad_conflict.jsonl", rows)
+
+
+    def _ensure_probe_hooks(self):
+        if getattr(self, "_probe_hooks_registered", False):
+            return
+        self._probe_hooks_registered = True
+        self._probe_phase = None
+        self._probe_capture = None
+
+        def make_hook(param_name, group_name):
+            def hook(grad):
+                capture = getattr(self, "_probe_capture", None)
+                phase = getattr(self, "_probe_phase", None)
+                if capture is None or phase is None or grad is None:
+                    return grad
+                grouped = capture.setdefault("groups", {})
+                st = grouped.setdefault(group_name, {"vla_sq": 0.0, "vlm_sq": 0.0, "dot": 0.0})
+                g = grad.detach().float()
+                g_sq = float(torch.sum(g ** 2).item())
+                if phase == "vla":
+                    st["vla_sq"] += g_sq
+                    if "visual" in param_name:
+                        capture.setdefault("vla_grads", {})[param_name] = g.cpu().clone()
+                elif phase == "vlm":
+                    st["vlm_sq"] += g_sq
+                    vla = capture.setdefault("vla_grads", {}).get(param_name)
+                    if vla is not None:
+                        st["dot"] += float(torch.sum(vla * g.cpu()).item())
+                return grad
+            return hook
+
+        for name, param in self.model.named_parameters():
+            group = self._probe_group_name(name)
+            if group is not None and param.requires_grad:
+                param.register_hook(make_hook(name, group))
+
+    def _begin_probe_capture(self):
+        if not self._should_probe():
+            self._probe_capture = None
+            self._probe_phase = None
+            return False
+        self._ensure_probe_hooks()
+        meta = {}
+        for name, param in self.model.named_parameters():
+            group = self._probe_group_name(name)
+            if group is None:
+                continue
+            st = meta.setdefault(group, {"weight_sq": 0.0, "param_count": 0, "trainable_count": 0})
+            st["param_count"] += int(param.numel())
+            if param.requires_grad:
+                st["trainable_count"] += int(param.numel())
+            st["weight_sq"] += float(torch.sum(param.detach().float() ** 2).item())
+        self._probe_capture = {"step": int(self.completed_steps), "groups": {}, "meta": meta, "vla_grads": {}}
+        return True
+
+    def _log_layer_signals_probe(self, tag="mixed"):
+        capture = getattr(self, "_probe_capture", None)
+        if capture is None:
+            return
+        rows = []
+        for group, meta in sorted(capture.get("meta", {}).items()):
+            grads = capture.get("groups", {}).get(group, {})
+            vla_sq = float(grads.get("vla_sq", 0.0))
+            vlm_sq = float(grads.get("vlm_sq", 0.0))
+            dot = float(grads.get("dot", 0.0))
+            mixed_sq = max(vla_sq + vlm_sq + 2.0 * dot, 0.0)
+            grad_norm = float(mixed_sq ** 0.5)
+            weight_norm = float(meta["weight_sq"] ** 0.5)
+            rows.append({
+                "step": int(capture.get("step", self.completed_steps)),
+                "tag": tag,
+                "group": group,
+                "grad_norm_param": grad_norm,
+                "grad_norm_vla": float(vla_sq ** 0.5),
+                "grad_norm_vlm": float(vlm_sq ** 0.5),
+                "weight_norm": weight_norm,
+                "grad_to_weight_ratio": grad_norm / max(weight_norm, 1e-12),
+                "vla_grad_to_weight_ratio": float(vla_sq ** 0.5) / max(weight_norm, 1e-12),
+                "vlm_grad_to_weight_ratio": float(vlm_sq ** 0.5) / max(weight_norm, 1e-12),
+                "param_count": meta["param_count"],
+                "trainable_count": meta["trainable_count"],
+                "probe_every_n_steps": int(os.environ.get("STARVLA_PROBE_EVERY_N_STEPS", "100")),
+                "probe_source": "param_backward_hook",
+            })
+        self._write_probe_jsonl("layer_signals.jsonl", rows)
+
+    def _log_grad_conflict_probe(self, vla_grads=None):
+        capture = getattr(self, "_probe_capture", None)
+        if capture is None:
+            return
+        rows = []
+        for group, grads in sorted(capture.get("groups", {}).items()):
+            vla_sq = float(grads.get("vla_sq", 0.0))
+            vlm_sq = float(grads.get("vlm_sq", 0.0))
+            if vla_sq <= 0.0 or vlm_sq <= 0.0:
+                continue
+            dot = float(grads.get("dot", 0.0))
+            denom = max((vla_sq * vlm_sq) ** 0.5, 1e-12)
+            cosine = dot / denom
+            rows.append({
+                "step": int(capture.get("step", self.completed_steps)),
+                "group": group,
+                "grad_cosine_vqa_vla": cosine,
+                "relationship": "complement" if cosine >= 0.0 else "competition",
+                "conflict_rate": float(cosine < 0.0),
+                "conflict_severity": max(0.0, -cosine),
+                "grad_norm_vla": float(vla_sq ** 0.5),
+                "grad_norm_vqa": float(vlm_sq ** 0.5),
+                "probe_every_n_steps": int(os.environ.get("STARVLA_PROBE_EVERY_N_STEPS", "100")),
+                "probe_source": "param_backward_hook",
+            })
+        self._write_probe_jsonl("grad_conflict.jsonl", rows)
 
     def _log_metrics(self, metrics):
         """record training metrics"""
@@ -481,7 +743,11 @@ class VLAMTrainer(TrainerUtils):
             _stage_print("train_step: before backward")
             backward_step_started_at = time.perf_counter()
             vla_backward_started_at = time.perf_counter()
+            probe_active = self._begin_probe_capture()
+            self._probe_phase = "vla" if probe_active else None
             self.accelerator.backward(total_loss)
+            self._probe_phase = None
+            vla_probe_stats, vla_probe_grads = ({}, {})
             vla_backward_time = time.perf_counter() - vla_backward_started_at
             _stage_print("train_step: after backward")
 
@@ -492,19 +758,31 @@ class VLAMTrainer(TrainerUtils):
             vlm_backward_time = 0.0
             if batch_vlm is not None and float(self.config.trainer.loss_scale.get("vlm", 0.0)) > 0.0:
                 # VLM task forward propagation
+                batch_vlm = {
+                    key: value.to(self.accelerator.device) if torch.is_tensor(value) else value
+                    for key, value in batch_vlm.items()
+                }
+                _stage_print("train_step: before vlm forward")
                 vlm_forward_started_at = time.perf_counter()
                 with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
                     vlm_output = self.model.qwen_vl_interface(**batch_vlm)
                     vlm_loss = vlm_output.loss * self.config.trainer.loss_scale.vlm
                 vlm_forward_time = time.perf_counter() - vlm_forward_started_at
+                _stage_print(f"train_step: after vlm forward loss={float(vlm_loss.detach().float().item()):.6f}")
 
                 vlm_backward_started_at = time.perf_counter()
+                self._probe_phase = "vlm" if getattr(self, "_probe_capture", None) is not None else None
                 self.accelerator.backward(vlm_loss)
+                self._probe_phase = None
+                self._log_grad_conflict_probe(vla_probe_grads)
                 vlm_backward_time = time.perf_counter() - vlm_backward_started_at
+                _stage_print("train_step: after vlm backward")
 
             pass
 
             
+            self._log_layer_signals_probe(tag="mixed")
+
             # gradient clipping
             _stage_print("train_step: before grad_clip")
             gradient_clip_started_at = time.perf_counter()

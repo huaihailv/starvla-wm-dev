@@ -1,0 +1,10 @@
+experiment: exp3_vqa_vla_vit_competition
+ratio:
+  label: "0:1"
+  vqa: 0
+  vla: 1
+sampler:
+  task_order: ["vla"]
+  stop_on_label_path_mismatch: true
+outputs:
+  root: outputs/exp3_vqa_vla_vit_competition

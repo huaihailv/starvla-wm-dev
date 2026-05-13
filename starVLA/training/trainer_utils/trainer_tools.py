@@ -318,8 +318,24 @@ class TrainerUtils:
         component_names = [type(component).__name__ for component in components]
         print(f"[STARVLA_STAGE][rank={rank}][{time.strftime('%Y-%m-%d %H:%M:%S')}] accelerator.prepare: before components={component_names}", flush=True)
         prepared_components = accelerator.prepare(*components)
+        if not isinstance(prepared_components, tuple):
+            prepared_components = (prepared_components,)
+
+        repaired_components = []
+        for idx, original_component in enumerate(components):
+            prepared_component = prepared_components[idx] if idx < len(prepared_components) else None
+            if prepared_component is None and original_component is not None and hasattr(original_component, "__iter__"):
+                print(
+                    f"[STARVLA_STAGE][rank={rank}][{time.strftime('%Y-%m-%d %H:%M:%S')}] "
+                    f"accelerator.prepare omitted iterable component index={idx}; using original component",
+                    flush=True,
+                )
+                repaired_components.append(original_component)
+            else:
+                repaired_components.append(prepared_component)
+
         print(f"[STARVLA_STAGE][rank={rank}][{time.strftime('%Y-%m-%d %H:%M:%S')}] accelerator.prepare: after", flush=True)
-        return prepared_components
+        return tuple(repaired_components)
 
     @staticmethod
     def euclidean_distance(predicted: np.ndarray, ground_truth: np.ndarray) -> float:

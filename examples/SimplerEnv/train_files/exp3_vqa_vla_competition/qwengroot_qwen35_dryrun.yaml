@@ -1,0 +1,74 @@
+experiment: exp3_vqa_vla_vit_competition
+purpose: import_and_config_only_no_training
+run_id: exp3_qwengroot_qwen35_dryrun
+run_root_dir: outputs/exp3_vqa_vla_vit_competition
+seed: 42
+framework:
+  name: QwenGR00T
+  qwenvl:
+    base_vlm: /share/project/wangyihao/starVLA/playground/Model/Qwen3.5-4B
+    attn_implementation: flash_attention_2
+    vl_hidden_dim: 2560
+  dino:
+    dino_backbone: dinov2_vits14
+  action_model:
+    action_model_type: DiT-B
+    action_hidden_dim: 1024
+    hidden_size: 1024
+    add_pos_embed: true
+    max_seq_len: 1024
+    action_dim: 7
+    state_dim: 7
+    future_action_window_size: 7
+    action_horizon: 8
+    past_action_window_size: 0
+    repeated_diffusion_steps: 8
+    noise_beta_alpha: 1.5
+    noise_beta_beta: 1.0
+    noise_s: 0.999
+    num_timestep_buckets: 1000
+    num_inference_timesteps: 4
+    num_target_vision_tokens: 32
+    diffusion_model_cfg:
+      cross_attention_dim: 2560
+      dropout: 0.2
+      final_dropout: true
+      interleave_self_attention: true
+      norm_type: ada_norm
+      num_layers: 16
+      output_dim: 1024
+      positional_embeddings: null
+  reduce_in_full_precision: true
+datasets:
+  vlm_data:
+    enabled: true
+    dataset_py: vlm_datasets_qwen35
+    dataformat: llava_json
+    dataset_use: sharegpt4v_coco
+    eval_dataset: sharegpt4v_coco
+    model_max_length: 4608
+    model_type: qwen3.5vl
+    max_pixels: 307200
+    min_pixels: 784
+    per_device_batch_size: 1
+    num_workers: 0
+  vla_data:
+    dataset_py: lerobot_datasets
+    data_root_dir: playground/Datasets/LEROBOT_LIBERO_DATA
+    data_mix: libero_all
+    action_type: delta_qpos
+    per_device_batch_size: 1
+    num_workers: 0
+    process_data_before_model: true
+    text_first: false
+trainer:
+  loss_scale:
+    vla: 1.0
+    vlm: 0.1
+
+probe_schedule:
+  max_train_steps: 5000
+  fixed_percent_steps: [0, 50, 500, 1500, 3000, 5000]
+  probe_every_n_steps: 100
+  effective_probe_steps: [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000]
+
